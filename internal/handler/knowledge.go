@@ -193,6 +193,12 @@ func (h *KnowledgeHandler) resolveKnowledgeAndValidateKBAccess(
 	knowledgeID string,
 	requiredPermission types.OrgMemberRole,
 ) (*types.Knowledge, context.Context, error) {
+	return h.resolveDocumentOperation(c, knowledgeID, requiredPermission, "")
+}
+
+func (h *KnowledgeHandler) resolveDocumentOperation(
+	c *gin.Context, knowledgeID string, requiredPermission types.OrgMemberRole, operation access.DocumentOperation,
+) (*types.Knowledge, context.Context, error) {
 	ctx := c.Request.Context()
 	request := middleware.KBAccessRequest(c)
 	if request.Caller.TenantID == 0 {
@@ -201,6 +207,22 @@ func (h *KnowledgeHandler) resolveKnowledgeAndValidateKBAccess(
 	knowledge, err := h.kgService.GetKnowledgeByIDOnly(ctx, knowledgeID)
 	if err != nil || knowledge == nil {
 		return nil, ctx, errors.NewNotFoundError("Knowledge not found")
+	}
+	policy := access.PilotDocumentACL(h.cfg, knowledge.KnowledgeBaseID)
+	if pilot := types.DocumentTestSessionFromContext(ctx); pilot != nil &&
+		(operation == "" || policy == nil || pilot.KnowledgeBaseID != knowledge.KnowledgeBaseID || pilot.TenantID != knowledge.TenantID) {
+		return nil, ctx, errors.NewNotFoundError("Knowledge not found")
+	}
+	if policy != nil && operation != "" {
+		if knowledge.ParseStatus == types.ParseStatusDeleting {
+			return nil, ctx, errors.NewNotFoundError("Knowledge not found")
+		}
+		if err := policy.CheckDocument(ctx, knowledge, operation); err != nil {
+			if goerrors.Is(err, access.ErrNotFound) {
+				return nil, ctx, errors.NewNotFoundError("Knowledge not found")
+			}
+			return nil, ctx, kbAccessHTTPError(err)
+		}
 	}
 	if err := requireTenantAPIKeyKnowledgeBase(ctx, knowledge.KnowledgeBaseID); err != nil {
 		return nil, ctx, err
@@ -360,7 +382,7 @@ func (h *KnowledgeHandler) CreateKnowledgeFromFile(c *gin.Context) {
 	logger.Info(ctx, "Start creating knowledge from file")
 
 	// Validate access to the knowledge base (only owner or admin/editor can create)
-	_, kbID, effectiveTenantID, permission, err := h.validateKnowledgeBaseAccess(c)
+	kb, kbID, effectiveTenantID, permission, err := h.validateKnowledgeBaseAccess(c)
 	if err != nil {
 		c.Error(err)
 		return
@@ -368,7 +390,8 @@ func (h *KnowledgeHandler) CreateKnowledgeFromFile(c *gin.Context) {
 	ctx = types.WithExecutionTenant(c.Request.Context(), effectiveTenantID)
 
 	// Check write permission
-	if permission != types.OrgRoleAdmin && permission != types.OrgRoleEditor {
+	documentACL := access.PilotDocumentACL(h.cfg, kbID)
+	if documentACL == nil && permission != types.OrgRoleAdmin && permission != types.OrgRoleEditor {
 		c.Error(errors.NewForbiddenError("No permission to create knowledge"))
 		return
 	}
@@ -396,6 +419,23 @@ func (h *KnowledgeHandler) CreateKnowledgeFromFile(c *gin.Context) {
 		logger.Error(ctx, "File upload failed", err)
 		c.Error(errors.NewBadRequestError("File upload failed").WithDetails(err.Error()))
 		return
+	}
+	if documentACL != nil {
+		values := c.Request.MultipartForm.Value["visibility_scope"]
+		if len(values) != 1 || !types.KnowledgeVisibilityScope(values[0]).IsValid() {
+			c.Error(errors.NewBadRequestError("visibility_scope must specify one supported document scope"))
+			return
+		}
+		scope := types.KnowledgeVisibilityScope(values[0])
+		if err := documentACL.CheckUpload(ctx, kb, scope); err != nil {
+			c.Error(kbAccessHTTPError(err))
+			return
+		}
+		if !types.IsSystemAdminFromContext(ctx) && (c.PostForm("process_config") != "" || c.PostForm("enable_multimodel") != "") {
+			c.Error(errors.NewForbiddenError("Only system administrators can override document processing settings"))
+			return
+		}
+		ctx = access.WithDocumentUploadScope(ctx, scope)
 	}
 	if file.Size > maxSize {
 		logger.Error(ctx, "File size too large")
@@ -464,6 +504,9 @@ func (h *KnowledgeHandler) CreateKnowledgeFromFile(c *gin.Context) {
 	tagIDs := parseCommaSeparatedTagIDs(c.PostForm("tag_ids"))
 
 	channel := c.PostForm("channel")
+	if documentACL != nil {
+		channel = ""
+	}
 
 	// Reject malformed .json at the HTTP boundary so users get 400 immediately.
 	// Kept out of CreateKnowledgeFromFile so datasource sync / IM keep creating
@@ -702,7 +745,7 @@ func (h *KnowledgeHandler) GetKnowledge(c *gin.Context) {
 	}
 
 	// Resolve knowledge and validate KB access (at least viewer)
-	knowledge, effCtx, err := h.resolveKnowledgeAndValidateKBAccess(c, id, types.OrgRoleViewer)
+	knowledge, effCtx, err := h.resolveDocumentOperation(c, id, types.OrgRoleViewer, access.DocumentRead)
 	if err != nil {
 		c.Error(err)
 		return
@@ -1129,7 +1172,7 @@ func (h *KnowledgeHandler) ListKnowledge(c *gin.Context) {
 	logger.Info(ctx, "Start retrieving knowledge list")
 
 	// Validate access to the knowledge base (read access - any permission level)
-	_, kbID, effectiveTenantID, _, err := h.validateKnowledgeBaseAccess(c)
+	kb, kbID, effectiveTenantID, _, err := h.validateKnowledgeBaseAccess(c)
 	if err != nil {
 		c.Error(err)
 		return
@@ -1158,6 +1201,13 @@ func (h *KnowledgeHandler) ListKnowledge(c *gin.Context) {
 		SortOrder: types.KnowledgeListSortOrder(
 			c.DefaultQuery("sort_order", string(types.KnowledgeListSortDescending)),
 		),
+	}
+	if documentACL := access.PilotDocumentACL(h.cfg, kbID); documentACL != nil {
+		filter.VisibilityScopes, err = documentACL.ReadableScopes(ctx, kb)
+		if err != nil {
+			c.Error(kbAccessHTTPError(err))
+			return
+		}
 	}
 	if !filter.SortBy.Valid() {
 		_ = c.Error(errors.NewBadRequestError("invalid sort_by: must be updated_at, created_at, or file_name"))
@@ -1870,7 +1920,7 @@ func (h *KnowledgeHandler) DeleteKnowledge(c *gin.Context) {
 		return
 	}
 
-	knowledge, effCtx, err := h.resolveKnowledgeAndValidateKBAccess(c, id, types.OrgRoleEditor)
+	knowledge, effCtx, err := h.resolveDocumentOperation(c, id, types.OrgRoleEditor, access.DocumentManage)
 	if err != nil {
 		c.Error(err)
 		return
@@ -2115,9 +2165,14 @@ func (h *KnowledgeHandler) DownloadKnowledgeFile(c *gin.Context) {
 	// Keep a handler-level Editor check in addition to the route guard. The
 	// original file is more sensitive than parsed-content reads and must not
 	// be downloadable through a read-only organization share.
-	_, effCtx, err := h.resolveKnowledgeAndValidateKBAccess(c, id, types.OrgRoleEditor)
+	_, effCtx, err := h.resolveDocumentOperation(c, id, types.OrgRoleEditor, access.DocumentRead)
 	if err != nil {
 		c.Error(err)
+		return
+	}
+	if types.DocumentTestSessionFromContext(ctx) != nil &&
+		!types.TenantRoleFromContext(ctx).HasPermission(types.TenantRoleContributor) {
+		c.Error(errors.NewForbiddenError("This workspace role can preview but cannot download originals"))
 		return
 	}
 	logger.Infof(ctx, "Retrieving knowledge file, ID: %s", secutils.SanitizeForLog(id))
@@ -2159,7 +2214,7 @@ func (h *KnowledgeHandler) PreviewKnowledgeFile(c *gin.Context) {
 		return
 	}
 
-	_, effCtx, err := h.resolveKnowledgeAndValidateKBAccess(c, id, types.OrgRoleViewer)
+	_, effCtx, err := h.resolveDocumentOperation(c, id, types.OrgRoleViewer, access.DocumentRead)
 	if err != nil {
 		c.Error(err)
 		return
@@ -2433,14 +2488,24 @@ func (h *KnowledgeHandler) UpdateKnowledge(c *gin.Context) {
 		return
 	}
 
-	_, effCtx, err := h.resolveKnowledgeAndValidateKBAccess(c, id, types.OrgRoleEditor)
+	current, effCtx, err := h.resolveDocumentOperation(c, id, types.OrgRoleEditor, access.DocumentManage)
 	if err != nil {
 		c.Error(err)
 		return
 	}
 
 	var req UpdateKnowledgeRequest
-	if err := c.ShouldBindJSON(&req); err != nil {
+	if access.PilotDocumentACL(h.cfg, current.KnowledgeBaseID) != nil {
+		var edit struct {
+			Title       *string `json:"title"`
+			Description *string `json:"description"`
+		}
+		if err := decodeDocumentOperationBody(c, &edit); err != nil {
+			c.Error(errors.NewBadRequestError("Only title and description may be edited"))
+			return
+		}
+		req.Title, req.Description = edit.Title, edit.Description
+	} else if err := c.ShouldBindJSON(&req); err != nil {
 		logger.Error(ctx, "Failed to parse request parameters", err)
 		c.Error(errors.NewBadRequestError(err.Error()))
 		return
@@ -2619,7 +2684,7 @@ func (h *KnowledgeHandler) ReparseKnowledge(c *gin.Context) {
 	}
 
 	// Validate KB access with editor permission (reparse requires write access)
-	knowledge, effCtx, err := h.resolveKnowledgeAndValidateKBAccess(c, id, types.OrgRoleEditor)
+	knowledge, effCtx, err := h.resolveDocumentOperation(c, id, types.OrgRoleEditor, access.DocumentManage)
 	if err != nil {
 		c.Error(err)
 		return
@@ -2632,14 +2697,29 @@ func (h *KnowledgeHandler) ReparseKnowledge(c *gin.Context) {
 	// Optional per-reparse parse config override. Empty body keeps the
 	// overrides stored at upload time.
 	var processOverrides *types.KnowledgeProcessOverrides
+	pilot := access.PilotDocumentACL(h.cfg, knowledge.KnowledgeBaseID) != nil
 	if c.Request.ContentLength != 0 {
 		var req ReparseKnowledgeRequest
-		if err := c.ShouldBindJSON(&req); err != nil {
+		decode := c.ShouldBindJSON
+		if pilot {
+			decode = func(body any) error { return decodeDocumentOperationBody(c, body) }
+		}
+		if err := decode(&req); err != nil {
 			logger.Error(ctx, "Failed to parse reparse request body", err)
 			c.Error(errors.NewBadRequestError("Invalid reparse request body").WithDetails(err.Error()))
 			return
 		}
 		processOverrides = req.ProcessConfig
+	}
+	if pilot {
+		if processOverrides != nil && !types.IsSystemAdminFromContext(effCtx) {
+			c.Error(errors.NewForbiddenError("Only system administrators can override document processing settings"))
+			return
+		}
+		if processOverrides == nil {
+			// Explicitly use the KB settings, including in the background worker.
+			processOverrides = &types.KnowledgeProcessOverrides{}
+		}
 	}
 
 	// Call service to reparse knowledge
@@ -2662,6 +2742,19 @@ func (h *KnowledgeHandler) ReparseKnowledge(c *gin.Context) {
 		"message": "Knowledge reparse task submitted",
 		"data":    knowledge,
 	})
+}
+
+func decodeDocumentOperationBody(c *gin.Context, body any) error {
+	decoder := json.NewDecoder(c.Request.Body)
+	decoder.DisallowUnknownFields()
+	if err := decoder.Decode(body); err != nil {
+		return err
+	}
+	var extra json.RawMessage
+	if decoder.Decode(&extra) != io.EOF {
+		return goerrors.New("expected one JSON object")
+	}
+	return nil
 }
 
 // CancelKnowledgeParse godoc

@@ -11,6 +11,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/Tencent/WeKnora/internal/application/access"
 	werrors "github.com/Tencent/WeKnora/internal/errors"
 	"github.com/Tencent/WeKnora/internal/infrastructure/chunker"
 	"github.com/Tencent/WeKnora/internal/infrastructure/docparser"
@@ -71,6 +72,16 @@ func (s *knowledgeService) createKnowledgeFromFile(ctx context.Context,
 		return nil, err
 	}
 
+	var documentACL *access.DocumentACL
+	var visibilityScope *types.KnowledgeVisibilityScope
+	if scope, scoped := access.DocumentUploadScope(ctx); scoped {
+		documentACL = access.PilotDocumentACL(s.config, kbID)
+		if documentACL == nil || documentACL.CheckUpload(ctx, kb, scope) != nil {
+			return nil, werrors.NewForbiddenError("Document scope is not available for upload")
+		}
+		visibilityScope = &scope
+	}
+
 	// FAQ knowledge bases should not accept file uploads — use the FAQ import API instead
 	if kb.Type == types.KnowledgeBaseTypeFAQ {
 		return nil, werrors.NewBadRequestError("FAQ 知识库不支持文件上传，请使用 FAQ 导入功能")
@@ -124,6 +135,9 @@ func (s *knowledgeService) createKnowledgeFromFile(ctx context.Context,
 		return nil, err
 	}
 	if exists {
+		if documentACL != nil && documentACL.CheckDocument(ctx, existingKnowledge, access.DocumentRead) != nil {
+			return nil, werrors.NewConflictError("Upload conflicts with an existing document")
+		}
 		logger.Infof(ctx, "File already exists: %s", fileName)
 		// Update creation time for existing knowledge
 		if err := s.repo.UpdateKnowledgeColumn(ctx, existingKnowledge.ID, "created_at", time.Now()); err != nil {
@@ -194,6 +208,7 @@ func (s *knowledgeService) createKnowledgeFromFile(ctx context.Context,
 		UpdatedAt:        time.Now(),
 		EmbeddingModelID: kb.EmbeddingModelID,
 		Metadata:         metadataJSON,
+		VisibilityScope:  visibilityScope,
 	}
 
 	if processOverrides != nil {

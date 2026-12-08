@@ -214,6 +214,15 @@ func (s *knowledgeBaseService) hybridSearchCandidates(ctx context.Context,
 	if len(searchKBIDs) == 0 {
 		searchKBIDs = []string{id}
 	}
+	pilot := types.DocumentTestSessionFromContext(ctx)
+	if pilot != nil {
+		if id != pilot.KnowledgeBaseID || len(searchKBIDs) != 1 || searchKBIDs[0] != pilot.KnowledgeBaseID {
+			return nil, apperrors.NewForbiddenError("Outside the document pilot knowledge base")
+		}
+		if len(params.KnowledgeIDs) == 0 {
+			return nil, nil
+		}
+	}
 
 	// QueryText is user-controlled; sanitize before logging to prevent
 	// CR/LF/tab log injection. Matches the handler-layer sanitization at
@@ -353,6 +362,30 @@ func (s *knowledgeBaseService) hybridSearchCandidates(ctx context.Context,
 	}
 
 	// Separate and fuse retrieval results.
+	if pilot != nil {
+		current, err := s.kgRepo.GetKnowledgeBatch(ctx, pilot.TenantID, params.KnowledgeIDs)
+		if err != nil {
+			return nil, err
+		}
+		admitted := make(map[string]bool, len(current))
+		for _, doc := range current {
+			if pilotDocumentReady(doc) && doc.KnowledgeBaseID == pilot.KnowledgeBaseID {
+				admitted[doc.ID] = true
+			}
+		}
+		for _, result := range retrieveResults {
+			raw := make([]string, 0, len(result.Results))
+			kept := result.Results[:0]
+			for _, hit := range result.Results {
+				raw = append(raw, hit.KnowledgeID)
+				if admitted[hit.KnowledgeID] {
+					kept = append(kept, hit)
+				}
+			}
+			logger.Infof(ctx, "Document pilot raw candidates retriever=%v document_ids=%v", result.RetrieverType, uniqueNonEmptyStrings(raw))
+			result.Results = kept
+		}
+	}
 	vectorLists, keywordLists := classifyRetrievalResults(ctx, retrieveResults)
 	vectorResults, keywordResults := flattenLists(vectorLists), flattenLists(keywordLists)
 	if len(vectorResults) == 0 && len(keywordResults) == 0 {

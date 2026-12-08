@@ -126,6 +126,9 @@ func (r *knowledgeRepository) ListKnowledgeProfileRows(
 // KnowledgeListFilter to a GORM query. Tenant / knowledge base scoping must be
 // applied by the caller before invoking this helper.
 func applyKnowledgeListFilter(query *gorm.DB, filter types.KnowledgeListFilter) *gorm.DB {
+	if filter.VisibilityScopes != nil {
+		query = query.Where("knowledges.visibility_scope IN ?", filter.VisibilityScopes)
+	}
 	if len(filter.TagIDs) > 0 {
 		query = query.Where(
 			"knowledges.id IN (SELECT knowledge_id FROM knowledge_tag_relations WHERE tag_id IN (?))",

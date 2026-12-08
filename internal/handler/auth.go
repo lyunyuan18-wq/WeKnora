@@ -678,6 +678,27 @@ func (h *AuthHandler) GetCurrentUser(c *gin.Context) {
 	}
 	userInfo := user.ToUserInfo()
 	userInfo.CanAccessAllTenants = user.CanAccessAllTenants && h.configInfo.Tenant.EnableCrossTenantAccess
+	if pilot := user.DocumentTestSession; pilot != nil {
+		c.Header("Cache-Control", "no-store")
+		memberships := []types.Membership{}
+		if tenant != nil {
+			memberships = append(memberships, types.Membership{
+				TenantID: tenant.ID, TenantName: tenant.Name, Role: pilot.WorkspaceRole,
+			})
+		}
+		c.JSON(http.StatusOK, gin.H{
+			"success": true,
+			"data": CurrentUserData{
+				User:                 *userInfo,
+				PreferenceDefaults:   PreferenceDefaults{BrowserSearchInstructions: types.DefaultBrowserSearchInstructions},
+				Tenant:               dto.NewTenantResponse(ctx, tenant),
+				Memberships:          memberships,
+				TenantRequired:       tenant == nil,
+				DocumentTestIdentity: pilot,
+			},
+		})
+		return
+	}
 	// 同步返回当前用户的 memberships，让前端在页面刷新（仅命中 /auth/me）
 	// 后也能恢复 currentTenantRole，避免角色信息只在 login 那一刻可用。
 	memberships := h.userService.BuildLoginMemberships(ctx, user, tenant)

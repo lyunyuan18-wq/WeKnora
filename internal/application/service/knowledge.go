@@ -12,6 +12,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/Tencent/WeKnora/internal/application/access"
 	"github.com/Tencent/WeKnora/internal/application/repository"
 	"github.com/Tencent/WeKnora/internal/application/service/retriever"
 	"github.com/Tencent/WeKnora/internal/config"
@@ -858,6 +859,25 @@ func (s *knowledgeService) UpdateKnowledge(ctx context.Context, knowledge *types
 	if err != nil {
 		logger.Errorf(ctx, "Failed to get knowledge record: %v", err)
 		return err
+	}
+	if policy := access.PilotDocumentACL(s.config, record.KnowledgeBaseID); policy != nil && knowledge.CustomMetadata == nil {
+		if err := policy.CheckDocument(ctx, record, access.DocumentManage); err != nil {
+			return err
+		}
+		// A title/description edit must not save a stale copy of a reparse's
+		// status, metadata, or storage accounting.
+		fields := make(map[string]interface{}, 3)
+		if knowledge.Title != "" {
+			fields["title"] = knowledge.Title
+		}
+		if knowledge.DescriptionSpecified {
+			fields["description"] = knowledge.Description
+			fields["summary_status"] = types.SummaryStatusNone
+			if knowledge.Description != "" {
+				fields["summary_status"] = types.SummaryStatusCompleted
+			}
+		}
+		return s.repo.UpdateKnowledgeColumns(ctx, record.ID, fields)
 	}
 	// if need other fields update, please add here
 	if knowledge.Title != "" {

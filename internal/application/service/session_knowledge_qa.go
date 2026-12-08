@@ -27,6 +27,7 @@ func (s *sessionService) KnowledgeQA(
 	req *types.QARequest,
 	eventBus *event.EventBus,
 ) error {
+	pilot := types.DocumentTestSessionFromContext(ctx)
 	webSearchEnabled := resolveWebSearchEnabled(req)
 	logger.Infof(
 		ctx,
@@ -72,8 +73,26 @@ func (s *sessionService) KnowledgeQA(
 		return err
 	}
 
+	retrievalTenantID := s.resolveRetrievalTenantID(ctx, req)
+	searchTargets, err := s.buildSearchTargets(ctx, retrievalTenantID, knowledgeBaseIDs, knowledgeIDs, req.TagScopes)
+	if err != nil {
+		return fmt.Errorf("build search targets: %w", err)
+	}
+	if pilot != nil && len(searchTargets) == 0 {
+		setupSpan.Finish(map[string]interface{}{"search_targets": 0}, nil, nil)
+		s.handleFixedFallback(ctx, &types.ChatManage{
+			PipelineRequest: types.PipelineRequest{SessionID: req.Session.ID, FallbackResponse: documentPilotNoEvidence},
+			PipelineContext: types.PipelineContext{EventBus: eventBus.AsEventBusInterface(), MessageID: req.AssistantMessageID},
+		})
+		return nil
+	}
+
 	// Resolve chat model ID using shared helper
-	chatModelID, chatModelTenantID, err := s.resolveChatModelID(ctx, req, knowledgeBaseIDs, knowledgeIDs)
+	modelKBIDs, modelKnowledgeIDs := knowledgeBaseIDs, knowledgeIDs
+	if pilot != nil {
+		modelKBIDs, modelKnowledgeIDs = []string{pilot.KnowledgeBaseID}, nil
+	}
+	chatModelID, chatModelTenantID, err := s.resolveChatModelID(ctx, req, modelKBIDs, modelKnowledgeIDs)
 	if err != nil {
 		return err
 	}
@@ -105,15 +124,6 @@ func (s *sessionService) KnowledgeQA(
 	}
 	if req.CustomAgent != nil {
 		vlmModelID = req.CustomAgent.Config.VLMModelID
-	}
-
-	// Resolve retrieval tenant scope using shared helper
-	retrievalTenantID := s.resolveRetrievalTenantID(ctx, req)
-
-	// Build unified search targets (computed once, used throughout pipeline)
-	searchTargets, err := s.buildSearchTargets(ctx, retrievalTenantID, knowledgeBaseIDs, knowledgeIDs, req.TagScopes)
-	if err != nil {
-		return fmt.Errorf("build search targets: %w", err)
 	}
 
 	// Create chat management object with session settings
@@ -191,6 +201,12 @@ func (s *sessionService) KnowledgeQA(
 	// plugin reads.
 	if req.CustomAgent != nil {
 		ctx = types.ApplyAgentMemoryPreference(ctx, req.CustomAgent.Config.MemoryEnabled)
+	}
+	if pilot != nil {
+		ctx = types.WithMemoryDisabled(ctx)
+		chatManage.MaxRounds = 0
+		chatManage.KnowledgeBaseIDs, chatManage.KnowledgeIDs = nil, nil
+		chatManage.FallbackStrategy, chatManage.FallbackResponse = types.FallbackStrategyFixed, documentPilotNoEvidence
 	}
 
 	// Determine pipeline based on the effective knowledge retrieval scope and
@@ -454,6 +470,9 @@ func (s *sessionService) buildSearchTargets(
 	knowledgeIDs []string,
 	tagScopes []types.TagScope,
 ) (types.SearchTargets, error) {
+	if pilot := types.DocumentTestSessionFromContext(ctx); pilot != nil {
+		return s.buildPilotSearchTargets(ctx, pilot, tenantID, knowledgeBaseIDs, knowledgeIDs, tagScopes)
+	}
 	caller := types.CallerFromContext(ctx)
 	var targets types.SearchTargets
 	tagIDsByKB := mergeTagScopesByKB(tagScopes)
@@ -733,6 +752,13 @@ func (s *sessionService) KnowledgeQAByEvent(ctx context.Context,
 		// emitted after the pipeline returned — by then the `complete` event had
 		// already closed the stream, so the frontend only saw citations on refresh.
 		if eventType == types.CHAT_COMPLETION_STREAM {
+			if types.DocumentTestSessionFromContext(ctx) != nil {
+				ids := make([]string, 0, len(chatManage.MergeResult))
+				for _, result := range chatManage.MergeResult {
+					ids = append(ids, result.KnowledgeID)
+				}
+				logger.Infof(ctx, "Document pilot generation context document_ids=%v", uniqueNonEmptyStrings(ids))
+			}
 			emitKnowledgeReferencesEvent(ctx, chatManage)
 		}
 		err := s.eventManager.Trigger(stageCtx, eventType, chatManage)
@@ -840,6 +866,17 @@ func (s *sessionService) SearchKnowledge(ctx context.Context,
 		return nil, fmt.Errorf("workspace ID not found in context")
 	}
 
+	searchTargets, err := s.buildSearchTargets(ctx, tenantID, knowledgeBaseIDs, knowledgeIDs, tagScopes)
+	if err != nil {
+		return nil, err
+	}
+	if types.DocumentTestSessionFromContext(ctx) != nil {
+		if len(searchTargets) == 0 {
+			return &types.RetrievalResult{Results: []*types.SearchResult{}}, nil
+		}
+		knowledgeBaseIDs, knowledgeIDs = nil, nil
+	}
+
 	// Load tenant-level retrieval config (nil is safe — GetEffective* methods handle nil receiver)
 	var rc *types.RetrievalConfig
 	if tenant, err2 := s.tenantService.GetTenantByID(ctx, tenantID); err2 == nil {
@@ -875,12 +912,6 @@ func (s *sessionService) SearchKnowledge(ctx context.Context,
 			}
 			rerankModelID = ""
 		}
-	}
-
-	// Build unified search targets (computed once, used throughout pipeline)
-	searchTargets, err := s.buildSearchTargets(ctx, tenantID, knowledgeBaseIDs, knowledgeIDs, tagScopes)
-	if err != nil {
-		return nil, fmt.Errorf("build search targets: %w", err)
 	}
 
 	chatManage := &types.ChatManage{

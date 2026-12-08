@@ -1,0 +1,32 @@
+# Include inside the loopback-only pilot frontend server.
+location = / {
+    root /usr/share/nginx/html;
+    try_files /document-acl-pilot/index.html =404;
+    add_header Cache-Control "no-store" always;
+    add_header X-Frame-Options "DENY" always;
+}
+
+location = /login {
+    root /usr/share/nginx/html;
+    try_files /document-acl-pilot/index.html =404;
+    add_header Cache-Control "no-store" always;
+    add_header X-Frame-Options "DENY" always;
+}
+
+location = /login/ {
+    return 302 /login;
+}
+
+location = /document-acl-pilot/workspace {
+    root /usr/share/nginx/html;
+    try_files /document-acl-pilot/index.html =404;
+    add_header Cache-Control "no-store" always;
+    add_header X-Frame-Options "DENY" always;
+}
+
+location ^~ /document-acl-pilot/ {
+    root /usr/share/nginx/html;
+    try_files $uri =404;
+    add_header Cache-Control "no-store" always;
+    add_header X-Frame-Options "DENY" always;
+}

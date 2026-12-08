@@ -279,7 +279,16 @@ func (h *Handler) GetSession(c *gin.Context) {
 
 	// Call service to get session details
 	logger.Infof(ctx, "Retrieving session, ID: %s", id)
-	session, err := h.sessionService.GetSession(ctx, id)
+	getSession := h.sessionService.GetSession
+	user, _ := ctx.Value(types.UserContextKey).(*types.User)
+	pilot := user != nil && user.DocumentTestSession != nil
+	if pilot {
+		getSession = h.sessionService.GetOwnedSession
+	}
+	session, err := getSession(ctx, id)
+	if pilot && err == nil && (session == nil || session.UserID != user.ID) {
+		err = errors.ErrSessionNotFound
+	}
 	if err != nil {
 		if stderrors.Is(err, errors.ErrSessionNotFound) {
 			logger.Warnf(ctx, "Session not found, ID: %s", id)

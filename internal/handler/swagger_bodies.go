@@ -321,12 +321,13 @@ type CurrentUserCapabilities struct {
 
 // CurrentUserData is the data object of GET /auth/me.
 type CurrentUserData struct {
-	User               types.UserInfo          `json:"user"`
-	PreferenceDefaults PreferenceDefaults      `json:"preference_defaults"`
-	Tenant             *dto.TenantResponse     `json:"tenant"`
-	Memberships        []types.Membership      `json:"memberships"`
-	TenantRequired     bool                    `json:"tenant_required"`
-	Capabilities       CurrentUserCapabilities `json:"capabilities"`
+	User                 types.UserInfo             `json:"user"`
+	PreferenceDefaults   PreferenceDefaults         `json:"preference_defaults"`
+	Tenant               *dto.TenantResponse        `json:"tenant"`
+	Memberships          []types.Membership         `json:"memberships"`
+	TenantRequired       bool                       `json:"tenant_required"`
+	Capabilities         CurrentUserCapabilities    `json:"capabilities"`
+	DocumentTestIdentity *types.DocumentTestSession `json:"document_test_identity,omitempty"`
 }
 
 // TenantListData is the data object of tenant list endpoints.

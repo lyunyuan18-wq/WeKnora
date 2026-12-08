@@ -96,6 +96,9 @@ const (
 // KnowledgeListFilter aggregates optional filters for listing knowledge entries
 // under a knowledge base. Empty / zero fields mean "no filter on that dimension".
 type KnowledgeListFilter struct {
+	// VisibilityScopes is the server-side pilot allowlist. Nil leaves the
+	// query unrestricted by visibility scope.
+	VisibilityScopes []KnowledgeVisibilityScope
 	// TagIDs filters by multiple tags (OR semantics: match any of the given tags).
 	TagIDs []string
 	// Keyword performs a LIKE match on file_name / title when non-empty.
@@ -172,6 +175,8 @@ type Knowledge struct {
 	TenantID uint64 `json:"tenant_id"`
 	// ID of the knowledge base
 	KnowledgeBaseID string `json:"knowledge_base_id" extensions:"x-agent"`
+	// VisibilityScope is the document's access scope at creation. Legacy rows have no scope.
+	VisibilityScope *KnowledgeVisibilityScope `json:"visibility_scope,omitempty" gorm:"type:varchar(32);<-:create"`
 	// Tags holds the tags associated with this knowledge (populated on query, not persisted directly).
 	Tags []*KnowledgeTag `json:"tags"               gorm:"-" extensions:"x-agent"`
 	// Type of the knowledge

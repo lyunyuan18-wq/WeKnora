@@ -138,6 +138,8 @@ type User struct {
 
 	// Association relationship, not stored in the database
 	Tenant *Tenant `json:"tenant,omitempty" gorm:"foreignKey:TenantID"`
+
+	DocumentTestSession *DocumentTestSession `json:"-" gorm:"-"`
 }
 
 // AuthToken represents an authentication token

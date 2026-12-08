@@ -34,10 +34,12 @@ var (
 
 // 无需认证的API列表
 var noAuthAPI = map[string][]string{
-	"/health":                 {"GET"},
-	"/api/v1/auth/register":   {"POST"},
-	"/api/v1/auth/login":      {"POST"},
-	"/api/v1/auth/auto-setup": {"POST"},
+	"/health":                      {"GET"},
+	"/api/v1/auth/register":        {"POST"},
+	"/api/v1/auth/login":           {"POST"},
+	"/api/v1/auth/test-identities": {"GET"},
+	"/api/v1/auth/test-login":      {"POST"},
+	"/api/v1/auth/auto-setup":      {"POST"},
 	// Share-link surfaces accept a plaintext invite token from anonymous
 	// callers (an invitee who hasn't registered yet). They are registered
 	// as public routes in RegisterAuthRoutes and rate-limited by IP, so the
@@ -242,6 +244,11 @@ func authenticateJWTUser(
 	jwtTenantID uint64,
 ) bool {
 	ctx := c.Request.Context()
+	pilot := user.DocumentTestSession
+	if pilot != nil && !allowDocumentTestRequest(c, pilot, jwtTenantID) {
+		c.AbortWithStatusJSON(http.StatusForbidden, gin.H{"error": "Forbidden: outside the document test session scope"})
+		return false
+	}
 
 	targetTenantID, tenant, crossTenantSwitch, ok := resolveTargetTenant(c, tenantService, memberService, cfg, user, jwtTenantID)
 	if !ok {
@@ -279,7 +286,12 @@ func authenticateJWTUser(
 	}
 
 	// 解析当前空间内的角色 (issue #1303)
-	role, ok := resolveTenantRole(ctx, memberService, user, targetTenantID, crossTenantSwitch, cfg)
+	var role types.TenantRole
+	if pilot != nil {
+		role, ok = pilot.WorkspaceRole, pilot.WorkspaceRole.IsValid()
+	} else {
+		role, ok = resolveTenantRole(ctx, memberService, user, targetTenantID, crossTenantSwitch, cfg)
+	}
 	if !ok {
 		// 强制 RBAC 时，缺少 active membership 即拒绝；fail-open 路径已在
 		// resolveTenantRole 内部处理。
@@ -304,6 +316,51 @@ func authenticateJWTUser(
 		AuthSource:  types.AuthSourceWeb,
 	})
 	return true
+}
+
+func allowDocumentTestRequest(c *gin.Context, pilot *types.DocumentTestSession, jwtTenantID uint64) bool {
+	if pilot.TenantID == 0 || jwtTenantID != pilot.TenantID {
+		return false
+	}
+	for _, header := range c.Request.Header.Values("X-Tenant-ID") {
+		if header != strconv.FormatUint(pilot.TenantID, 10) {
+			return false
+		}
+	}
+	// Document routes are scoped to the bound knowledge base before their
+	// handlers apply the visibility and upload policy.
+	switch c.Request.Method {
+	case http.MethodGet:
+		switch c.FullPath() {
+		case "/api/v1/auth/me", "/api/v1/auth/validate", "/api/v1/sessions/:id":
+			return true
+		case "/api/v1/knowledge/:id", "/api/v1/knowledge/:id/preview", "/api/v1/knowledge/:id/download":
+			return true // The handler checks the stored document's pilot KB.
+		case "/api/v1/models":
+			return pilot.Role == types.DocumentTestSystemAdmin
+		case "/api/v1/knowledge-bases/:id":
+			return pilot.Role == types.DocumentTestSystemAdmin && c.Param("id") == pilot.KnowledgeBaseID
+		case "/api/v1/knowledge-bases/:id/knowledge":
+			return c.Param("id") == pilot.KnowledgeBaseID
+		}
+	case http.MethodPost:
+		switch c.FullPath() {
+		case "/api/v1/sessions", "/api/v1/knowledge-chat/:session_id", "/api/v1/knowledge-search":
+			return true
+		case "/api/v1/knowledge/:id/reparse":
+			return true
+		case "/api/v1/knowledge-bases/:id/knowledge/file":
+			return c.Param("id") == pilot.KnowledgeBaseID
+		}
+	case http.MethodPut:
+		if c.FullPath() == "/api/v1/knowledge-bases/:id" {
+			return pilot.Role == types.DocumentTestSystemAdmin && c.Param("id") == pilot.KnowledgeBaseID
+		}
+		return c.FullPath() == "/api/v1/knowledge/:id"
+	case http.MethodDelete:
+		return c.FullPath() == "/api/v1/knowledge/:id"
+	}
+	return false
 }
 
 // resolveTargetTenant decides which tenant this request operates in.

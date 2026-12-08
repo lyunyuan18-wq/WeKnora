@@ -105,13 +105,15 @@ func getJwtSecret() string {
 
 // userService implements the UserService interface
 type userService struct {
-	userRepo         interfaces.UserRepository
-	tokenRepo        interfaces.AuthTokenRepository
-	tenantService    interfaces.TenantService
-	memberService    interfaces.TenantMemberService
-	config           *config.Config
-	systemSettingSvc interfaces.SystemSettingService
-	sandboxReleaser  SandboxOwnerReleaser
+	userRepo              interfaces.UserRepository
+	tokenRepo             interfaces.AuthTokenRepository
+	tenantService         interfaces.TenantService
+	memberService         interfaces.TenantMemberService
+	config                *config.Config
+	systemSettingSvc      interfaces.SystemSettingService
+	sandboxReleaser       SandboxOwnerReleaser
+	knowledgeBaseRepo     interfaces.KnowledgeBaseRepository
+	documentTestRefreshMu sync.Mutex
 }
 
 // NewUserService creates a new user service instance
@@ -122,14 +124,16 @@ func NewUserService(
 	tenantService interfaces.TenantService,
 	memberService interfaces.TenantMemberService,
 	systemSettingSvc interfaces.SystemSettingService,
+	knowledgeBaseRepo interfaces.KnowledgeBaseRepository,
 ) interfaces.UserService {
 	return &userService{
-		userRepo:         userRepo,
-		tokenRepo:        tokenRepo,
-		tenantService:    tenantService,
-		memberService:    memberService,
-		config:           configInfo,
-		systemSettingSvc: systemSettingSvc,
+		userRepo:          userRepo,
+		tokenRepo:         tokenRepo,
+		tenantService:     tenantService,
+		memberService:     memberService,
+		config:            configInfo,
+		systemSettingSvc:  systemSettingSvc,
+		knowledgeBaseRepo: knowledgeBaseRepo,
 	}
 }
 
@@ -1216,8 +1220,19 @@ func (s *userService) generateTokensForTenant(
 		"type":      "access",
 	}
 
+	signingKey := []byte(getJwtSecret())
+	if pilot := user.DocumentTestSession; pilot != nil {
+		cfg := s.documentTestConfig()
+		if cfg == nil || activeTenantID != pilot.TenantID {
+			return "", "", ErrDocumentTestIdentity
+		}
+		key := cfg.SigningKey()
+		signingKey = key[:]
+		accessClaims[documentTestIdentityClaim] = pilot.Key
+		accessClaims["jti"] = uuid.NewString()
+	}
 	accessTokenObj := jwt.NewWithClaims(jwt.SigningMethodHS256, accessClaims)
-	accessToken, err = accessTokenObj.SignedString([]byte(getJwtSecret()))
+	accessToken, err = accessTokenObj.SignedString(signingKey)
 	if err != nil {
 		return "", "", err
 	}
@@ -1229,9 +1244,13 @@ func (s *userService) generateTokensForTenant(
 		"iat":     time.Now().Unix(),
 		"type":    "refresh",
 	}
+	if pilot := user.DocumentTestSession; pilot != nil {
+		refreshClaims[documentTestIdentityClaim] = pilot.Key
+		refreshClaims["jti"] = uuid.NewString()
+	}
 
 	refreshTokenObj := jwt.NewWithClaims(jwt.SigningMethodHS256, refreshClaims)
-	refreshToken, err = refreshTokenObj.SignedString([]byte(getJwtSecret()))
+	refreshToken, err = refreshTokenObj.SignedString(signingKey)
 	if err != nil {
 		return "", "", err
 	}
@@ -1265,6 +1284,9 @@ func (s *userService) generateTokensForTenant(
 		return "", "", fmt.Errorf("persist access token: %w", err)
 	}
 	if err := s.tokenRepo.CreateToken(ctx, refreshTokenRecord); err != nil {
+		if user.DocumentTestSession != nil {
+			_ = s.tokenRepo.DeleteToken(ctx, accessTokenRecord.ID)
+		}
 		return "", "", fmt.Errorf("persist refresh token: %w", err)
 	}
 
@@ -1382,12 +1404,7 @@ func (s *userService) recordLastActiveTenant(ctx context.Context, user *types.Us
 // call. Tokens minted before tenant-level RBAC don't carry the claim;
 // in that case we fall back to user.TenantID for backward compatibility.
 func (s *userService) ValidateToken(ctx context.Context, tokenString string) (*types.User, uint64, error) {
-	token, err := jwt.Parse(tokenString, func(token *jwt.Token) (interface{}, error) {
-		if _, ok := token.Method.(*jwt.SigningMethodHMAC); !ok {
-			return nil, fmt.Errorf("unexpected signing method: %v", token.Header["alg"])
-		}
-		return []byte(getJwtSecret()), nil
-	})
+	token, err := jwt.Parse(tokenString, s.authJWTKey)
 
 	if err != nil || !token.Valid {
 		return nil, 0, errors.New("invalid token")
@@ -1440,6 +1457,18 @@ func (s *userService) ValidateToken(ctx context.Context, tokenString string) (*t
 	// falls back to the user's home tenant so old tokens (and tokens issued
 	// by code paths that don't yet set the claim) keep working.
 	activeTenantID := tenantIDFromClaims(claims, user.TenantID)
+
+	if raw, test := claims[documentTestIdentityClaim]; test {
+		key, _ := raw.(string)
+		binding, _, err := s.resolveDocumentTestSession(ctx, key, user)
+		if err != nil || activeTenantID != binding.TenantID {
+			return nil, 0, ErrDocumentTestIdentity
+		}
+		sessionUser := *user
+		sessionUser.DocumentTestSession = binding
+		sessionUser.CanAccessAllTenants = false
+		return &sessionUser, binding.TenantID, nil
+	}
 
 	return user, activeTenantID, nil
 }
@@ -1548,12 +1577,7 @@ func (s *userService) RefreshToken(
 	ctx context.Context,
 	refreshTokenString string,
 ) (accessToken, newRefreshToken string, err error) {
-	token, err := jwt.Parse(refreshTokenString, func(token *jwt.Token) (interface{}, error) {
-		if _, ok := token.Method.(*jwt.SigningMethodHMAC); !ok {
-			return nil, fmt.Errorf("unexpected signing method: %v", token.Header["alg"])
-		}
-		return []byte(getJwtSecret()), nil
-	})
+	token, err := jwt.Parse(refreshTokenString, s.authJWTKey)
 
 	if err != nil || !token.Valid {
 		return "", "", errors.New("invalid refresh token")
@@ -1574,6 +1598,14 @@ func (s *userService) RefreshToken(
 		return "", "", errors.New("invalid user ID in token")
 	}
 
+	rawIdentity, documentTest := claims[documentTestIdentityClaim]
+	if documentTest {
+		// Pilot JWTs are process-local, so a process-local lock serializes
+		// consumption of a refresh token before it can be used twice.
+		s.documentTestRefreshMu.Lock()
+		defer s.documentTestRefreshMu.Unlock()
+	}
+
 	// Check if token is revoked. See ValidateToken: a lookup failure must not be
 	// reported as a revocation.
 	tokenRecord, err := s.tokenRepo.GetTokenByValue(ctx, refreshTokenString)
@@ -1591,6 +1623,21 @@ func (s *userService) RefreshToken(
 	user, err := s.userRepo.GetUserByID(ctx, userID)
 	if err != nil {
 		return "", "", err
+	}
+
+	if documentTest {
+		key, _ := rawIdentity.(string)
+		binding, _, err := s.resolveDocumentTestSession(ctx, key, user)
+		if err != nil {
+			return "", "", err
+		}
+		tokenRecord.IsRevoked = true
+		if err := s.tokenRepo.UpdateToken(ctx, tokenRecord); err != nil {
+			return "", "", fmt.Errorf("revoke document test refresh token: %w", err)
+		}
+		sessionUser := *user
+		sessionUser.DocumentTestSession = binding
+		return s.generateTokensForTenant(ctx, &sessionUser, binding.TenantID)
 	}
 
 	// Revoke old refresh token

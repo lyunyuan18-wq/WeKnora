@@ -39,7 +39,8 @@ type Config struct {
 	// relative URL ("/register?token=…") which the SPA then resolves
 	// against window.location.origin — fine for typical single-origin
 	// deployments. Sourced from FRONTEND_BASE_URL env at startup.
-	FrontendBaseURL string `yaml:"frontend_base_url" json:"frontend_base_url"`
+	FrontendBaseURL string              `yaml:"frontend_base_url" json:"frontend_base_url"`
+	DocumentTest    *DocumentTestConfig `yaml:"-" json:"-"`
 }
 
 // AgentConfig represents the global agent settings.
@@ -666,6 +667,11 @@ func LoadConfig() (*Config, error) {
 	applyAuditDefaults(&cfg)
 
 	if err := ValidateConfig(&cfg); err != nil {
+		return nil, err
+	}
+
+	cfg.DocumentTest, err = LoadDocumentTestConfig()
+	if err != nil {
 		return nil, err
 	}
 

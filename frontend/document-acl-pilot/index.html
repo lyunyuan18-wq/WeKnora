@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; connect-src 'self'; img-src blob:; base-uri 'none'; form-action 'none'">
+  <title>切换测试身份 · WeKnora</title>
+  <link rel="stylesheet" href="/document-acl-pilot/pilot.css">
+  <script src="/document-acl-pilot/workspace.js" defer></script>
+  <script src="/document-acl-pilot/pdf-preview.js" defer></script>
+  <script src="/document-acl-pilot/chat.js" defer></script>
+  <script src="/document-acl-pilot/settings.js" defer></script>
+  <script src="/document-acl-pilot/pilot.js" defer></script>
+</head>
+<body>
+  <main>
+    <header class="account-panel">
+      <h1 id="heading">切换测试身份</h1>
+      <div class="account-control">
+        <label for="identity">测试账号</label>
+        <select id="identity" disabled>
+          <option value="">请选择账号</option>
+        </select>
+        <p id="status" role="status" aria-live="polite">正在加载测试账号…</p>
+        <input id="credential" type="file" hidden>
+        <button id="authorize" type="button" hidden>选择本机授权文件</button>
+        <button id="retry" type="button" hidden>重新加载</button>
+      </div>
+    </header>
+
+    <nav id="workspace-nav" class="workspace-nav" aria-label="工作台" hidden>
+      <button id="show-chat" type="button" aria-pressed="false">对话</button>
+      <button id="show-documents" type="button" aria-pressed="false">文档管理</button>
+      <button id="show-settings" type="button" aria-pressed="false">试点配置</button>
+    </nav>
+
+    <div id="documents" class="document-workspace" hidden>
+      <section class="workspace-card" aria-labelledby="list-heading">
+        <div class="toolbar">
+          <h2 id="list-heading">文档列表</h2>
+          <button id="reload-list" type="button">刷新</button>
+        </div>
+        <p id="list-status" role="status"></p>
+        <p id="document-action-status" class="muted" role="status"></p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th scope="col">文档</th><th scope="col">可见范围</th><th scope="col">处理状态</th><th scope="col">操作</th></tr>
+            </thead>
+            <tbody id="document-rows"></tbody>
+          </table>
+        </div>
+        <div id="pagination" class="toolbar pagination" hidden>
+          <button id="prev-page" type="button">上一页</button>
+          <span id="page-status"></span>
+          <button id="next-page" type="button">下一页</button>
+        </div>
+      </section>
+
+      <section class="workspace-card" aria-labelledby="upload-heading">
+        <h2 id="upload-heading">上传文档</h2>
+        <form id="upload-form">
+          <label for="document-file">选择文件</label>
+          <input id="document-file" type="file" required>
+          <label for="document-scope">可见范围</label>
+          <select id="document-scope" required></select>
+          <p id="scope-hint" class="muted" hidden>通用文档对试点工作区各部门可见。</p>
+          <button id="upload-button" class="primary" type="submit">上传</button>
+        </form>
+        <p id="upload-status" role="status"></p>
+      </section>
+    </div>
+
+    <section id="chat" class="workspace-card" aria-labelledby="chat-heading" hidden>
+      <h2 id="chat-heading">知识库对话</h2>
+      <ol id="turns" class="turns" aria-live="polite"></ol>
+      <form id="ask-form" class="ask-form">
+        <label for="question">问题</label>
+        <textarea id="question" rows="2" required></textarea>
+        <button id="ask" class="primary" type="submit">发送</button>
+      </form>
+      <p id="chat-status" class="muted" role="status"></p>
+    </section>
+
+    <section id="settings" class="workspace-card" aria-labelledby="settings-heading" hidden>
+      <h2 id="settings-heading">试点知识库配置</h2>
+      <form id="settings-form" class="settings-form">
+        <label for="answer-model">回答模型</label>
+        <select id="answer-model" required></select>
+        <label for="chunk-size">切片大小</label>
+        <input id="chunk-size" type="number" min="100" max="10000" required>
+        <label for="chunk-overlap">切片重叠</label>
+        <input id="chunk-overlap" type="number" min="0" max="5000" required>
+        <button id="save-settings" class="primary" type="submit">保存配置</button>
+      </form>
+      <p id="settings-status" class="muted" role="status"></p>
+    </section>
+  </main>
+  <dialog id="document-editor" aria-labelledby="edit-heading">
+    <form id="edit-form" class="settings-form">
+      <h2 id="edit-heading">编辑文档</h2>
+      <label for="edit-title">标题</label>
+      <input id="edit-title" type="text" required>
+      <label for="edit-description">描述</label>
+      <textarea id="edit-description" rows="4"></textarea>
+      <p id="edit-status" class="muted" role="status"></p>
+      <div class="toolbar">
+        <button id="cancel-edit" type="button">取消</button>
+        <button id="save-edit" class="primary" type="submit">保存</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="reference-preview" aria-labelledby="preview-heading">
+    <div class="toolbar">
+      <h2 id="preview-heading">原文预览</h2>
+      <button id="close-preview" type="button">关闭</button>
+    </div>
+    <div id="preview-body" aria-live="polite"></div>
+  </dialog>
+</body>
+</html>

@@ -225,6 +225,22 @@ func (h *Handler) parseQARequest(c *gin.Context, logPrefix string) (*qaRequestCo
 		return nil, nil, errors.NewBadRequestError(err.Error())
 	}
 
+	pilot := types.DocumentTestSessionFromContext(ctx)
+	if pilot != nil {
+		// Pilot clients supply only text and document/tag scope. Model,
+		// attachments, external tools and agent selection are server-controlled.
+		mentions := make([]MentionedItemRequest, 0, len(request.MentionedItems))
+		for _, item := range request.MentionedItems {
+			if item.Type == "kb" || item.Type == "file" || item.Type == "tag" {
+				mentions = append(mentions, item)
+			}
+		}
+		request = CreateKnowledgeQARequest{
+			Query: request.Query, KnowledgeBaseIDs: request.KnowledgeBaseIDs, KnowledgeIDs: request.KnowledgeIDs,
+			TagIDs: request.TagIDs, MentionedItems: mentions, DisableTitle: true,
+		}
+	}
+
 	level, validEffort := api.ParseReasoningEffort(request.ReasoningEffort)
 	if !validEffort {
 		return nil, nil, errors.NewBadRequestError(
@@ -285,6 +301,9 @@ func (h *Handler) parseQARequest(c *gin.Context, logPrefix string) (*qaRequestCo
 	session, err := h.sessionService.GetOwnedSession(ctx, sessionID)
 	if err != nil {
 		logger.Errorf(ctx, "Failed to get session, session ID: %s, error: %v", sessionID, err)
+		return nil, nil, errors.NewNotFoundError("Session not found")
+	}
+	if pilot != nil && (session == nil || session.UserID != types.CallerFromContext(ctx).UserID || session.TenantID != pilot.TenantID) {
 		return nil, nil, errors.NewNotFoundError("Session not found")
 	}
 	if session.Kind == types.SessionKindAutomation {
@@ -943,6 +962,11 @@ func (h *Handler) SearchKnowledge(c *gin.Context) {
 	if err := c.ShouldBindJSON(&request); err != nil {
 		logger.Error(ctx, "Failed to parse request data", err)
 		c.Error(errors.NewBadRequestError(err.Error()))
+		return
+	}
+	if types.DocumentTestSessionFromContext(ctx) != nil &&
+		(request.QueryImage != "" || (request.Rerank != nil && request.Rerank.ModelID != "")) {
+		c.Error(errors.NewForbiddenError("The document pilot uses text search and server-configured models"))
 		return
 	}
 

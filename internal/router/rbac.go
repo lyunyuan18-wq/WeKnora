@@ -579,6 +579,34 @@ func (g *rbacGuards) KBAccessWrite(param string) gin.HandlerFunc {
 	)
 }
 
+func (g *rbacGuards) pilotFileUploadGate(ordinary, pilot gin.HandlerFunc) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		ctx := c.Request.Context()
+		principal, _ := types.PrincipalFromContext(ctx)
+		caller := types.CallerFromContext(ctx)
+		if g.cfg != nil && g.cfg.DocumentTest != nil &&
+			g.cfg.DocumentTest.KnowledgeBaseID == c.Param("id") &&
+			g.cfg.DocumentTest.TenantID == caller.TenantID &&
+			principal.Type == types.PrincipalWebUser && principal.ID == caller.UserID {
+			pilot(c)
+			return
+		}
+		ordinary(c)
+	}
+}
+
+// For pilot sessions the document handler resolves the persisted KB and
+// admits the individual document. Ordinary sessions still use their route gate.
+func pilotDocumentGate(ordinary gin.HandlerFunc) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		if types.DocumentTestSessionFromContext(c.Request.Context()) != nil {
+			c.Next()
+			return
+		}
+		ordinary(c)
+	}
+}
+
 // KBAccessReadFromKnowledgeIDParam is like KBAccessRead but resolves
 // the kb_id by walking a knowledge document (URL `:knowledge_id`)
 // back to its parent KB. Used by the chunk routes whose URL addresses

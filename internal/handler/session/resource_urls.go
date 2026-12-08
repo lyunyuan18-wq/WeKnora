@@ -58,6 +58,12 @@ func resourceModeError(err error) error {
 // left exactly as before.
 func (h *Handler) resolveResourceRewriter(c *gin.Context) (*storageurl.Rewriter, error) {
 	ctx := c.Request.Context()
+	if types.DocumentTestSessionFromContext(ctx) != nil {
+		if strings.TrimSpace(c.Query(storageurl.QueryParam)) == string(storageurl.ModePublic) {
+			return nil, resourceModeError(storageurl.ErrPublicModeForbidden)
+		}
+		ctx = storageurl.WithForcedHandleMode(ctx)
+	}
 	mode, err := storageurl.ResolveMode(ctx, c.Query(storageurl.QueryParam))
 	if err != nil {
 		return nil, resourceModeError(err)
