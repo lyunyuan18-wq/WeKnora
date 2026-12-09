@@ -1,0 +1,35 @@
+Document pilot scope kb=4c0e9f47-667f-4f64-8cd7-072f64310e2e search_document_ids=[5433d35a-ec88-44e2-8c2b-8ed663da1c9f 5b87ac22-2a93-4d7d-9f3c-d27f607acd4e 8712de61-5ca0-41ae-a805-b85ba0975381 a843bf0e-c840-4e01-b003-6c8bff532c31]
+Document pilot raw candidates retriever=keywords document_ids=[5433d35a-ec88-44e2-8c2b-8ed663da1c9f]
+Document pilot scope kb=4c0e9f47-667f-4f64-8cd7-072f64310e2e search_document_ids=[c3daba7f-b698-47df-a679-a4b4bf9e60dd]
+Document pilot raw candidates retriever=keywords document_ids=[c3daba7f-b698-47df-a679-a4b4bf9e60dd]
+Document pilot scope kb=4c0e9f47-667f-4f64-8cd7-072f64310e2e search_document_ids=[]
+Document pilot scope kb=4c0e9f47-667f-4f64-8cd7-072f64310e2e search_document_ids=[5433d35a-ec88-44e2-8c2b-8ed663da1c9f 5b87ac22-2a93-4d7d-9f3c-d27f607acd4e 8712de61-5ca0-41ae-a805-b85ba0975381 a843bf0e-c840-4e01-b003-6c8bff532c31]
+Document pilot raw candidates retriever=vector document_ids=[a843bf0e-c840-4e01-b003-6c8bff532c31 8712de61-5ca0-41ae-a805-b85ba0975381 5433d35a-ec88-44e2-8c2b-8ed663da1c9f 5b87ac22-2a93-4d7d-9f3c-d27f607acd4e]
+Document pilot scope kb=4c0e9f47-667f-4f64-8cd7-072f64310e2e search_document_ids=[c3daba7f-b698-47df-a679-a4b4bf9e60dd]
+Document pilot raw candidates retriever=vector document_ids=[c3daba7f-b698-47df-a679-a4b4bf9e60dd]
+Document pilot scope kb=4c0e9f47-667f-4f64-8cd7-072f64310e2e search_document_ids=[]
+Document pilot scope kb=4c0e9f47-667f-4f64-8cd7-072f64310e2e search_document_ids=[5433d35a-ec88-44e2-8c2b-8ed663da1c9f 5b87ac22-2a93-4d7d-9f3c-d27f607acd4e 8712de61-5ca0-41ae-a805-b85ba0975381 a843bf0e-c840-4e01-b003-6c8bff532c31]
+Document pilot raw candidates retriever=keywords document_ids=[5433d35a-ec88-44e2-8c2b-8ed663da1c9f]
+Document pilot raw candidates retriever=vector document_ids=[a843bf0e-c840-4e01-b003-6c8bff532c31 8712de61-5ca0-41ae-a805-b85ba0975381 5433d35a-ec88-44e2-8c2b-8ed663da1c9f 5b87ac22-2a93-4d7d-9f3c-d27f607acd4e]
+Document pilot raw candidates retriever=keywords document_ids=[]
+Document pilot raw candidates retriever=keywords document_ids=[5433d35a-ec88-44e2-8c2b-8ed663da1c9f]
+Document pilot raw candidates retriever=keywords document_ids=[5433d35a-ec88-44e2-8c2b-8ed663da1c9f]
+Document pilot generation context document_ids=[5433d35a-ec88-44e2-8c2b-8ed663da1c9f 8712de61-5ca0-41ae-a805-b85ba0975381 5b87ac22-2a93-4d7d-9f3c-d27f607acd4e a843bf0e-c840-4e01-b003-6c8bff532c31]
+Document pilot scope kb=4c0e9f47-667f-4f64-8cd7-072f64310e2e search_document_ids=[c3daba7f-b698-47df-a679-a4b4bf9e60dd]
+Document pilot raw candidates retriever=vector document_ids=[c3daba7f-b698-47df-a679-a4b4bf9e60dd]
+Document pilot raw candidates retriever=keywords document_ids=[c3daba7f-b698-47df-a679-a4b4bf9e60dd]
+Document pilot raw candidates retriever=keywords document_ids=[c3daba7f-b698-47df-a679-a4b4bf9e60dd]
+Document pilot raw candidates retriever=keywords document_ids=[]
+Document pilot raw candidates retriever=keywords document_ids=[c3daba7f-b698-47df-a679-a4b4bf9e60dd]
+Document pilot generation context document_ids=[c3daba7f-b698-47df-a679-a4b4bf9e60dd]
+Document pilot scope kb=4c0e9f47-667f-4f64-8cd7-072f64310e2e search_document_ids=[]
+pilot_chat stream=False editorial_evidence=False
+pilot_chat stream=False editorial_evidence=False
+pilot_chat stream=False editorial_evidence=False
+pilot_chat stream=False editorial_evidence=False
+pilot_chat stream=False editorial_evidence=False
+pilot_chat stream=False editorial_evidence=False
+pilot_chat stream=False editorial_evidence=False
+pilot_chat stream=False editorial_evidence=True
+pilot_chat stream=True editorial_evidence=False
+pilot_chat stream=True editorial_evidence=True

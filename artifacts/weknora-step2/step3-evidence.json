@@ -1,0 +1,149 @@
+{
+  "workspace": 10003,
+  "knowledge_base": "4c0e9f47-667f-4f64-8cd7-072f64310e2e",
+  "rejected": {
+    "missing_scope": 400,
+    "invalid_scope": 400,
+    "wrong_department": 403,
+    "ordinary_user": 403,
+    "other_kb": 403,
+    "processing_override": 403,
+    "file_limit": 400,
+    "side_effects": {
+      "documents": 0,
+      "seaweedfs_objects": 0,
+      "queued_tasks": 0
+    }
+  },
+  "documents": {
+    "D00-general": {
+      "scope": "general",
+      "http": 200,
+      "parse_status": "completed",
+      "id": "5b87ac22-2a93-4d7d-9f3c-d27f607acd4e",
+      "uploader": "sales-admin"
+    },
+    "D01-sales": {
+      "scope": "sales",
+      "http": 200,
+      "parse_status": "completed",
+      "id": "5433d35a-ec88-44e2-8c2b-8ed663da1c9f",
+      "uploader": "sales-admin"
+    },
+    "D02-editorial": {
+      "scope": "editorial",
+      "http": 200,
+      "parse_status": "completed",
+      "id": "b3230733-f326-4888-9c4b-cfa50a77e224",
+      "uploader": "board-2"
+    },
+    "D03-security": {
+      "scope": "security_services",
+      "http": 200,
+      "parse_status": "completed",
+      "id": "7ab94afd-47dc-4522-a36b-4520cab88f59",
+      "uploader": "security-admin"
+    },
+    "D04-development": {
+      "scope": "development",
+      "http": 200,
+      "parse_status": "completed",
+      "id": "5739d8b7-1f86-418c-b129-53335baa4e87",
+      "uploader": "dev-admin"
+    },
+    "D05-board": {
+      "scope": "board",
+      "http": 200,
+      "parse_status": "completed",
+      "id": "7130ba9d-d514-4ba7-bac5-b88bbc47b05a",
+      "uploader": "sys"
+    },
+    "D07-board-general": {
+      "scope": "general",
+      "http": 200,
+      "parse_status": "completed",
+      "id": "a843bf0e-c840-4e01-b003-6c8bff532c31",
+      "uploader": "board-1"
+    }
+  },
+  "list": {
+    "sys": {
+      "titles": [
+        "D00-general.md",
+        "D01-sales.md",
+        "D02-editorial.md",
+        "D03-security.md",
+        "D04-development.md",
+        "D05-board.md",
+        "D06-legacy.md",
+        "D07-board-general.md"
+      ],
+      "total": 8,
+      "page_size": 2
+    },
+    "sales-admin": {
+      "titles": [
+        "D00-general.md",
+        "D01-sales.md",
+        "D07-board-general.md"
+      ],
+      "total": 3,
+      "page_size": 2
+    },
+    "sales-user": {
+      "titles": [
+        "D00-general.md",
+        "D01-sales.md",
+        "D07-board-general.md"
+      ],
+      "total": 3,
+      "page_size": 2
+    },
+    "editor-user": {
+      "titles": [
+        "D00-general.md",
+        "D02-editorial.md",
+        "D07-board-general.md"
+      ],
+      "total": 3,
+      "page_size": 2
+    },
+    "board-1": {
+      "titles": [
+        "D00-general.md",
+        "D01-sales.md",
+        "D02-editorial.md",
+        "D03-security.md",
+        "D04-development.md",
+        "D05-board.md",
+        "D07-board-general.md"
+      ],
+      "total": 7,
+      "page_size": 2
+    },
+    "board-2": {
+      "titles": [
+        "D00-general.md",
+        "D01-sales.md",
+        "D02-editorial.md",
+        "D03-security.md",
+        "D04-development.md",
+        "D05-board.md",
+        "D07-board-general.md"
+      ],
+      "total": 7,
+      "page_size": 2
+    }
+  },
+  "pending_list": {
+    "status": "pending",
+    "total": 1,
+    "id": "5b87ac22-2a93-4d7d-9f3c-d27f607acd4e"
+  },
+  "duplicates": {
+    "hidden": 409,
+    "scope_retained": "general",
+    "hidden_payload_redacted": true,
+    "visible": 409
+  }
+}

@@ -1,0 +1,1553 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>企业知识库中台与统一解析平台技术方案</title>
+<style>
+:root {
+  color-scheme: light;
+  --ink: #172321;
+  --muted: #52615d;
+  --line: #dce4e0;
+  --accent: #175f50;
+  --paper: #fff;
+  --surface: #f4f7f5;
+  font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+}
+* { box-sizing: border-box; }
+body { margin: 0; line-height: 1.8; }
+a { color: var(--accent); text-underline-offset: .18em; }
+button { font: inherit; cursor: pointer; }
+a:focus-visible, button:focus-visible, .diagram-scroll:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.layout { display: grid; grid-template-columns: 180px minmax(0, 1030px); gap: 52px; justify-content: center; max-width: 1380px; margin: auto; padding: 52px 36px 72px; }
+nav { align-self: start; position: sticky; top: 36px; padding: 8px 16px 9px 0; border-right: 1px solid var(--line); font-size: .87rem; }
+nav h2 { margin: 0 0 10px; font-size: .86rem; color: var(--muted); }
+nav ol { padding-left: 1.36em; margin: 0; }
+nav li { padding: 4px 0; }
+nav a { color: var(--ink); text-decoration: none; }
+nav a:hover { color: var(--accent); text-decoration: underline; }
+main { min-width: 0; }
+header { margin-bottom: 35px; padding-bottom: 26px; border-bottom: 1px solid var(--line); }
+h1 { margin: 0; font-weight: 650; font-size: clamp(1.9rem, 4vw, 2.75rem); letter-spacing: -.025em; line-height: 1.3; }
+section { margin: 34px 0 0; scroll-margin-top: 24px; }
+h2, h3, h4 { line-height: 1.45; text-wrap: pretty; }
+main h2 { margin: 0 0 15px; font-size: 1.4rem; }
+h3 { margin: 25px 0 7px; font-size: 1.08rem; }
+h4 { margin: 18px 0 5px; font-size: 1rem; }
+.version-example { border-collapse: collapse; width: 100%; margin: 10px 0 16px; font-size: .94rem; }
+.version-example th, .version-example td { text-align: left; vertical-align: top; padding: .45em .65em; border-bottom: 1px solid var(--line); }
+.version-example thead { background: var(--surface); }
+p { margin: 8px 0 12px; }
+main ul, main ol { padding-left: 1.5em; margin: 8px 0 14px; }
+main li { padding-left: .2em; margin: 6px 0; }
+strong { font-weight: 700; }
+code { color: #254940; font-family: "Cascadia Mono", Consolas, monospace; font-size: .9em; overflow-wrap: anywhere; }
+figure { margin: 18px 0 21px; }
+.figure-open { display: block; width: 100%; padding: 0; border: 1px solid var(--line); border-radius: 5px; background: var(--paper); cursor: zoom-in; overflow: hidden; }
+figure img { display: block; width: 100%; height: auto; }
+figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; margin-top: 6px; font-size: .875rem; color: var(--muted); }
+.flow-figure { max-width: 780px; margin: 18px auto 24px; }
+.flow-figure figcaption { justify-content: center; text-align: center; }
+.flow-figure.compact-flow { max-width: 620px; }
+.flow-view { overflow-x: auto; border: 1px solid var(--line); border-radius: 5px; background: #f6f9f7; }
+.flow-view:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.detail-flow { display: block; width: 100%; min-width: 740px; height: auto; color: #264840; }
+.detail-flow.compact-diagram { min-width: 570px; }
+.detail-flow text { fill: #334e48; font-size: 13.6px; }
+.detail-flow .flow-name { fill: #173d34; font-size: 17px; font-weight: 700; }
+.flow-node rect { fill: #fff; stroke: #b9ccc4; stroke-width: 1.35; }
+.flow-inout rect { fill: #e1f1e9; stroke: #559781; }
+.flow-warning rect { fill: #fff5ea; stroke: #d5ae91; }
+.detail-flow .flow-warning .flow-name, .detail-flow .flow-exception { fill: #824621; }
+.flow-edge { fill: none; stroke: #247460; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.flow-edge.flow-return { stroke: #9a5731; stroke-dasharray: 5 4; }
+.flow-edge.flow-dispatch { stroke: #3c5e91; stroke-dasharray: 5 4; }
+.flow-task-band { fill: #eaf0f9; stroke: #cfdaea; stroke-width: 1.1; }
+.detail-flow .flow-label { font-size: 13px; font-weight: 650; }
+.detail-flow .flow-dispatch-label { fill: #385782; }
+.flow-note-bg { fill: #e8f0ed; }
+.detail-flow .flow-note { font-weight: 650; }
+.flow-queue rect { fill: #e7edf8; stroke: #91a5c8; stroke-width: 1; }
+.detail-flow .flow-queue text { fill: #324c78; font-size: 12px; font-weight: 700; }
+.handoff { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; list-style: none; }
+main .handoff { margin: 12px 0 18px; padding: 0; }
+main .handoff li { position: relative; margin: 0; padding: 12px; border: 1px solid #cdd9eb; border-radius: 6px; background: #f4f7fc; font-size: .9rem; line-height: 1.65; }
+.handoff li:not(:last-child)::after { content: "→"; position: absolute; top: 50%; right: -17px; transform: translateY(-50%); color: #3c5e91; }
+.handoff strong { display: block; margin-bottom: 4px; color: #2c4a75; }
+.job-status { padding: 12px 15px; border-left: 3px solid #559781; background: var(--surface); }
+.job-status p { margin: 4px 0; }
+footer { margin-top: 42px; border-top: 1px solid var(--line); color: var(--muted); font-size: .87rem; }
+dialog { width: min(calc(100% - 24px), 1510px); padding: 0; max-height: calc(100% - 24px); overflow: hidden; border: 1px solid var(--line); border-radius: 8px; }
+dialog::backdrop { background: #142420c7; }
+.dialog-bar { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; padding: 8px 14px; gap: 6px 14px; border-bottom: 1px solid var(--line); background: var(--surface); }
+.dialog-bar button { padding: 3px 10px; border: 1px solid #92aba3; border-radius: 4px; color: var(--accent); background: var(--paper); }
+.diagram-scroll { max-height: calc(100dvh - 104px); overflow: auto; }
+.diagram-scroll img { display: block; width: 100%; height: auto; }
+.diagram-scroll.detail img { width: 1440px; max-width: none; }
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 22px; padding: 26px clamp(16px, 5vw, 36px) 46px; }
+  nav { position: static; padding: 0 0 10px; border-right: 0; border-bottom: 1px solid var(--line); }
+  nav ol { display: flex; flex-wrap: wrap; gap: 0 27px; }
+  header { margin-bottom: 25px; padding-bottom: 18px; }
+}
+@media screen and (max-width: 620px) {
+  .handoff { grid-template-columns: 1fr; gap: 16px; }
+  .handoff li:not(:last-child)::after { content: "↓"; top: auto; right: 14px; bottom: -19px; transform: none; }
+}
+@media print {
+  @page { size: A4; margin: 16mm; }
+  .layout { display: block; padding: 0; }
+  nav, dialog, .screen-only { display: none; }
+  header { padding-bottom: 12px; margin-bottom: 18px; }
+  body { line-height: 1.6; font-size: 10.5pt; }
+  h1 { font-size: 22pt; }
+  main h2 { font-size: 15pt; }
+  h3 { font-size: 12pt; }
+  section { margin-top: 20px; }
+  h2, h3, h4 { break-after: avoid; }
+  figure { break-inside: avoid; }
+  .figure-open { border: 0; }
+  .detail-flow, .detail-flow.compact-diagram { min-width: 0; }
+  .flow-view { overflow: visible; }
+  .handoff, .job-status { break-inside: avoid; }
+}
+.extra-flow svg { display: block; width: 100%; height: auto; min-width: 670px; }
+.mode-links { display: flex; flex-wrap: wrap; gap: .4em 1.3em; margin: 10px 0 16px; }
+h3[id], h4[id] { scroll-margin-top: 1.2rem; }
+@media print { .extra-flow svg { min-width: 0; } }
+.parser-flow {max-width:940px}
+.detail-flow .parser-band {fill:#f0f5f3;stroke:#cfddd7;stroke-width:1.2}
+.detail-flow .parser-band.platform {fill:#edf1f8;stroke:#cbd6e6}
+.parser-table {table-layout:fixed}
+.parser-table th:first-child {width:19%}
+.parser-table th:nth-child(2) {width:43%}
+.parser-table td {overflow-wrap:anywhere}
+.parser-code {background:var(--surface);border:1px solid var(--line);border-radius:5px;padding:12px 15px;overflow-x:auto;line-height:1.55}
+@media screen and (max-width:620px) {
+  .parser-table {font-size:.88rem}
+  .parser-table th,.parser-table td {padding:.45em .35em}
+  .parser-table th:first-child {width:22%}
+}
+@media print {.parser-code {white-space:pre-wrap;overflow-wrap:anywhere} .parser-table tr {break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav aria-labelledby="contents">
+  <h2 id="contents">目录</h2>
+  <ol>
+    <li><a href="#overview">项目概述</a></li>
+    <li><a href="#capabilities">系统能力</a></li>
+    <li><a href="#architecture">总体架构</a></li>
+    <li><a href="#governance">知识治理</a></li>
+    <li><a href="#retrieval">在线检索与问答</a></li>
+    <li><a href="#operations">可靠性、安全与运维</a></li>
+    <li><a href="#unified-parser">统一多模态解析平台</a></li>
+  </ol>
+</nav>
+<main>
+<header><h1>企业知识库中台与统一解析平台技术方案</h1></header>
+
+<section id="overview" aria-labelledby="overview-title">
+<h2 id="overview-title">1. 项目概述</h2>
+<p>企业制度、操作手册和业务表格分散在各部门。员工查一条标准时需要定位原文，梳理一项流程时需要跨文档阅读，计算费用时还要核对表格口径。企业知识库中台统一管理原件、版本、质量和文档读权，使这三类问题都能追溯到员工有权查看的来源。扫描件中的金额、表格中的行列和录音中的决定还需要准确定位。统一解析平台提取这些内容和位置，中台将其绑定到对应的原件版本，供审核与引用。</p>
+</section>
+
+<section id="capabilities" aria-labelledby="capabilities-title">
+<h2 id="capabilities-title">2. 系统能力</h2>
+<ol>
+  <li>支持人工批量上传文档，统一登记责任人、知识域、密级、源权限和有效期，保留文件原件与版本快照。</li>
+  <li>通过统一解析平台处理办公材料、扫描页和音视频。按原件版本追踪解析进度，回收正文、表格、素材、覆盖记录及原文位置。</li>
+  <li>创建文档型知识库时可选择仅 RAG 检索、RAG 检索与 Wiki 并用、仅 Wiki。各类文档都经过逐片质检和按版本人工审核。启用 RAG 的知识库在混合索引校验通过后登记发布。</li>
+  <li>创建问答型知识库，维护和导入标准问、相似问、反例问与答案。快速问答和智能推理可单独查询 FAQ，也可同时查询获准的 FAQ 与文档。</li>
+  <li>按员工文档读权、密级和版本状态限定混合检索范围，支持当前有效版本和按业务日期查询历史版本。答案附可定位原文的引用，依据不足时说明原因。</li>
+  <li>同一主题按读者范围分别生成 Wiki 页面，目录和链接图谱只展示员工可读的页面，修订保留原文出处。多来源页面按修订的全部来源校验读权。</li>
+  <li>问答入口提供快速问答、智能推理、维基问答和数据分析师。平台按所选智能体读取原文、FAQ 条目、Wiki 页面或表格，交付带依据的结果。</li>
+  <li>关联问题、回答和知识版本收集反馈，支持归因、修订、复测和回归评测。</li>
+</ol>
+</section>
+
+<section id="architecture" aria-labelledby="architecture-title">
+<h2 id="architecture-title">3. 总体架构</h2>
+<p>统一解析平台受理固定版本的材料，按文件类型运行适配器，交付结构化结果与格式质检记录。知识库 Go 服务管理建库策略、草稿质检、审核发布、文档授权和证据交付。平台复用 WeKnora 的 FAQ 条目模型和索引、切片与检索编排、Wiki 提取合并流程、内置智能体配置和 ReAct 工具调用。在线服务与后台任务共享 PostgreSQL 的来源版本和权限记录。文档、Wiki 和表格证据追溯到已发布原件。FAQ 引用定位到作答时使用的条目修订，关联制度时可继续回到原文。</p>
+<figure aria-labelledby="architecture-caption">
+  <button class="figure-open" id="open-diagram" type="button" aria-label="放大查看总体系统架构图">
+    <img id="architecture-image" width="1440" height="1710" src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201440%201710%22%20width%3D%221440%22%20height%3D%221710%22%20role%3D%22img%22%20aria-labelledby%3D%22chart-title%20chart-desc%22%20font-family%3D%22'Microsoft%20YaHei'%2C'PingFang%20SC'%2C'Noto%20Sans%20CJK%20SC'%2CArial%2Csans-serif%22%3E%3Ctitle%20id%3D%22chart-title%22%3E%E4%BC%81%E4%B8%9A%E7%9F%A5%E8%AF%86%E5%BA%93%E4%B8%AD%E5%8F%B0%E6%95%B4%E4%BD%93%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84%E4%B8%8E%E4%B8%9A%E5%8A%A1%E6%B5%81%E8%BD%AC%3C%2Ftitle%3E%3Cdesc%20id%3D%22chart-desc%22%3E%E5%BB%BA%E5%BA%93%E5%85%88%E9%80%89%E6%96%87%E6%A1%A3%E6%88%96%E9%97%AE%E7%AD%94%EF%BC%88FAQ%EF%BC%89%E3%80%82%E6%96%87%E6%A1%A3%E6%8C%89%E7%B4%A2%E5%BC%95%E7%AD%96%E7%95%A5%E5%8A%A0%E5%B7%A5%EF%BC%8CFAQ%20%E6%9D%A1%E7%9B%AE%E7%BB%8F%E5%AE%A1%E6%A0%B8%E5%BB%BA%E7%AB%8B%E4%B8%93%E7%94%A8%E5%90%91%E9%87%8F%E7%B4%A2%E5%BC%95%E3%80%82%E6%AF%8F%E6%AC%A1%E6%8F%90%E9%97%AE%E5%8F%AA%E6%89%A7%E8%A1%8C%E6%89%80%E9%80%89%E7%9A%84%E4%B8%80%E4%B8%AA%E6%A8%A1%E5%BC%8F%EF%BC%8C%E9%BB%98%E8%AE%A4%E4%B8%BA%E5%BF%AB%E9%80%9F%E9%97%AE%E7%AD%94%E3%80%82%E5%BF%AB%E9%80%9F%E9%97%AE%E7%AD%94%E5%8F%AF%E4%BB%8E%E6%96%87%E6%A1%A3%E6%88%96%20FAQ%20%E5%8F%96%E8%AF%81%E3%80%82%E6%99%BA%E8%83%BD%E6%8E%A8%E7%90%86%E5%8F%AF%E8%B0%83%E7%94%A8%E5%90%8C%E4%B8%80%E5%88%87%E7%89%87%E6%A3%80%E7%B4%A2%E8%83%BD%E5%8A%9B%EF%BC%8C%E6%9C%89%E5%80%99%E9%80%89%E4%B8%94%E9%85%8D%E7%BD%AE%E6%A8%A1%E5%9E%8B%E6%97%B6%E9%87%8D%E6%8E%92%EF%BC%8C%E7%BB%93%E6%9E%9C%E8%BF%94%E5%9B%9E%E5%BD%93%E5%89%8D%E6%8E%A8%E7%90%86%E8%BD%AE%E6%AC%A1%E3%80%82%E7%BB%B4%E5%9F%BA%E9%97%AE%E7%AD%94%E6%A3%80%E7%B4%A2%20Wiki%20%E9%A1%B5%E5%B9%B6%E6%B2%BF%E5%BC%95%E7%94%A8%E8%AF%BB%E5%8E%9F%E6%96%87%EF%BC%8C%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90%E5%B8%88%E6%9F%A5%E8%AF%A2%E6%8E%88%E6%9D%83%E8%A1%A8%E6%A0%BC%E3%80%82%E6%89%80%E9%80%89%E6%A8%A1%E5%BC%8F%E5%8F%96%E8%AF%81%E5%90%8E%EF%BC%8C%E5%B9%B3%E5%8F%B0%E7%BB%9F%E4%B8%80%E5%A4%8D%E6%A0%B8%E6%9D%A5%E6%BA%90%E8%AF%BB%E6%9D%83%E3%80%81%E9%80%82%E7%94%A8%E7%89%88%E6%9C%AC%E5%92%8C%E8%AF%81%E6%8D%AE%E5%85%85%E5%88%86%E6%80%A7%E3%80%82%3C%2Fdesc%3E%3Cdefs%3E%0A%3Cmarker%20id%3D%22arrow-gray%22%20markerUnits%3D%22userSpaceOnUse%22%20viewBox%3D%220%200%209%209%22%20refX%3D%228%22%20refY%3D%224.5%22%20markerWidth%3D%229%22%20markerHeight%3D%229%22%20orient%3D%22auto%22%3E%3Cpath%20d%3D%22M0%200%20L9%204.5%20L0%209Z%22%20fill%3D%22%2368818a%22%2F%3E%3C%2Fmarker%3E%0A%3Cmarker%20id%3D%22arrow-teal%22%20markerUnits%3D%22userSpaceOnUse%22%20viewBox%3D%220%200%209%209%22%20refX%3D%228%22%20refY%3D%224.5%22%20markerWidth%3D%229%22%20markerHeight%3D%229%22%20orient%3D%22auto%22%3E%3Cpath%20d%3D%22M0%200%20L9%204.5%20L0%209Z%22%20fill%3D%22%23187361%22%2F%3E%3C%2Fmarker%3E%0A%3Cmarker%20id%3D%22arrow-amber%22%20markerUnits%3D%22userSpaceOnUse%22%20viewBox%3D%220%200%209%209%22%20refX%3D%228%22%20refY%3D%224.5%22%20markerWidth%3D%229%22%20markerHeight%3D%229%22%20orient%3D%22auto%22%3E%3Cpath%20d%3D%22M0%200%20L9%204.5%20L0%209Z%22%20fill%3D%22%23b26037%22%2F%3E%3C%2Fmarker%3E%0A%3C%2Fdefs%3E%0A%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%221440%22%20height%3D%221710%22%20rx%3D%220%22%20fill%3D%22%23ffffff%22%20stroke%3D%22none%22%20stroke-width%3D%221%22%2F%3E%0A%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%2210%22%20height%3D%2294%22%20rx%3D%220%22%20fill%3D%22%23217360%22%20stroke%3D%22none%22%20stroke-width%3D%221%22%2F%3E%0A%3Ctext%20x%3D%2233%22%20y%3D%2245%22%20font-size%3D%2233%22%20font-weight%3D%22700%22%20fill%3D%22%23153941%22%20text-anchor%3D%22start%22%3E%E7%9F%A5%E8%AF%86%E5%BA%93%E4%B8%AD%E5%8F%B0%E4%B8%8E%E7%BB%9F%E4%B8%80%E8%A7%A3%E6%9E%90%E5%B9%B3%E5%8F%B0%20%C2%B7%20%E6%95%B4%E4%BD%93%E6%9E%B6%E6%9E%84%3C%2Ftext%3E%0A%3Ctext%20x%3D%2235%22%20y%3D%2277%22%20font-size%3D%2218%22%20font-weight%3D%22400%22%20fill%3D%22%23425e65%22%20text-anchor%3D%22start%22%3E%E7%BB%9F%E4%B8%80%E8%A7%A3%E6%9E%90%E5%B9%B3%E5%8F%B0%E6%8F%90%E5%8F%96%E6%9D%90%E6%96%99%E4%B8%8E%E4%BD%8D%E7%BD%AE%EF%BC%8C%E7%9F%A5%E8%AF%86%E5%BA%93%E4%B8%AD%E5%8F%B0%E6%8C%89%E7%89%88%E6%9C%AC%E5%AE%A1%E6%A0%B8%E3%80%81%E5%8F%91%E5%B8%83%E5%92%8C%E4%BA%A4%E4%BB%98%E8%AF%81%E6%8D%AE%E3%80%82%3C%2Ftext%3E%0A%3Crect%20x%3D%22967%22%20y%3D%2237%22%20width%3D%2214%22%20height%3D%2214%22%20rx%3D%223%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23a9bdc1%22%20stroke-width%3D%221.3%22%2F%3E%3Ctext%20x%3D%22989%22%20y%3D%2249%22%20font-size%3D%2215%22%20font-weight%3D%22600%22%20fill%3D%22%23344e57%22%20text-anchor%3D%22start%22%3E%E8%87%AA%E5%BB%BA%E6%A8%A1%E5%9D%97%3C%2Ftext%3E%0A%3Crect%20x%3D%221085%22%20y%3D%2237%22%20width%3D%2214%22%20height%3D%2214%22%20rx%3D%223%22%20fill%3D%22%23d7f2e7%22%20stroke%3D%22%2328856a%22%20stroke-width%3D%221.3%22%2F%3E%3Ctext%20x%3D%221107%22%20y%3D%2249%22%20font-size%3D%2215%22%20font-weight%3D%22600%22%20fill%3D%22%23344e57%22%20text-anchor%3D%22start%22%3E%E5%A4%8D%E7%94%A8%20WeKnora%3C%2Ftext%3E%0A%3Crect%20x%3D%221254%22%20y%3D%2237%22%20width%3D%2214%22%20height%3D%2214%22%20rx%3D%223%22%20fill%3D%22%23edf0fc%22%20stroke%3D%22%23a8b7d9%22%20stroke-width%3D%221.3%22%2F%3E%3Ctext%20x%3D%221276%22%20y%3D%2249%22%20font-size%3D%2215%22%20font-weight%3D%22600%22%20fill%3D%22%23344e57%22%20text-anchor%3D%22start%22%3E%E5%A4%96%E9%83%A8%E5%B9%B3%E5%8F%B0%3C%2Ftext%3E%0A%3Crect%20x%3D%2228%22%20y%3D%22106%22%20width%3D%221384%22%20height%3D%22654%22%20rx%3D%2213%22%20fill%3D%22%23f8faf9%22%20stroke%3D%22%23ccdad9%22%20stroke-width%3D%221.35%22%2F%3E%3Ctext%20x%3D%2247%22%20y%3D%22135%22%20font-size%3D%2221%22%20font-weight%3D%22700%22%20fill%3D%22%23193c43%22%20text-anchor%3D%22start%22%3E%E7%9F%A5%E8%AF%86%E6%8E%A5%E5%85%A5%E3%80%81%E5%AE%A1%E6%A0%B8%E4%B8%8E%E5%8F%91%E5%B8%83%3C%2Ftext%3E%0A%3Crect%20x%3D%2248%22%20y%3D%22151%22%20width%3D%221342%22%20height%3D%2238%22%20rx%3D%225%22%20fill%3D%22%23edf4f2%22%20stroke%3D%22%23d3e1dd%22%20stroke-width%3D%221.25%22%2F%3E%0A%3Ctext%20x%3D%2260%22%20y%3D%22176%22%20font-size%3D%2217%22%20font-weight%3D%22700%22%20fill%3D%22%23234650%22%20text-anchor%3D%22start%22%3E%E5%BB%BA%E5%BA%93%E6%97%B6%E9%80%89%E6%8B%A9%E7%B1%BB%E5%9E%8B%3C%2Ftext%3E%0A%3Ctext%20x%3D%22248%22%20y%3D%22176%22%20font-size%3D%2216%22%20font-weight%3D%22600%22%20fill%3D%22%2324564b%22%20text-anchor%3D%22start%22%3E%E6%96%87%E6%A1%A3%EF%BC%9A%E4%BB%85%20RAG%E3%80%81RAG%20%E4%B8%8E%20Wiki%E3%80%81%E4%BB%85%20Wiki%3C%2Ftext%3E%0A%3Ctext%20x%3D%22785%22%20y%3D%22176%22%20font-size%3D%2215%22%20font-weight%3D%22400%22%20fill%3D%22%23425e65%22%20text-anchor%3D%22start%22%3E%E9%97%AE%E7%AD%94%EF%BC%9A%E5%9C%A8%20FAQ%20%E8%AE%BE%E7%BD%AE%E4%B8%AD%E9%80%89%E6%8B%A9%E7%B4%A2%E5%BC%95%E5%86%85%E5%AE%B9%E5%92%8C%E9%97%AE%E6%B3%95%E7%B4%A2%E5%BC%95%E6%96%B9%E5%BC%8F%3C%2Ftext%3E%0A%3Ctext%20x%3D%2248%22%20y%3D%22210%22%20font-size%3D%2216%22%20font-weight%3D%22700%22%20fill%3D%22%2324564b%22%3E%E9%97%AE%E7%AD%94%E5%BA%93%EF%BC%88FAQ%EF%BC%89%3C%2Ftext%3E%0A%3Cg%20class%3D%22node%22%20data-kind%3D%22reuse%22%3E%3Crect%20x%3D%2248%22%20y%3D%22220%22%20width%3D%22412%22%20height%3D%2280%22%20rx%3D%229%22%20fill%3D%22%23d7f2e7%22%20stroke%3D%22%2328856a%22%20stroke-width%3D%222%22%2F%3E%3Ctext%20x%3D%2260%22%20y%3D%22245%22%20font-size%3D%2219%22%20font-weight%3D%22700%22%20fill%3D%22%23095641%22%3E%E5%BD%95%E5%85%A5%E6%88%96%E5%AF%BC%E5%85%A5%20FAQ%20%E6%9D%A1%E7%9B%AE%3C%2Ftext%3E%3Ctext%20x%3D%2260%22%20y%3D%22268%22%20font-size%3D%2215%22%20font-weight%3D%22400%22%20fill%3D%22%2341565e%22%3E%E6%A0%87%E5%87%86%E9%97%AE%E3%80%81%E7%9B%B8%E4%BC%BC%E9%97%AE%E3%80%81%E5%8F%8D%E4%BE%8B%E9%97%AE%E5%92%8C%E6%A0%87%E5%87%86%E7%AD%94%E6%A1%88%3C%2Ftext%3E%3Ctext%20x%3D%2260%22%20y%3D%22289%22%20font-size%3D%2215%22%20font-weight%3D%22400%22%20fill%3D%22%2341565e%22%3E%E6%94%AF%E6%8C%81%E6%89%8B%E5%B7%A5%E7%BB%B4%E6%8A%A4%E6%88%96%E6%8C%89%E6%A8%A1%E6%9D%BF%E6%89%B9%E9%87%8F%E5%AF%BC%E5%85%A5%3C%2Ftext%3E%3C%2Fg%3E%0A%3Cpath%20d%3D%22M%20464%20261%20h%2042%22%20fill%3D%22none%22%20stroke%3D%22%2368818a%22%20stroke-width%3D%222%22%20marker-end%3D%22url(%23arrow-gray)%22%2F%3E%0A%3Cg%20class%3D%22node%22%20data-kind%3D%22own%22%3E%3Crect%20x%3D%22513%22%20y%3D%22220%22%20width%3D%22412%22%20height%3D%2280%22%20rx%3D%229%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23c0cfd3%22%20stroke-width%3D%221.4%22%2F%3E%3Ctext%20x%3D%22525%22%20y%3D%22245%22%20font-size%3D%2219%22%20font-weight%3D%22700%22%20fill%3D%22%23173d46%22%3E%E6%8C%89%E6%9D%A1%E7%9B%AE%E6%A0%A1%E9%AA%8C%E4%B8%8E%E5%AE%A1%E6%A0%B8%3C%2Ftext%3E%3Ctext%20x%3D%22525%22%20y%3D%22268%22%20font-size%3D%2215%22%20font-weight%3D%22400%22%20fill%3D%22%2341565e%22%3E%E6%A3%80%E6%9F%A5%E5%BF%85%E5%A1%AB%E9%A1%B9%E3%80%81%E9%87%8D%E5%A4%8D%E9%97%AE%E6%B3%95%E5%92%8C%E7%AD%94%E6%A1%88%E9%80%82%E7%94%A8%E6%9D%A1%E4%BB%B6%3C%2Ftext%3E%3Ctext%20x%3D%22525%22%20y%3D%22289%22%20font-size%3D%2215%22%20font-weight%3D%22400%22%20fill%3D%22%2341565e%22%3E%E5%9B%BA%E5%AE%9A%E6%9C%AC%E6%AC%A1%E4%BF%AE%E8%AE%A2%EF%BC%8C%E7%99%BB%E8%AE%B0%E5%8F%AF%E8%A7%81%E8%8C%83%E5%9B%B4%E3%80%81%E5%AF%86%E7%BA%A7%E5%92%8C%E4%BE%9D%E6%8D%AE%3C%2Ftext%3E%3C%2Fg%3E%0A%3Cpath%20d%3D%22M%20929%20261%20h%2042%22%20fill%3D%22none%22%20stroke%3D%22%2368818a%22%20stroke-width%3D%222%22%20marker-end%3D%22url(%23arrow-gray)%22%2F%3E%0A%3Cg%20class%3D%22node%22%20data-kind%3D%22own%22%3E%3Crect%20x%3D%22978%22%20y%3D%22220%22%20width%3D%22412%22%20height%3D%2280%22%20rx%3D%229%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23c0cfd3%22%20stroke-width%3D%221.4%22%2F%3E%3Ctext%20x%3D%22990%22%20y%3D%22245%22%20font-size%3D%2219%22%20font-weight%3D%22700%22%20fill%3D%22%23173d46%22%3EFAQ%20%E5%90%91%E9%87%8F%E7%B4%A2%E5%BC%95%E4%B8%8E%E7%89%88%E6%9C%AC%E5%8F%91%E5%B8%83%3C%2Ftext%3E%3Ctext%20x%3D%22990%22%20y%3D%22268%22%20font-size%3D%2215%22%20font-weight%3D%22400%22%20fill%3D%22%2341565e%22%3E%E6%8C%89%E5%BA%93%E9%85%8D%E7%BD%AE%E7%B4%A2%E5%BC%95%E9%97%AE%E9%A2%98%E6%88%96%E9%97%AE%E7%AD%94%EF%BC%8C%E5%90%88%E5%B9%B6%E6%88%96%E5%88%86%E5%88%AB%E7%B4%A2%E5%BC%95%E9%97%AE%E6%B3%95%3C%2Ftext%3E%3Ctext%20x%3D%22990%22%20y%3D%22289%22%20font-size%3D%2215%22%20font-weight%3D%22400%22%20fill%3D%22%2341565e%22%3E%E6%A0%A1%E9%AA%8C%E5%90%8E%E5%8F%91%E5%B8%83%E6%9D%A1%E7%9B%AE%E7%89%88%E6%9C%AC%EF%BC%8C%E5%81%9C%E7%94%A8%E4%B8%8E%E6%92%A4%E6%9D%83%E5%8D%B3%E6%97%B6%E9%99%90%E5%88%B6%E8%AF%BB%E5%8F%96%3C%2Ftext%3E%3C%2Fg%3E%0A%3Ctext%20x%3D%2248%22%20y%3D%22330%22%20font-size%3D%2216%22%20font-weight%3D%22700%22%20fill%3D%22%2324564b%22%3E%E6%96%87%E6%A1%A3%E5%BA%93%3C%2Ftext%3E%0A%3Cg%20transform%3D%22translate(0%20135)%22%3E%0A%3Cg%20transform%3D%22translate(0%2050)%22%3E%0A%3Cg%20class%3D%22node%22%20data-kind%3D%22own%22%3E%3Crect%20x%3D%2248%22%20y%3D%22158%22%20width%3D%22412%22%20height%3D%2285%22%20rx%3D%229%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23c0cfd3%22%20stroke-width%3D%221.4%22%2F%3E%3Ctext%20x%3D%2260%22%20y%3D%22185%22%20font-size%3D%2219%22%20font-weight%3D%22700%22%20fill%3D%22%23173d46%22%20text-anchor%3D%22start%22%3E%E6%9D%A5%E6%BA%90%E6%8E%A5%E5%85%A5%3C%2Ftext%3E%3Ctext%20x%3D%2260%22%20y%3D%22211%22%20font-size%3D%2214.7%22%20font-weight%3D%22400%22%20fill%3D%22%2341565e%22%20text-anchor%3D%22start%22%3E%E4%BA%BA%E5%B7%A5%E6%89%B9%E9%87%8F%E4%B8%8A%E4%BC%A0%E6%96%87%E6%A1%A3%E5%8E%9F%E4%BB%B6%3C%2Ftext%3E%3Ctext%20x%3D%2260%22%20y%3D%22232%22%20font-size%3D%2214.7%22%20font-weight%3D%22400%22%20fill%3D%22%2341565e%22%20text-anchor%3D%22start%22%3E%E7%99%BB%E8%AE%B0%E8%B5%84%E4%BA%A7%E3%80%81%E7%89%88%E6%9C%AC%E4%B8%8E%E6%BA%90%E6%9D%83%E9%99%90%3C%2Ftext%3E%3C%2Fg%3E%0A%3Cg%20class%3D%22node%22%20data-kind%3D%22external%22%3E%3Crect%20x%3D%22513%22%20y%3D%22158%22%20width%3D%22412%22%20height%3D%2285%22%20rx%3D%229%22%20fill%3D%22%23edf0fc%22%20stroke%3D%22%23a8b7d9%22%20stroke-width%3D%221.4%22%2F%3E%3Ctext%20x%3D%22525%22%20y%3D%22185%22%20font-size%3D%2219%22%20font-weight%3D%22700%22%20fill%3D%22%23384777%22%20text-anchor%3D%22start%22%3E%E7%BB%9F%E4%B8%80%E5%A4%9A%E6%A8%A1%E6%80%81%E8%A7%A3%E6%9E%90%E5%B9%B3%E5%8F%B0%3C%2Ftext%3E%3Ctext%20x%3D%22525%22%20y%3D%22211%22%20font-size%3D%2214.7%22%20font-weight%3D%22400%22%20fill%3D%22%234c5a80%22%20text-anchor%3D%22start%22%3E%E6%8C%89%E7%89%88%E6%9C%AC%E5%8F%97%E7%90%86%E4%BB%BB%E5%8A%A1%EF%BC%8C%E6%8C%89%E6%A0%BC%E5%BC%8F%E6%89%A7%E8%A1%8C%E5%B9%B6%E6%A3%80%E6%9F%A5%E8%A6%86%E7%9B%96%3C%2Ftext%3E%3Ctext%20x%3D%22525%22%20y%3D%22232%22%20font-size%3D%2214.7%22%20font-weight%3D%22400%22%20fill%3D%22%234c5a80%22%20text-anchor%3D%22start%22%3E%E4%BA%A4%E4%BB%98%E6%AD%A3%E6%96%87%E3%80%81%E8%A1%A8%E6%A0%BC%E3%80%81%E5%9B%BE%E5%83%8F%E3%80%81%E6%97%B6%E9%97%B4%E6%AE%B5%E4%B8%8E%E5%8E%9F%E6%96%87%E4%BD%8D%E7%BD%AE%3C%2Ftext%3E%3C%2Fg%3E%0A%3Cg%20class%3D%22node%22%20data-kind%3D%22reuse%22%3E%3Crect%20x%3D%22978%22%20y%3D%22158%22%20width%3D%22412%22%20height%3D%2285%22%20rx%3D%229%22%20fill%3D%22%23d7f2e7%22%20stroke%3D%22%2328856a%22%20stroke-width%3D%222%22%2F%3E%3Ctext%20x%3D%22990%22%20y%3D%22185%22%20font-size%3D%2219%22%20font-weight%3D%22700%22%20fill%3D%22%23095641%22%20text-anchor%3D%22start%22%3EWeKnora%20%E5%88%87%E7%89%87%3C%2Ftext%3E%3Ctext%20x%3D%22990%22%20y%3D%22211%22%20font-size%3D%2214.7%22%20font-weight%3D%22400%22%20fill%3D%22%23215c4b%22%20text-anchor%3D%22start%22%3E%E6%8C%89%E7%AD%96%E7%95%A5%E5%88%87%E5%88%86%EF%BC%8C%E6%94%AF%E6%8C%81%E7%88%B6%E5%AD%90%E5%88%87%E7%89%87%3C%2Ftext%3E%3Ctext%20x%3D%22990%22%20y%3D%22232%22%20font-size%3D%2214.7%22%20font-weight%3D%22400%22%20fill%3D%22%23215c4b%22%20text-anchor%3D%22start%22%3E%E8%AE%B0%E5%BD%95%E6%AF%8F%E4%B8%AA%E5%88%87%E7%89%87%E5%9C%A8%E5%AF%B9%E5%BA%94%E7%89%88%E6%9C%AC%E5%8E%9F%E6%96%87%E4%B8%AD%E7%9A%84%E4%BD%8D%E7%BD%AE%3C%2Ftext%3E%3C%2Fg%3E%0A%3Cg%20class%3D%22node%22%20data-kind%3D%22own%22%3E%3Crect%20x%3D%22978%22%20y%3D%22285%22%20width%3D%22412%22%20height%3D%2285%22%20rx%3D%229%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23c0cfd3%22%20stroke-width%3D%221.4%22%2F%3E%3Ctext%20x%3D%22990%22%20y%3D%22312%22%20font-size%3D%2219%22%20font-weight%3D%22700%22%20fill%3D%22%23173d46%22%20text-anchor%3D%22start%22%3E%E9%80%90%E7%89%87%E8%87%AA%E5%8A%A8%E8%B4%A8%E6%A3%80%3C%2Ftext%3E%3Ctext%20x%3D%22990%22%20y%3D%22338%22%20font-size%3D%2214.7%22%20font-weight%3D%22400%22%20fill%3D%22%2341565e%22%20text-anchor%3D%22start%22%3E%E6%8C%89%E7%9F%A5%E8%AF%86%E5%9F%9F%E5%92%8C%E6%96%87%E6%A1%A3%E7%B1%BB%E5%9E%8B%E6%A3%80%E6%9F%A5%3C%2Ftext%3E%3Ctext%20x%3D%22990%22%20y%3D%22359%22%20font-size%3D%2214.7%22%20font-weight%3D%22400%22%20fill%3D%22%2341565e%22%20text-anchor%3D%22start%22%3E%E6%B1%87%E6%80%BB%E5%BC%82%E5%B8%B8%E5%88%87%E7%89%87%E3%80%81%E6%AF%94%E4%BE%8B%E5%8F%8A%E5%8E%9F%E5%9B%A0%3C%2Ftext%3E%3C%2Fg%3E%0A%3Cg%20class%3D%22node%22%20data-kind%3D%22own%22%3E%3Crect%20x%3D%22513%22%20y%3D%22285%22%20width%3D%22412%22%20height%3D%2285%22%20rx%3D%229%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23c0cfd3%22%20stroke-width%3D%221.4%22%2F%3E%3Ctext%20x%3D%22525%22%20y%3D%22312%22%20font-size%3D%2219%22%20font-weight%3D%22700%22%20fill%3D%22%23173d46%22%20text-anchor%3D%22start%22%3E%E4%BA%BA%E5%B7%A5%E5%AE%A1%E6%A0%B8%E6%96%87%E6%A1%A3%E7%89%88%E6%9C%AC%3C%2Ftext%3E%3Ctext%20x%3D%22525%22%20y%3D%22338%22%20font-size%3D%2214.7%22%20font-weight%3D%22400%22%20fill%3D%22%2341565e%22%20text-anchor%3D%22start%22%3E%E5%AF%B9%E7%85%A7%E5%8E%9F%E6%96%87%E3%80%81%E5%88%87%E7%89%87%E5%8F%8A%E8%B4%A8%E6%A3%80%E7%BB%93%E6%9E%9C%3C%2Ftext%3E%3Ctext%20x%3D%22525%22%20y%3D%22359%22%20font-size%3D%2214.7%22%20font-weight%3D%22400%22%20fill%3D%22%2341565e%22%20text-anchor%3D%22start%22%3E%E6%8F%90%E4%BA%A4%E4%BA%BA%E6%9C%89%E6%9C%AC%E7%9F%A5%E8%AF%86%E5%9F%9F%E5%AE%A1%E6%A0%B8%E6%9D%83%E9%99%90%E6%97%B6%E5%8F%AF%E8%87%AA%E5%AE%A1%3C%2Ftext%3E%3C%2Fg%3E%0A%3Cg%20class%3D%22node%22%20data-kind%3D%22own%22%3E%3Crect%20x%3D%2248%22%20y%3D%22285%22%20width%3D%22412%22%20height%3D%2285%22%20rx%3D%229%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23c0cfd3%22%20stroke-width%3D%221.4%22%2F%3E%3Ctext%20x%3D%2260%22%20y%3D%22312%22%20font-size%3D%2219%22%20font-weight%3D%22700%22%20fill%3D%22%23173d46%22%20text-anchor%3D%22start%22%3E%E7%B4%A2%E5%BC%95%E6%A0%A1%E9%AA%8C%E4%B8%8E%E5%8E%9F%E5%AD%90%E5%8F%91%E5%B8%83%3C%2Ftext%3E%3Ctext%20x%3D%2260%22%20y%3D%22338%22%20font-size%3D%2214.7%22%20font-weight%3D%22400%22%20fill%3D%22%2341565e%22%20text-anchor%3D%22start%22%3E%E5%90%AF%E7%94%A8%20RAG%20%E6%97%B6%EF%BC%8C%E5%85%88%E6%9E%84%E5%BB%BA%E5%B9%B6%E6%A0%A1%E9%AA%8C%E8%8E%B7%E6%89%B9%E7%89%88%E6%9C%AC%E7%9A%84%E7%B4%A2%E5%BC%95%3C%2Ftext%3E%3Ctext%20x%3D%2260%22%20y%3D%22359%22%20font-size%3D%2214.7%22%20font-weight%3D%22400%22%20fill%3D%22%2341565e%22%20text-anchor%3D%22start%22%3E%E4%BB%85%20Wiki%20%E6%97%B6%EF%BC%8C%E7%9B%B4%E6%8E%A5%E7%99%BB%E8%AE%B0%E8%8E%B7%E6%89%B9%E6%9D%A5%E6%BA%90%E7%89%88%E6%9C%AC%E5%8F%8A%E7%94%9F%E6%95%88%E6%97%B6%E9%97%B4%3C%2Ftext%3E%3C%2Fg%3E%0A%3Cpath%20d%3D%22M%20464%20201%20H%20506%22%20fill%3D%22none%22%20stroke%3D%22%2368818a%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20marker-end%3D%22url(%23arrow-gray)%22%2F%3E%0A%3Cpath%20d%3D%22M%20929%20201%20H%20971%22%20fill%3D%22none%22%20stroke%3D%22%2368818a%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20marker-end%3D%22url(%23arrow-gray)%22%2F%3E%0A%3Cpath%20d%3D%22M%201184%20247%20V%20278%22%20fill%3D%22none%22%20stroke%3D%22%2368818a%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20marker-end%3D%22url(%23arrow-gray)%22%2F%3E%0A%3Cpath%20d%3D%22M%20974%20328%20H%20932%22%20fill%3D%22none%22%20stroke%3D%22%2368818a%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20marker-end%3D%22url(%23arrow-gray)%22%2F%3E%0A%3Cpath%20d%3D%22M%20509%20328%20H%20467%22%20fill%3D%22none%22%20stroke%3D%22%2368818a%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20marker-end%3D%22url(%23arrow-gray)%22%2F%3E%0A%3C%2Fg%3E%0A%3Cpath%20d%3D%22M%20254%20424%20V%20461%22%20fill%3D%22none%22%20stroke%3D%22%23187361%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-dasharray%3D%226%205%22%20marker-end%3D%22url(%23arrow-teal)%22%2F%3E%0A%3Ctext%20x%3D%22270%22%20y%3D%22449%22%20font-size%3D%2215%22%20font-weight%3D%22650%22%20fill%3D%22%23186655%22%20text-anchor%3D%22start%22%3E%E6%96%87%E6%A1%A3%E5%8F%91%E5%B8%83%E5%90%8E%EF%BC%8C%E8%8B%A5%E5%B7%B2%E5%90%AF%E7%94%A8%20Wiki%20%E5%B9%B6%E5%BC%80%E5%90%AF%E8%87%AA%E5%8A%A8%E7%94%9F%E6%88%90%EF%BC%8C%E5%88%99%E6%8A%95%E9%80%92%20Wiki%20%E7%94%9F%E6%88%90%E4%BB%BB%E5%8A%A1%E3%80%82%3C%2Ftext%3E%0A%3Cg%20class%3D%22node%22%20data-kind%3D%22own%22%3E%0A%3Crect%20x%3D%2248%22%20y%3D%22468%22%20width%3D%22412%22%20height%3D%2285%22%20rx%3D%229%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23c0cfd3%22%20stroke-width%3D%221.4%22%2F%3E%0A%3Ctext%20x%3D%2260%22%20y%3D%22495%22%20font-size%3D%2219%22%20font-weight%3D%22700%22%20fill%3D%22%23173d46%22%20text-anchor%3D%22start%22%3EWiki%20%E4%BB%BB%E5%8A%A1%E4%B8%8E%E6%9D%A5%E6%BA%90%E5%88%86%E7%BB%84%3C%2Ftext%3E%0A%3Ctext%20x%3D%2260%22%20y%3D%22521%22%20font-size%3D%2214.7%22%20font-weight%3D%22400%22%20fill%3D%22%2341565e%22%20text-anchor%3D%22start%22%3E%E5%8F%91%E5%B8%83%E4%BA%8B%E4%BB%B6%E7%BB%8F%20Redis%20%2F%20Asynq%20%E6%8A%95%E9%80%92%E5%88%B0%20Worker%3C%2Ftext%3E%0A%3Ctext%20x%3D%2260%22%20y%3D%22542%22%20font-size%3D%2214.7%22%20font-weight%3D%22400%22%20fill%3D%22%2341565e%22%20text-anchor%3D%22start%22%3EGo%20%E6%8C%89%E8%AF%BB%E8%80%85%E8%8C%83%E5%9B%B4%E9%80%89%E6%BA%90%EF%BC%8C%E6%9D%83%E9%99%90%E4%B8%8D%E5%90%8C%E5%88%99%E7%8B%AC%E7%AB%8B%E6%88%90%E9%A1%B5%3C%2Ftext%3E%0A%3C%2Fg%3E%0A%3Cg%20class%3D%22node%22%20data-kind%3D%22reuse%22%3E%0A%3Crect%20x%3D%22513%22%20y%3D%22468%22%20width%3D%22412%22%20height%3D%2285%22%20rx%3D%229%22%20fill%3D%22%23d7f2e7%22%20stroke%3D%22%2328856a%22%20stroke-width%3D%222%22%2F%3E%0A%3Ctext%20x%3D%22525%22%20y%3D%22495%22%20font-size%3D%2219%22%20font-weight%3D%22700%22%20fill%3D%22%23095641%22%20text-anchor%3D%22start%22%3EWeKnora%20Wiki%20%E7%94%9F%E6%88%90%3C%2Ftext%3E%0A%3Ctext%20x%3D%22525%22%20y%3D%22521%22%20font-size%3D%2214.7%22%20font-weight%3D%22400%22%20fill%3D%22%23215c4b%22%20text-anchor%3D%22start%22%3E%E4%BB%8E%E5%B7%B2%E5%8F%91%E5%B8%83%E5%88%87%E7%89%87%E6%8F%90%E5%8F%96%E6%91%98%E8%A6%81%E3%80%81%E5%AE%9E%E4%BD%93%E5%92%8C%E6%A6%82%E5%BF%B5%3C%2Ftext%3E%0A%3Ctext%20x%3D%22525%22%20y%3D%22542%22%20font-size%3D%2214.7%22%20font-weight%3D%22400%22%20fill%3D%22%23215c4b%22%20text-anchor%3D%22start%22%3E%E5%9C%A8%E5%90%8C%E7%BB%84%E5%86%85%E5%90%88%E5%B9%B6%E4%B8%BB%E9%A2%98%EF%BC%8C%E6%9B%B4%E6%96%B0%E9%A1%B5%E9%9D%A2%E9%93%BE%E6%8E%A5%E5%92%8C%E6%9D%A5%E6%BA%90%E5%BC%95%E7%94%A8%3C%2Ftext%3E%0A%3C%2Fg%3E%0A%3Cg%20class%3D%22node%22%20data-kind%3D%22own%22%3E%0A%3Crect%20x%3D%22978%22%20y%3D%22468%22%20width%3D%22412%22%20height%3D%2285%22%20rx%3D%229%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23c0cfd3%22%20stroke-width%3D%221.4%22%2F%3E%0A%3Ctext%20x%3D%22990%22%20y%3D%22495%22%20font-size%3D%2219%22%20font-weight%3D%22700%22%20fill%3D%22%23173d46%22%20text-anchor%3D%22start%22%3EWiki%20%E9%A1%B5%E9%9D%A2%E4%B8%8E%E6%95%B4%E9%A1%B5%E9%89%B4%E6%9D%83%3C%2Ftext%3E%0A%3Ctext%20x%3D%22990%22%20y%3D%22521%22%20font-size%3D%2214.7%22%20font-weight%3D%22400%22%20fill%3D%22%2341565e%22%20text-anchor%3D%22start%22%3E%E6%AF%8F%E6%AC%A1%E4%BF%AE%E8%AE%A2%E7%BB%91%E5%AE%9A%E8%AF%BB%E8%80%85%E8%8C%83%E5%9B%B4%E3%80%81%E5%85%A8%E9%83%A8%E6%9D%A5%E6%BA%90%E7%89%88%E6%9C%AC%E5%8F%8A%E5%8E%9F%E6%96%87%E4%BD%8D%E7%BD%AE%3C%2Ftext%3E%0A%3Ctext%20x%3D%22990%22%20y%3D%22542%22%20font-size%3D%2214.7%22%20font-weight%3D%22400%22%20fill%3D%22%2341565e%22%20text-anchor%3D%22start%22%3E%E5%85%A8%E9%83%A8%E6%9D%A5%E6%BA%90%E5%8F%AF%E8%AF%BB%E4%B8%94%E9%80%82%E7%94%A8%EF%BC%8C%E6%89%8D%E5%B1%95%E7%A4%BA%E6%A0%87%E9%A2%98%E3%80%81%E6%91%98%E8%A6%81%E5%8F%8A%E6%AD%A3%E6%96%87%3C%2Ftext%3E%0A%3C%2Fg%3E%0A%3Cpath%20d%3D%22M%20464%20511%20H%20506%22%20fill%3D%22none%22%20stroke%3D%22%2368818a%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20marker-end%3D%22url(%23arrow-gray)%22%2F%3E%0A%3Cpath%20d%3D%22M%20929%20511%20H%20971%22%20fill%3D%22none%22%20stroke%3D%22%2368818a%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20marker-end%3D%22url(%23arrow-gray)%22%2F%3E%0A%3Cg%20transform%3D%22translate(0%20189)%22%3E%0A%3Crect%20x%3D%2248%22%20y%3D%22387%22%20width%3D%221342%22%20height%3D%2227%22%20rx%3D%225%22%20fill%3D%22%23fcf1e8%22%20stroke%3D%22none%22%20stroke-width%3D%221%22%2F%3E%0A%3Ctext%20x%3D%2259%22%20y%3D%22406%22%20font-size%3D%2215%22%20font-weight%3D%22600%22%20fill%3D%22%23824521%22%20text-anchor%3D%22start%22%3E%E6%9C%AA%E8%BF%87%E5%AE%A1%20%E2%86%92%20%E8%BF%94%E5%9B%9E%E8%8D%89%E7%A8%BF%EF%BC%8C%E4%BF%AE%E8%AE%A2%E5%90%8E%E9%87%8D%E6%96%B0%E8%B4%A8%E6%A3%80%E3%80%80%E3%80%80%EF%BD%9C%E3%80%80%E3%80%80%E7%B4%A2%E5%BC%95%E5%A4%B1%E8%B4%A5%20%E2%86%92%20%E4%BF%9D%E7%95%99%E4%B8%8A%E4%B8%80%E6%9C%89%E6%95%88%E7%89%88%E6%9C%AC%E3%80%80%E3%80%80%EF%BD%9C%E3%80%80%E3%80%80Wiki%20%E9%A1%B5%E9%9D%A2%E6%B2%A1%E7%94%9F%E6%88%90%E6%88%90%E5%8A%9F%EF%BC%8C%E7%B3%BB%E7%BB%9F%E4%BC%9A%E8%AE%B0%E4%B8%8B%E5%8E%9F%E5%9B%A0%EF%BC%8C%E7%94%A8%E5%90%8C%E4%B8%80%E7%89%88%E6%96%87%E6%A1%A3%E9%87%8D%E6%96%B0%E7%94%9F%E6%88%90%E3%80%82%3C%2Ftext%3E%0A%3C%2Fg%3E%0A%0A%3Cg%20transform%3D%22translate(0%20445)%22%3E%0A%3Crect%20x%3D%2228%22%20y%3D%22750%22%20width%3D%221384%22%20height%3D%22165%22%20rx%3D%2213%22%20fill%3D%22%23f8faf9%22%20stroke%3D%22%23ccdad9%22%20stroke-width%3D%221.35%22%2F%3E%3Ctext%20x%3D%2247%22%20y%3D%22779%22%20font-size%3D%2221%22%20font-weight%3D%22700%22%20fill%3D%22%23193c43%22%20text-anchor%3D%22start%22%3E%E5%8F%8D%E9%A6%88%E4%B8%8E%E8%B4%A8%E9%87%8F%E9%97%AD%E7%8E%AF%3C%2Ftext%3E%0A%3C%2Fg%3E%0A%3Cg%20id%3D%22online-qa-flow%22%20transform%3D%22translate(0%20680)%22%3E%0A%3Crect%20x%3D%2228%22%20y%3D%220%22%20width%3D%221384%22%20height%3D%22470%22%20rx%3D%2213%22%20fill%3D%22%23f8faf9%22%20stroke%3D%22%23ccdad9%22%20stroke-width%3D%221.4%22%2F%3E%0A%3Ctext%20x%3D%2248%22%20y%3D%2233%22%20font-size%3D%2221%22%20font-weight%3D%22700%22%20fill%3D%22%23193c43%22%3E%E5%9C%A8%E7%BA%BF%E6%A3%80%E7%B4%A2%E4%B8%8E%E9%97%AE%E7%AD%94%3C%2Ftext%3E%0A%3Cpath%20d%3D%22M%20254%20-55%20V%20-4%22%20fill%3D%22none%22%20stroke%3D%22%23187361%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20marker-end%3D%22url(%23arrow-teal)%22%2F%3E%0A%3Ctext%20x%3D%22271%22%20y%3D%22-25%22%20font-size%3D%2215%22%20font-weight%3D%22650%22%20fill%3D%22%23186655%22%3E%E5%B7%B2%E5%8F%91%E5%B8%83%E7%9A%84%E6%96%87%E6%A1%A3%E3%80%81FAQ%20%E7%89%88%E6%9C%AC%E5%8F%8A%E6%9D%A5%E6%BA%90%E6%9D%83%E9%99%90%3C%2Ftext%3E%0A%3Cg%20class%3D%22node%22%20data-kind%3D%22own%22%20data-layout-card%3D%22true%22%3E%0A%3Crect%20x%3D%2248%22%20y%3D%2255%22%20width%3D%22302%22%20height%3D%22124%22%20rx%3D%229%22%20fill%3D%22white%22%20stroke%3D%22%23c0cfd3%22%20stroke-width%3D%221.4%22%2F%3E%0A%3Ctext%20x%3D%2263%22%20y%3D%2283%22%20font-size%3D%2219%22%20font-weight%3D%22700%22%20fill%3D%22%23173d46%22%3E%E6%8F%90%E9%97%AE%E4%B8%8E%E6%A8%A1%E5%BC%8F%E9%80%89%E6%8B%A9%3C%2Ftext%3E%0A%3Ctext%20x%3D%2263%22%20y%3D%22110%22%20font-size%3D%2215%22%20font-weight%3D%22400%22%20fill%3D%22%2341565e%22%3E%E4%BB%8E%E5%91%98%E5%B7%A5%E9%97%A8%E6%88%B7%E3%80%81%E4%B8%9A%E5%8A%A1%E7%B3%BB%E7%BB%9F%E6%88%96%E6%99%BA%E8%83%BD%E4%BD%93%E6%8E%A5%E5%85%A5%3C%2Ftext%3E%0A%3Ctext%20x%3D%2263%22%20y%3D%22132%22%20font-size%3D%2215%22%20font-weight%3D%22400%22%20fill%3D%22%2341565e%22%3E%E9%BB%98%E8%AE%A4%E5%BF%AB%E9%80%9F%E9%97%AE%E7%AD%94%EF%BC%8C%E5%91%98%E5%B7%A5%E5%8F%AF%E5%88%87%E6%8D%A2%E6%A8%A1%E5%BC%8F%3C%2Ftext%3E%0A%3Ctext%20x%3D%2263%22%20y%3D%22154%22%20font-size%3D%2215%22%20font-weight%3D%22400%22%20fill%3D%22%2341565e%22%3E%E6%A0%A1%E9%AA%8C%E5%BA%94%E7%94%A8%E4%B8%8E%E5%91%98%E5%B7%A5%E8%BA%AB%E4%BB%BD%EF%BC%8C%E6%8C%89%E9%9C%80%E6%94%B9%E5%86%99%E8%BF%BD%E9%97%AE%3C%2Ftext%3E%0A%3C%2Fg%3E%0A%3Cpath%20d%3D%22M%20354%20117%20H%20388%22%20fill%3D%22none%22%20stroke%3D%22%2368818a%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20marker-end%3D%22url(%23arrow-gray)%22%2F%3E%0A%3Cg%20class%3D%22node%22%20data-kind%3D%22own%22%20data-layout-card%3D%22true%22%3E%0A%3Crect%20x%3D%22394%22%20y%3D%2255%22%20width%3D%22302%22%20height%3D%22124%22%20rx%3D%229%22%20fill%3D%22white%22%20stroke%3D%22%23c0cfd3%22%20stroke-width%3D%221.4%22%2F%3E%0A%3Ctext%20x%3D%22409%22%20y%3D%2283%22%20font-size%3D%2219%22%20font-weight%3D%22700%22%20fill%3D%22%23173d46%22%3E%E7%A1%AE%E5%AE%9A%E6%9C%AC%E8%BD%AE%E6%A3%80%E7%B4%A2%E8%8C%83%E5%9B%B4%3C%2Ftext%3E%0A%3Ctext%20x%3D%22409%22%20y%3D%22110%22%20font-size%3D%2215%22%20font-weight%3D%22400%22%20fill%3D%22%2341565e%22%3E%E6%8C%89%E6%89%80%E9%80%89%E6%A8%A1%E5%BC%8F%E7%9A%84%E9%85%8D%E7%BD%AE%E7%A1%AE%E5%AE%9A%E5%8F%AF%E7%94%A8%E8%B5%84%E6%96%99%3C%2Ftext%3E%0A%3Ctext%20x%3D%22409%22%20y%3D%22132%22%20font-size%3D%2215%22%20font-weight%3D%22400%22%20fill%3D%22%2341565e%22%3E%E4%BC%98%E5%85%88%E9%87%87%E7%94%A8%E5%91%98%E5%B7%A5%E6%8C%87%E5%AE%9A%E7%9A%84%E8%B5%84%E6%96%99%E8%8C%83%E5%9B%B4%3C%2Ftext%3E%0A%3Ctext%20x%3D%22409%22%20y%3D%22154%22%20font-size%3D%2215%22%20font-weight%3D%22400%22%20fill%3D%22%2341565e%22%3E%E6%8C%89%E5%91%98%E5%B7%A5%E8%AF%BB%E6%9D%83%E3%80%81%E5%AF%86%E7%BA%A7%E5%92%8C%E4%B8%9A%E5%8A%A1%E6%97%A5%E6%9C%9F%E7%AD%9B%E9%80%89%E7%89%88%E6%9C%AC%3C%2Ftext%3E%0A%3C%2Fg%3E%0A%3Cpath%20d%3D%22M%20700%20117%20H%20734%22%20fill%3D%22none%22%20stroke%3D%22%2368818a%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20marker-end%3D%22url(%23arrow-gray)%22%2F%3E%0A%3Cg%20class%3D%22node%22%20data-kind%3D%22own%22%20data-layout-card%3D%22true%22%3E%0A%3Crect%20x%3D%22740%22%20y%3D%2255%22%20width%3D%22306%22%20height%3D%22124%22%20rx%3D%229%22%20fill%3D%22white%22%20stroke%3D%22%2352877a%22%20stroke-width%3D%221.4%22%2F%3E%0A%3Ctext%20x%3D%22755%22%20y%3D%2283%22%20font-size%3D%2219%22%20font-weight%3D%22700%22%20fill%3D%22%23173d46%22%3E%E5%8F%AA%E6%89%A7%E8%A1%8C%E6%9C%AC%E8%BD%AE%E6%89%80%E9%80%89%E6%A8%A1%E5%BC%8F%3C%2Ftext%3E%0A%3Ctext%20x%3D%22755%22%20y%3D%22110%22%20font-size%3D%2215%22%20font-weight%3D%22400%22%20fill%3D%22%2341565e%22%3E%E6%AF%8F%E4%B8%AA%E9%97%AE%E7%AD%94%E8%AF%B7%E6%B1%82%E6%90%BA%E5%B8%A6%E4%B8%80%E4%B8%AA%E6%A8%A1%E5%BC%8F%E6%A0%87%E8%AF%86%3C%2Ftext%3E%0A%3Ctext%20x%3D%22755%22%20y%3D%22132%22%20font-size%3D%2215%22%20font-weight%3D%22400%22%20fill%3D%22%2341565e%22%3E%E6%8C%89%E8%AF%A5%E6%A8%A1%E5%BC%8F%E7%9A%84%E9%85%8D%E7%BD%AE%E6%A3%80%E7%B4%A2%E6%88%96%E8%B0%83%E7%94%A8%E5%B7%A5%E5%85%B7%3C%2Ftext%3E%0A%3Ctext%20x%3D%22755%22%20y%3D%22154%22%20font-size%3D%2215%22%20font-weight%3D%22400%22%20fill%3D%22%2341565e%22%3E%E5%B0%86%E6%9C%AC%E8%BD%AE%E5%8F%96%E5%BE%97%E7%9A%84%E8%AF%81%E6%8D%AE%E9%80%81%E4%BA%A4%E5%A4%8D%E6%A0%B8%3C%2Ftext%3E%0A%3C%2Fg%3E%0A%3Cpath%20d%3D%22M%201050%20117%20H%201084%22%20fill%3D%22none%22%20stroke%3D%22%2368818a%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20marker-end%3D%22url(%23arrow-gray)%22%2F%3E%0A%3Cg%20class%3D%22node%22%20data-kind%3D%22own%22%20data-layout-card%3D%22true%22%3E%0A%3Crect%20x%3D%221090%22%20y%3D%2255%22%20width%3D%22300%22%20height%3D%22124%22%20rx%3D%229%22%20fill%3D%22white%22%20stroke%3D%22%23c0cfd3%22%20stroke-width%3D%221.4%22%2F%3E%0A%3Ctext%20x%3D%221105%22%20y%3D%2283%22%20font-size%3D%2219%22%20font-weight%3D%22700%22%20fill%3D%22%23173d46%22%3E%E5%A4%8D%E6%A0%B8%E6%9C%AC%E8%BD%AE%E8%AF%81%E6%8D%AE%3C%2Ftext%3E%0A%3Ctext%20x%3D%221105%22%20y%3D%22110%22%20font-size%3D%2215%22%20font-weight%3D%22400%22%20fill%3D%22%2341565e%22%3E%E6%A0%B8%E5%AF%B9%E8%AF%81%E6%8D%AE%E8%83%BD%E5%90%A6%E6%94%AF%E6%8C%81%E7%BB%93%E8%AE%BA%3C%2Ftext%3E%0A%3Ctext%20x%3D%221105%22%20y%3D%22132%22%20font-size%3D%2215%22%20font-weight%3D%22400%22%20fill%3D%22%2341565e%22%3E%E6%A3%80%E6%9F%A5%E5%AE%9E%E9%99%85%E6%9D%A5%E6%BA%90%E7%9A%84%E8%AF%BB%E6%9D%83%E4%B8%8E%E9%80%82%E7%94%A8%E7%89%88%E6%9C%AC%3C%2Ftext%3E%0A%3Ctext%20x%3D%221105%22%20y%3D%22154%22%20font-size%3D%2215%22%20font-weight%3D%22400%22%20fill%3D%22%2341565e%22%3E%E5%8F%AF%E6%A0%B8%E9%AA%8C%20FAQ%E3%80%81%E5%8E%9F%E6%96%87%E3%80%81Wiki%20%E6%88%96%E8%A1%A8%E6%A0%BC%3C%2Ftext%3E%0A%3C%2Fg%3E%0A%3Cpath%20d%3D%22M%201240%20182%20V%20270%22%20fill%3D%22none%22%20stroke%3D%22%2368818a%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20marker-end%3D%22url(%23arrow-gray)%22%2F%3E%0A%3Cg%20class%3D%22node%22%20data-kind%3D%22own%22%20data-layout-card%3D%22true%22%3E%0A%3Crect%20x%3D%221090%22%20y%3D%22275%22%20width%3D%22300%22%20height%3D%22145%22%20rx%3D%229%22%20fill%3D%22white%22%20stroke%3D%22%23c0cfd3%22%20stroke-width%3D%221.4%22%2F%3E%0A%3Ctext%20x%3D%221105%22%20y%3D%22303%22%20font-size%3D%2219%22%20font-weight%3D%22700%22%20fill%3D%22%23173d46%22%3E%E5%9B%9E%E7%AD%94%E3%80%81%E5%BC%95%E7%94%A8%E6%88%96%E6%8B%92%E7%AD%94%3C%2Ftext%3E%0A%3Ctext%20x%3D%221105%22%20y%3D%22330%22%20font-size%3D%2215%22%20font-weight%3D%22400%22%20fill%3D%22%2341565e%22%3E%E8%AF%81%E6%8D%AE%E5%85%85%E5%88%86%E6%97%B6%E5%9B%9E%E7%AD%94%E5%B9%B6%E9%99%84%E5%BC%95%E7%94%A8%3C%2Ftext%3E%0A%3Ctext%20x%3D%221105%22%20y%3D%22352%22%20font-size%3D%2215%22%20font-weight%3D%22400%22%20fill%3D%22%2341565e%22%3E%E8%AF%81%E6%8D%AE%E4%B8%8D%E8%B6%B3%E6%97%B6%E8%AF%B4%E6%98%8E%E5%8E%9F%E5%9B%A0%3C%2Ftext%3E%0A%3Ctext%20x%3D%221105%22%20y%3D%22374%22%20font-size%3D%2215%22%20font-weight%3D%22400%22%20fill%3D%22%2341565e%22%3E%E7%82%B9%E5%87%BB%E5%BC%95%E7%94%A8%E6%97%B6%E5%A4%8D%E6%A0%B8%E6%9D%83%E9%99%90%E5%B9%B6%E6%89%93%E5%BC%80%E5%8E%9F%E4%BB%B6%3C%2Ftext%3E%0A%3Ctext%20x%3D%221105%22%20y%3D%22396%22%20font-size%3D%2215%22%20font-weight%3D%22400%22%20fill%3D%22%2341565e%22%3E%E4%BD%8D%E7%BD%AE%E6%98%8E%E7%A1%AE%E6%97%B6%E8%B7%B3%E8%BD%AC%E5%B9%B6%E9%AB%98%E4%BA%AE%3C%2Ftext%3E%0A%3C%2Fg%3E%0A%3Cg%20id%3D%22qa-mode-reference%22%20aria-label%3D%22%E6%9C%AC%E8%BD%AE%E5%8F%AF%E9%80%89%E6%A8%A1%E5%BC%8F%E5%8F%8A%E5%90%84%E8%87%AA%E7%9A%84%E6%89%A7%E8%A1%8C%E6%96%B9%E5%BC%8F%22%3E%0A%3Crect%20x%3D%2248%22%20y%3D%22209%22%20width%3D%22998%22%20height%3D%22239%22%20rx%3D%228%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23c6d5d5%22%20stroke-width%3D%221.4%22%2F%3E%0A%3Cpath%20d%3D%22M%2056%20209%20H%201038%20Q%201046%20209%201046%20217%20V%20247%20H%2048%20V%20217%20Q%2048%20209%2056%20209%20Z%22%20fill%3D%22%23edf4f2%22%2F%3E%0A%3Crect%20x%3D%22249%22%20y%3D%22318%22%20width%3D%22199%22%20height%3D%22129%22%20rx%3D%220%22%20fill%3D%22%23e0f3eb%22%20stroke%3D%22none%22%20stroke-width%3D%221.4%22%2F%3E%0A%3Cpath%20d%3D%22M%2048%20247%20H%201046%20M%2048%20317%20H%201046%20M%2048%20361%20H%20248%20M%20449%20361%20H%201046%20M%2048%20404%20H%20248%20M%20449%20404%20H%201046%20M%20248%20209%20V%20448%20M%20449%20209%20V%20448%22%20fill%3D%22none%22%20stroke%3D%22%23cfddda%22%20stroke-width%3D%221.2%22%2F%3E%0A%3Ctext%20x%3D%2263%22%20y%3D%22234%22%20font-size%3D%2217%22%20font-weight%3D%22700%22%20fill%3D%22%23234950%22%3E%E6%9C%AC%E8%BD%AE%E6%A8%A1%E5%BC%8F%EF%BC%88%E5%9B%9B%E9%80%89%E4%B8%80%EF%BC%89%3C%2Ftext%3E%0A%3Ctext%20x%3D%22263%22%20y%3D%22234%22%20font-size%3D%2217%22%20font-weight%3D%22700%22%20fill%3D%22%23234950%22%3E%E6%89%A7%E8%A1%8C%E6%96%B9%E5%BC%8F%3C%2Ftext%3E%0A%3Ctext%20x%3D%22465%22%20y%3D%22234%22%20font-size%3D%2217%22%20font-weight%3D%22700%22%20fill%3D%22%23234950%22%3E%E5%A6%82%E4%BD%95%E5%8F%96%E5%BE%97%E6%9C%AC%E8%BD%AE%E8%AF%81%E6%8D%AE%3C%2Ftext%3E%0A%3Ctext%20x%3D%2263%22%20y%3D%22289%22%20font-size%3D%2218%22%20font-weight%3D%22700%22%20fill%3D%22%23173d46%22%3E%E5%BF%AB%E9%80%9F%E9%97%AE%E7%AD%94%3C%2Ftext%3E%0A%3Ctext%20x%3D%22146%22%20y%3D%22289%22%20font-size%3D%2215%22%20font-weight%3D%22500%22%20fill%3D%22%234b6669%22%3E%E9%BB%98%E8%AE%A4%3C%2Ftext%3E%0A%3Ctext%20x%3D%22263%22%20y%3D%22276%22%20font-size%3D%2217%22%20font-weight%3D%22650%22%20fill%3D%22%23173d46%22%3E%E5%9B%BA%E5%AE%9A%E6%A3%80%E7%B4%A2%E6%B5%81%E7%A8%8B%3C%2Ftext%3E%0A%3Ctext%20x%3D%22263%22%20y%3D%22299%22%20font-size%3D%2215%22%20font-weight%3D%22400%22%20fill%3D%22%2341565e%22%3E%E5%A4%8D%E7%94%A8%20WeKnora%20%E6%A3%80%E7%B4%A2%3C%2Ftext%3E%0A%3Ctext%20x%3D%22465%22%20y%3D%22265%22%20font-size%3D%2215%22%20font-weight%3D%22400%22%20fill%3D%22%2341565e%22%3E%E6%96%87%E6%A1%A3%E6%8C%89%E5%85%B3%E9%94%AE%E8%AF%8D%E5%92%8C%E5%90%91%E9%87%8F%E5%8F%AC%E5%9B%9E%EF%BC%8C%E5%8F%AF%E7%94%A8%20HyDE%20%E4%B8%8E%20wRRF%E3%80%82%3C%2Ftext%3E%0A%3Ctext%20x%3D%22465%22%20y%3D%22287%22%20font-size%3D%2215%22%20font-weight%3D%22400%22%20fill%3D%22%2341565e%22%3EFAQ%20%E8%B5%B0%E4%B8%93%E7%94%A8%E5%90%91%E9%87%8F%E7%B4%A2%E5%BC%95%EF%BC%8C%E6%8E%92%E9%99%A4%E5%8F%8D%E4%BE%8B%E3%80%82%E6%9C%89%E5%80%99%E9%80%89%E4%B8%94%E5%B7%B2%E9%85%8D%E7%BD%AE%E6%A8%A1%E5%9E%8B%E6%97%B6%E9%87%8D%E6%8E%92%E3%80%82%3C%2Ftext%3E%0A%3Ctext%20x%3D%22465%22%20y%3D%22309%22%20font-size%3D%2215%22%20font-weight%3D%22400%22%20fill%3D%22%2341565e%22%3E%E6%8C%89%E5%8A%A0%E6%9D%83%E5%89%8D%E5%BE%97%E5%88%86%E5%88%A4%E6%96%AD%20FAQ%20%E7%BD%AE%E4%BF%A1%E5%BA%A6%EF%BC%8C%E4%BC%98%E5%85%88%E9%87%87%E7%94%A8%E7%AC%A6%E5%90%88%E6%9D%A1%E4%BB%B6%E7%9A%84%E9%AB%98%E7%BD%AE%E4%BF%A1%20FAQ%E3%80%82%3C%2Ftext%3E%0A%3Ctext%20x%3D%2263%22%20y%3D%22345%22%20font-size%3D%2218%22%20font-weight%3D%22700%22%20fill%3D%22%23173d46%22%3E%E6%99%BA%E8%83%BD%E6%8E%A8%E7%90%86%3C%2Ftext%3E%0A%3Ctext%20x%3D%22465%22%20y%3D%22345%22%20font-size%3D%2215%22%20font-weight%3D%22400%22%20fill%3D%22%2341565e%22%3E%E6%8C%89%E9%9C%80%E6%A3%80%E7%B4%A2%E6%96%87%E6%A1%A3%E6%88%96%20FAQ%EF%BC%8C%E4%B9%9F%E5%8F%AF%E8%AF%BB%E5%8F%96%E5%8E%9F%E6%96%87%EF%BC%8C%E4%BE%9D%E6%8D%AE%E5%B7%A5%E5%85%B7%E7%BB%93%E6%9E%9C%E7%BB%A7%E7%BB%AD%E6%9F%A5%E8%AF%81%E3%80%82%3C%2Ftext%3E%0A%3Ctext%20x%3D%2263%22%20y%3D%22389%22%20font-size%3D%2218%22%20font-weight%3D%22700%22%20fill%3D%22%23173d46%22%3E%E7%BB%B4%E5%9F%BA%E9%97%AE%E7%AD%94%3C%2Ftext%3E%0A%3Ctext%20x%3D%22465%22%20y%3D%22389%22%20font-size%3D%2215%22%20font-weight%3D%22400%22%20fill%3D%22%2341565e%22%3E%E6%A3%80%E7%B4%A2%E5%85%A8%E9%83%A8%E6%9D%A5%E6%BA%90%E5%8F%AF%E8%AF%BB%E3%80%81%E7%89%88%E6%9C%AC%E9%80%82%E7%94%A8%E7%9A%84%20Wiki%20%E9%A1%B5%E9%9D%A2%EF%BC%8C%E6%B2%BF%E5%BC%95%E7%94%A8%E5%9B%9E%E6%9F%A5%E5%B7%B2%E5%8F%91%E5%B8%83%E5%8E%9F%E6%96%87%E3%80%82%3C%2Ftext%3E%0A%3Ctext%20x%3D%2263%22%20y%3D%22432%22%20font-size%3D%2218%22%20font-weight%3D%22700%22%20fill%3D%22%23173d46%22%3E%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90%E5%B8%88%3C%2Ftext%3E%0A%3Ctext%20x%3D%22465%22%20y%3D%22432%22%20font-size%3D%2215%22%20font-weight%3D%22400%22%20fill%3D%22%2341565e%22%3E%E8%AF%BB%E5%8F%96%E6%8E%88%E6%9D%83%E8%A1%A8%E7%BB%93%E6%9E%84%EF%BC%8C%E7%94%B1%E6%A8%A1%E5%9E%8B%E7%94%9F%E6%88%90%E5%8F%AA%E8%AF%BB%20SQL%EF%BC%8C%E6%A0%A1%E9%AA%8C%E5%90%8E%E4%BA%A4%E7%BB%99%20DuckDB%20%E6%89%A7%E8%A1%8C%E3%80%82%3C%2Ftext%3E%0A%3Ctext%20x%3D%22263%22%20y%3D%22363%22%20font-size%3D%2217%22%20font-weight%3D%22700%22%20fill%3D%22%23095641%22%3EWeKnora%20ReAct%20%E5%BC%95%E6%93%8E%3C%2Ftext%3E%0A%3Ctext%20x%3D%22263%22%20y%3D%22387%22%20font-size%3D%2215%22%20font-weight%3D%22400%22%20fill%3D%22%23215c4b%22%3E%E6%8C%89%E6%89%80%E9%80%89%E6%A8%A1%E5%BC%8F%E8%A3%85%E9%85%8D%E5%B7%A5%E5%85%B7%3C%2Ftext%3E%0A%3Ctext%20x%3D%22263%22%20y%3D%22410%22%20font-size%3D%2215%22%20font-weight%3D%22400%22%20fill%3D%22%23215c4b%22%3E%E9%80%90%E6%AC%A1%E6%A0%A1%E9%AA%8C%E8%8C%83%E5%9B%B4%E4%B8%8E%E6%9D%83%E9%99%90%3C%2Ftext%3E%0A%3C%2Fg%3E%0A%3Cpath%20d%3D%22M%201240%20424%20V%20565%22%20fill%3D%22none%22%20stroke%3D%22%2368818a%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20marker-end%3D%22url(%23arrow-gray)%22%2F%3E%0A%3Ctext%20x%3D%221089%22%20y%3D%22497%22%20font-size%3D%2215%22%20font-weight%3D%22500%22%20fill%3D%22%2348636a%22%3E%E7%94%A8%E6%88%B7%E5%8F%8D%E9%A6%88%E6%88%96%E6%9C%AA%E5%91%BD%E4%B8%AD%3C%2Ftext%3E%0A%3C%2Fg%3E%0A%3Cg%20transform%3D%22translate(0%20445)%22%3E%0A%3Cg%20class%3D%22node%22%20data-kind%3D%22own%22%3E%3Crect%20x%3D%221152%22%20y%3D%22805%22%20width%3D%22238%22%20height%3D%2285%22%20rx%3D%229%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23c0cfd3%22%20stroke-width%3D%221.4%22%2F%3E%3Ctext%20x%3D%221164%22%20y%3D%22832%22%20font-size%3D%2219%22%20font-weight%3D%22700%22%20fill%3D%22%23173d46%22%20text-anchor%3D%22start%22%3E%E8%AE%B0%E5%BD%95%E5%8F%8D%E9%A6%88%3C%2Ftext%3E%3Ctext%20x%3D%221164%22%20y%3D%22858%22%20font-size%3D%2214.7%22%20font-weight%3D%22400%22%20fill%3D%22%2341565e%22%20text-anchor%3D%22start%22%3E%E6%94%B6%E9%9B%86%E7%BA%A0%E9%94%99%E3%80%81%E8%BF%87%E6%9C%9F%E6%88%96%E6%9C%AA%E5%91%BD%E4%B8%AD%3C%2Ftext%3E%3Ctext%20x%3D%221164%22%20y%3D%22879%22%20font-size%3D%2214.7%22%20font-weight%3D%22400%22%20fill%3D%22%2341565e%22%20text-anchor%3D%22start%22%3E%E5%85%B3%E8%81%94%E5%8E%9F%E9%97%AE%E9%A2%98%E3%80%81%E5%9B%9E%E7%AD%94%E5%8F%8A%E8%AF%81%E6%8D%AE%3C%2Ftext%3E%3C%2Fg%3E%0A%3Cg%20class%3D%22node%22%20data-kind%3D%22own%22%3E%3Crect%20x%3D%22876%22%20y%3D%22805%22%20width%3D%22238%22%20height%3D%2285%22%20rx%3D%229%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23c0cfd3%22%20stroke-width%3D%221.4%22%2F%3E%3Ctext%20x%3D%22888%22%20y%3D%22832%22%20font-size%3D%2219%22%20font-weight%3D%22700%22%20fill%3D%22%23173d46%22%20text-anchor%3D%22start%22%3E%E7%9F%A5%E8%AF%86%E4%B8%93%E5%AE%B6%E5%BD%92%E5%9B%A0%3C%2Ftext%3E%3Ctext%20x%3D%22888%22%20y%3D%22858%22%20font-size%3D%2214.7%22%20font-weight%3D%22400%22%20fill%3D%22%2341565e%22%20text-anchor%3D%22start%22%3E%E6%8C%89%E7%9F%A5%E8%AF%86%E5%9F%9F%E5%88%86%E6%B4%BE%E7%BB%99%E4%B8%8A%E4%BC%A0%E4%BA%BA%3C%2Ftext%3E%3Ctext%20x%3D%22888%22%20y%3D%22879%22%20font-size%3D%2214.7%22%20font-weight%3D%22400%22%20fill%3D%22%2341565e%22%20text-anchor%3D%22start%22%3E%E6%88%96%E6%A3%80%E7%B4%A2%E7%BB%B4%E6%8A%A4%E4%BA%BA%E5%91%98%3C%2Ftext%3E%3C%2Fg%3E%0A%3Cg%20class%3D%22node%22%20data-kind%3D%22own%22%3E%3Crect%20x%3D%22600%22%20y%3D%22805%22%20width%3D%22238%22%20height%3D%2285%22%20rx%3D%229%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23c0cfd3%22%20stroke-width%3D%221.4%22%2F%3E%3Ctext%20x%3D%22612%22%20y%3D%22832%22%20font-size%3D%2219%22%20font-weight%3D%22700%22%20fill%3D%22%23173d46%22%20text-anchor%3D%22start%22%3E%E4%BF%AE%E8%AE%A2%E7%9F%A5%E8%AF%86%E6%88%96%E8%B0%83%E5%8F%82%3C%2Ftext%3E%3Ctext%20x%3D%22612%22%20y%3D%22858%22%20font-size%3D%2214.7%22%20font-weight%3D%22400%22%20fill%3D%22%2341565e%22%20text-anchor%3D%22start%22%3E%E7%9F%A5%E8%AF%86%E5%8F%98%E6%9B%B4%20%E2%86%92%20%E9%87%8D%E6%96%B0%E5%AE%A1%E6%A0%B8%E5%8F%91%E5%B8%83%3C%2Ftext%3E%3Ctext%20x%3D%22612%22%20y%3D%22879%22%20font-size%3D%2214.7%22%20font-weight%3D%22400%22%20fill%3D%22%2341565e%22%20text-anchor%3D%22start%22%3E%E7%AD%96%E7%95%A5%E5%8F%98%E6%9B%B4%20%E2%86%92%20%E8%BF%90%E8%A1%8C%E5%9B%9E%E5%BD%92%E8%AF%84%E6%B5%8B%3C%2Ftext%3E%3C%2Fg%3E%0A%3Cg%20class%3D%22node%22%20data-kind%3D%22own%22%3E%3Crect%20x%3D%22324%22%20y%3D%22805%22%20width%3D%22238%22%20height%3D%2285%22%20rx%3D%229%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23c0cfd3%22%20stroke-width%3D%221.4%22%2F%3E%3Ctext%20x%3D%22336%22%20y%3D%22832%22%20font-size%3D%2219%22%20font-weight%3D%22700%22%20fill%3D%22%23173d46%22%20text-anchor%3D%22start%22%3E%E5%8E%9F%E9%97%AE%E9%A2%98%E5%A4%8D%E6%B5%8B%3C%2Ftext%3E%3Ctext%20x%3D%22336%22%20y%3D%22858%22%20font-size%3D%2214.7%22%20font-weight%3D%22400%22%20fill%3D%22%2341565e%22%20text-anchor%3D%22start%22%3E%E4%BF%AE%E8%AE%A2%E6%88%96%E7%AD%96%E7%95%A5%E4%B8%8A%E7%BA%BF%E5%90%8E%E5%A4%8D%E6%B5%8B%3C%2Ftext%3E%3Ctext%20x%3D%22336%22%20y%3D%22879%22%20font-size%3D%2214.7%22%20font-weight%3D%22400%22%20fill%3D%22%2341565e%22%20text-anchor%3D%22start%22%3E%E6%9C%AA%E9%80%9A%E8%BF%87%E5%88%99%E9%87%8D%E6%96%B0%E5%88%86%E6%B4%BE%3C%2Ftext%3E%3C%2Fg%3E%0A%3Cg%20class%3D%22node%22%20data-kind%3D%22own%22%3E%3Crect%20x%3D%2248%22%20y%3D%22805%22%20width%3D%22238%22%20height%3D%2285%22%20rx%3D%229%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23c0cfd3%22%20stroke-width%3D%221.4%22%2F%3E%3Ctext%20x%3D%2260%22%20y%3D%22832%22%20font-size%3D%2219%22%20font-weight%3D%22700%22%20fill%3D%22%23173d46%22%20text-anchor%3D%22start%22%3E%E5%85%B3%E9%97%AD%E5%B9%B6%E5%BD%92%E5%85%A5%E8%AF%84%E6%B5%8B%E9%9B%86%3C%2Ftext%3E%3Ctext%20x%3D%2260%22%20y%3D%22858%22%20font-size%3D%2214.7%22%20font-weight%3D%22400%22%20fill%3D%22%2341565e%22%20text-anchor%3D%22start%22%3E%E7%9F%A5%E8%AF%86%E4%B8%93%E5%AE%B6%E7%A1%AE%E8%AE%A4%E9%97%AE%E9%A2%98%E5%B7%B2%E8%A7%A3%E5%86%B3%3C%2Ftext%3E%3Ctext%20x%3D%2260%22%20y%3D%22879%22%20font-size%3D%2214.7%22%20font-weight%3D%22400%22%20fill%3D%22%2341565e%22%20text-anchor%3D%22start%22%3E%E7%BA%B3%E5%85%A5%E5%90%8E%E7%BB%AD%E5%9B%9E%E5%BD%92%E8%AF%84%E6%B5%8B%3C%2Ftext%3E%3C%2Fg%3E%0A%3Cpath%20d%3D%22M%201148%20847%20H%201121%22%20fill%3D%22none%22%20stroke%3D%22%2368818a%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20marker-end%3D%22url(%23arrow-gray)%22%2F%3E%0A%3Cpath%20d%3D%22M%20872%20847%20H%20845%22%20fill%3D%22none%22%20stroke%3D%22%2368818a%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20marker-end%3D%22url(%23arrow-gray)%22%2F%3E%0A%3Cpath%20d%3D%22M%20596%20847%20H%20569%22%20fill%3D%22none%22%20stroke%3D%22%2368818a%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20marker-end%3D%22url(%23arrow-gray)%22%2F%3E%0A%3Cpath%20d%3D%22M%20320%20847%20H%20293%22%20fill%3D%22none%22%20stroke%3D%22%2368818a%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20marker-end%3D%22url(%23arrow-gray)%22%2F%3E%0A%3C%2Fg%3E%0A%3Cg%20transform%3D%22translate(0%20445)%22%3E%0A%3Crect%20x%3D%2228%22%20y%3D%22937%22%20width%3D%221384%22%20height%3D%22100%22%20rx%3D%2210%22%20fill%3D%22%23eef3f3%22%20stroke%3D%22%23d5e0df%22%20stroke-width%3D%221%22%2F%3E%0A%3Ctext%20x%3D%2248%22%20y%3D%22966%22%20font-size%3D%2219%22%20font-weight%3D%22700%22%20fill%3D%22%2325474e%22%20text-anchor%3D%22start%22%3E%E6%95%B0%E6%8D%AE%E4%B8%8E%E8%BF%90%E8%A1%8C%E4%BE%9D%E8%B5%96%3C%2Ftext%3E%0A%3Ctext%20x%3D%2248%22%20y%3D%22994%22%20font-size%3D%2216%22%20font-weight%3D%22700%22%20fill%3D%22%23234650%22%20text-anchor%3D%22start%22%3ESeaweedFS%20%2F%20S3%3C%2Ftext%3E%0A%3Ctext%20x%3D%2248%22%20y%3D%221017%22%20font-size%3D%2214%22%20font-weight%3D%22400%22%20fill%3D%22%2348636a%22%20text-anchor%3D%22start%22%3E%E5%8E%9F%E4%BB%B6%E3%80%81%E7%89%88%E6%9C%AC%E5%BF%AB%E7%85%A7%E4%B8%8E%E8%A7%A3%E6%9E%90%E4%BA%A7%E7%89%A9%3C%2Ftext%3E%0A%3Ctext%20x%3D%22274%22%20y%3D%22994%22%20font-size%3D%2216%22%20font-weight%3D%22700%22%20fill%3D%22%23234650%22%20text-anchor%3D%22start%22%3EPostgreSQL%3C%2Ftext%3E%0A%3Ctext%20x%3D%22274%22%20y%3D%221017%22%20font-size%3D%2214%22%20font-weight%3D%22400%22%20fill%3D%22%2348636a%22%20text-anchor%3D%22start%22%3E%E8%B5%84%E4%BA%A7%E3%80%81%E6%9D%83%E9%99%90%E3%80%81%E5%8F%91%E5%B8%83%E4%B8%8E%20Wiki%20%E4%BF%AE%E8%AE%A2%3C%2Ftext%3E%0A%3Ctext%20x%3D%22500%22%20y%3D%22994%22%20font-size%3D%2216%22%20font-weight%3D%22700%22%20fill%3D%22%23234650%22%20text-anchor%3D%22start%22%3EQdrant%3C%2Ftext%3E%0A%3Ctext%20x%3D%22500%22%20y%3D%221017%22%20font-size%3D%2214%22%20font-weight%3D%22400%22%20fill%3D%22%2348636a%22%20text-anchor%3D%22start%22%3E%E5%85%B3%E9%94%AE%E8%AF%8D%E3%80%81%E5%90%91%E9%87%8F%E4%B8%8E%E7%89%88%E6%9C%AC%E8%BF%87%E6%BB%A4%E7%B4%A2%E5%BC%95%3C%2Ftext%3E%0A%3Ctext%20x%3D%22726%22%20y%3D%22994%22%20font-size%3D%2216%22%20font-weight%3D%22700%22%20fill%3D%22%23234650%22%20text-anchor%3D%22start%22%3ERedis%20%2F%20Asynq%3C%2Ftext%3E%0A%3Ctext%20x%3D%22726%22%20y%3D%221017%22%20font-size%3D%2214%22%20font-weight%3D%22400%22%20fill%3D%22%2348636a%22%20text-anchor%3D%22start%22%3E%E8%A7%A3%E6%9E%90%E5%88%86%E7%89%87%E3%80%81%E8%8D%89%E7%A8%BF%E3%80%81%E7%B4%A2%E5%BC%95%E4%B8%8E%20Wiki%3C%2Ftext%3E%0A%3Ctext%20x%3D%22952%22%20y%3D%22994%22%20font-size%3D%2216%22%20font-weight%3D%22700%22%20fill%3D%22%23234650%22%20text-anchor%3D%22start%22%3EDuckDB%3C%2Ftext%3E%0A%3Ctext%20x%3D%22952%22%20y%3D%221017%22%20font-size%3D%2214%22%20font-weight%3D%22400%22%20fill%3D%22%2348636a%22%20text-anchor%3D%22start%22%3E%E5%AF%B9%E6%8E%88%E6%9D%83%E8%A1%A8%E6%A0%BC%E6%89%A7%E8%A1%8C%E5%8F%AA%E8%AF%BB%E7%BB%9F%E8%AE%A1%3C%2Ftext%3E%0A%3Ctext%20x%3D%221178%22%20y%3D%22994%22%20font-size%3D%2216%22%20font-weight%3D%22700%22%20fill%3D%22%23234650%22%20text-anchor%3D%22start%22%3E%E4%BC%81%E4%B8%9A%20IAM%20%E4%B8%8E%E6%A8%A1%E5%9E%8B%20API%3C%2Ftext%3E%0A%3Ctext%20x%3D%221178%22%20y%3D%221017%22%20font-size%3D%2214%22%20font-weight%3D%22400%22%20fill%3D%22%2348636a%22%20text-anchor%3D%22start%22%3E%E8%BA%AB%E4%BB%BD%E7%BB%84%E7%BB%87%E3%80%81%E5%90%91%E9%87%8F%E5%8C%96%E3%80%81%E9%87%8D%E6%8E%92%E3%80%81%E7%94%9F%E6%88%90%3C%2Ftext%3E%0A%3Crect%20x%3D%2228%22%20y%3D%221054%22%20width%3D%221384%22%20height%3D%2252%22%20rx%3D%228%22%20fill%3D%22%23163f45%22%20stroke%3D%22none%22%20stroke-width%3D%221%22%2F%3E%0A%3Ctext%20x%3D%2248%22%20y%3D%221087%22%20font-size%3D%2217%22%20font-weight%3D%22700%22%20fill%3D%22%23ccecdf%22%20text-anchor%3D%22start%22%3E%E8%B4%AF%E7%A9%BF%E5%85%A8%E7%A8%8B%3C%2Ftext%3E%0A%3Ctext%20x%3D%22154%22%20y%3D%221087%22%20font-size%3D%2216%22%20font-weight%3D%22400%22%20fill%3D%22%23f3faf8%22%20text-anchor%3D%22start%22%3E%E6%BA%90%E6%9D%83%E9%99%90%E3%80%81%E5%91%98%E5%B7%A5%E6%9D%83%E9%99%90%E6%88%96%E7%89%88%E6%9C%AC%E5%8F%98%E6%9B%B4%E5%90%8E%EF%BC%8C%E9%87%8D%E6%96%B0%E6%A0%B8%E9%AA%8C%E6%A3%80%E7%B4%A2%E3%80%81%E4%BC%9A%E8%AF%9D%E8%AF%81%E6%8D%AE%E5%8F%8A%E5%BC%95%E7%94%A8%E3%80%82%E8%AF%B7%E6%B1%82%E3%80%81%E5%AE%A1%E6%A0%B8%E3%80%81%E5%8F%91%E5%B8%83%E3%80%81%E6%8B%92%E7%AD%94%E4%B8%8E%E6%92%A4%E6%9D%83%E5%9D%87%E7%95%99%E5%AE%A1%E8%AE%A1%E8%AE%B0%E5%BD%95%E3%80%82%3C%2Ftext%3E%0A%3C%2Fg%3E%0A%3C%2Fg%3E%0A%3C%2Fsvg%3E" alt="企业知识库中台整体系统架构。文档经统一解析平台交付内容和原文位置。FAQ 条目独立审核和索引，一次提问只执行一个模式，默认快速问答。快速问答、智能推理可检索 FAQ 与文档。维基问答从可读页面取证，数据分析师从授权表格取证，交付前统一复核证据。">
+  </button>
+  <figcaption id="architecture-caption"><span>图 1　企业知识库中台整体系统架构</span><span class="screen-only">点击图片放大</span></figcaption>
+</figure>
+<p>两个平台以任务和结果接口交接。知识库记录原件版本、解析任务与加工批次的对应关系；解析端独立管理分片执行和产物，完成后通知中台继续加工。<a href="#unified-parser">见第 7 章统一多模态解析平台</a></p>
+<h3>数据与运行组件</h3>
+<ul>
+  <li><strong>SeaweedFS / S3。</strong> 保存中台原件和版本快照，预览服务按引用版本读取。解析平台用独立访问凭据保存处理用副本、结构化产物和图片素材。</li>
+  <li><strong>PostgreSQL。</strong> 保存建库策略、来源权限、文档版本与生效区间、审核发布记录、FAQ 条目修订与启停状态，以及 Wiki 页面、修订、链接和各修订的完整来源清单。</li>
+  <li><strong>Qdrant。</strong> 保存文档切片的稀疏与稠密向量，并为 FAQ 条目维护专用向量索引，按平台给出的批次与权限范围过滤，并保留可查询历史版本的索引。</li>
+  <li><strong>Redis / Asynq。</strong> 由 Go 投递器写入后台任务，调度草稿加工、索引校验、Wiki 合成与撤权补偿。解析平台按独立队列调度执行和页级、时间段级分片，各平台以自己的 PostgreSQL 记录业务进度。</li>
+  <li><strong>DuckDB。</strong> 在数据分析师的工具执行期间加载获准表格快照，执行只读统计查询。</li>
+  <li><strong>企业 IAM 与模型 API。</strong> 分别提供可信身份与组织信息，以及向量化、重排、Wiki 综合和问答生成能力。</li>
+</ul>
+</section>
+
+<section id="governance" aria-labelledby="governance-title">
+<h2 id="governance-title">4. 知识治理</h2>
+<figure id="governance-workflows" class="flow-figure" aria-labelledby="governance-flow-caption">
+  <div class="flow-view" tabindex="0" aria-label="图 2　文档库的来源接入、版本审核与发布，窄屏可横向滚动">
+    <svg class="detail-flow" xmlns="http://www.w3.org/2000/svg" width="980" height="993" viewBox="0 0 980 993" role="img" aria-labelledby="governance-flow-title governance-flow-desc">
+      <title id="governance-flow-title">文档库的来源接入、版本审核与发布</title>
+      <desc id="governance-flow-desc">文档由人工批量上传。接入时将原件写入 SeaweedFS，草稿 Worker 按版本上传统一解析平台；回收结果后继续切片和质检，审核预览按该文档版本读取原件。内容变更经草稿加工、逐片质检和版本审核后按建库策略发布。启用 RAG 时先校验索引，仅 Wiki 时直接登记来源版本。启用 Wiki 自动生成后由发布事件触发页面加工。整份换版在同一发布事务内衔接新旧有效期，发布记录关联审核通过的原件快照。退回时修订草稿并重新质检，索引失败时保留上一有效版本。源撤权和删除独立触发失效，检索按当前日期或指定的历史日期选择允许访问的版本。蓝色虚线表示新的任务投递，浅蓝分组表示同一草稿加工或索引批次内的步骤。</desc>
+      <defs>
+        <marker id="governance-flow-next" markerUnits="userSpaceOnUse" viewBox="0 0 9 9" refX="8" refY="4.5" markerWidth="9" markerHeight="9" orient="auto"><path fill="#247460" d="M0 0 L9 4.5 L0 9 Z"/></marker>
+        <marker id="governance-flow-return" markerUnits="userSpaceOnUse" viewBox="0 0 9 9" refX="8" refY="4.5" markerWidth="9" markerHeight="9" orient="auto"><path fill="#9a5731" d="M0 0 L9 4.5 L0 9 Z"/></marker>
+      <marker id="governance-flow-dispatch" markerUnits="userSpaceOnUse" viewBox="0 0 9 9" refX="8" refY="4.5" markerWidth="9" markerHeight="9" orient="auto"><path fill="#3c5e91" d="M0 0 L9 4.5 L0 9 Z"/></marker>
+      </defs>
+      <rect class="flow-task-band" x="306" y="216" width="368" height="193" rx="10"/>
+      <rect class="flow-task-band" x="306" y="540" width="368" height="193" rx="10"/>
+      <g class="flow-inout flow-node"><rect x="321" y="23" width="338" height="63" rx="8"/><text class="flow-name" x="336" y="49">人工批量上传</text><text x="336" y="67">上传文档原件，登记来源和读权信息</text></g>
+      <path class="flow-edge flow-next" d="M490 90 V111" marker-end="url(#governance-flow-next)"/>
+      <g class="flow-step flow-node"><rect x="321" y="116" width="338" height="72" rx="8"/><text class="flow-name" x="336" y="142">登记来源与资产</text><text x="336" y="160">原件写入 SeaweedFS（S3）</text><text x="336" y="177">在 PostgreSQL 登记草稿、源权限及投递事件</text></g>
+      <g class="flow-warning flow-node"><rect x="720" y="116" width="234" height="72" rx="8"/><text class="flow-name" x="735" y="142">撤权或来源删除</text><text x="735" y="160">先落库拦截，再投递清理任务</text><text x="735" y="177">处理失效索引</text><g class="flow-queue"><rect x="875" y="165" width="64" height="20" rx="5"/><text x="907" y="179" text-anchor="middle">清理任务</text></g></g>
+      <path class="flow-edge flow-return" d="M663 152 H714" marker-end="url(#governance-flow-return)"/>
+      <path class="flow-edge flow-dispatch" d="M490 192 V216" marker-end="url(#governance-flow-dispatch)"/>
+      <text class="flow-label flow-dispatch-label" x="502" y="209">事务提交 → 投递草稿加工任务</text>
+      <g class="flow-step flow-node"><rect x="321" y="222" width="338" height="72" rx="8"/><text class="flow-name" x="336" y="248">委托解析与结果切片</text><text x="336" y="266">按版本提交解析任务，完成后取回入库 JSON</text><text x="336" y="283">复用 WeKnora 切片并绑定原文位置</text><g class="flow-queue"><rect x="575" y="231" width="64" height="20" rx="5"/><text x="607" y="245" text-anchor="middle">加工任务</text></g></g>
+      <g class="flow-warning flow-node"><rect x="720" y="222" width="234" height="72" rx="8"/><text class="flow-name" x="735" y="248">接入或解析待处理</text><text x="735" y="266">记录缺失、重复或解析失败</text><text x="735" y="283">补全、裁定或重试后重新处理</text></g>
+      <path class="flow-edge flow-return" d="M663 258 H714" marker-end="url(#governance-flow-return)"/>
+      <path class="flow-edge flow-next" d="M490 298 V324" marker-end="url(#governance-flow-next)"/>
+      <text class="flow-label" x="502" y="315">同一草稿批次继续加工</text>
+      <g class="flow-step flow-node"><rect x="321" y="330" width="338" height="72" rx="8"/><text class="flow-name" x="336" y="356">逐片自动质检</text><text x="336" y="374">按知识域、文档类型应用规则</text><text x="336" y="391">检查强制项、缺陷与存疑比例</text></g>
+      <g class="flow-warning flow-node"><rect x="26" y="366" width="234" height="76" rx="8"/><text class="flow-name" x="41" y="392">退回草稿修订</text><text x="41" y="410">调整切法、内容或元数据</text><text x="41" y="427">修订后重新质检</text></g>
+      <path class="flow-edge flow-return" d="M317 366 H289 V388 H266" marker-end="url(#governance-flow-return)"/>
+      <path class="flow-edge flow-return" d="M317 474 H289 V420 H266" marker-end="url(#governance-flow-return)"/>
+      <path class="flow-edge flow-return" d="M143 361 V152 H315" marker-end="url(#governance-flow-return)"/>
+      <text class="flow-label flow-exception" x="155" y="144">修订后提交新批次</text>
+      <path class="flow-edge flow-next" d="M490 406 V432" marker-end="url(#governance-flow-next)"/>
+      <text class="flow-label" x="502" y="423">达标 → 写入待审核状态</text>
+      <g class="flow-step flow-node"><rect x="321" y="438" width="338" height="72" rx="8"/><text class="flow-name" x="336" y="464">按文档版本人工审核</text><text x="336" y="482">预览服务从 SeaweedFS 读取该版原件</text><text x="336" y="499">对照原文、切片及质检，决定通过或退回</text></g>
+      <path class="flow-edge flow-dispatch" d="M490 514 V540" marker-end="url(#governance-flow-dispatch)"/>
+      <text class="flow-label flow-dispatch-label" x="502" y="531">启用 RAG → 投递索引任务</text>
+      <g class="flow-step flow-node"><rect x="321" y="546" width="338" height="72" rx="8"/><text class="flow-name" x="336" y="572">构建并校验版本索引</text><text x="336" y="590">写入稀疏词法向量和稠密语义向量</text><text x="336" y="607">校验切片、过滤字段及原件映射</text><g class="flow-queue"><rect x="575" y="555" width="64" height="20" rx="5"/><text x="607" y="569" text-anchor="middle">索引任务</text></g></g>
+      <g class="flow-warning flow-node"><rect x="720" y="546" width="234" height="72" rx="8"/><text class="flow-name" x="735" y="572">索引构建或校验失败</text><text x="735" y="590">记录错误并告警</text><text x="735" y="607">上一有效版本继续服务</text></g>
+      <path class="flow-edge flow-return" d="M663 582 H714" marker-end="url(#governance-flow-return)"/>
+      <path class="flow-edge flow-next" d="M490 622 V648" marker-end="url(#governance-flow-next)"/>
+      <text class="flow-label" x="502" y="639">校验通过 → 同一索引任务内登记</text>
+      <g class="flow-inout flow-node"><rect x="321" y="654" width="338" height="72" rx="8"/><text class="flow-name" x="336" y="680">原子登记发布</text><text x="336" y="698">按批准日期衔接新旧版本，绑定适用索引批次</text><text x="336" y="715">关联 SeaweedFS 中获批的原件快照</text></g>
+      <path class="flow-edge flow-next" d="M321 478 H250 V690 H315" marker-end="url(#governance-flow-next)"/>
+      <text class="flow-label" x="64" y="570">仅 Wiki 库审核通过</text><text class="flow-label" x="64" y="592">直接登记来源版本</text>
+      <path class="flow-edge flow-dispatch" d="M662 690 H714" marker-end="url(#governance-flow-dispatch)"/>
+      <g class="flow-step flow-node"><rect x="720" y="654" width="234" height="72" rx="8"/><text class="flow-name" x="735" y="680">Wiki 自动生成任务</text><text x="735" y="701">启用 Wiki 和自动生成时投递</text><text x="735" y="718">加工与整页鉴权见图 6</text></g>
+      <path class="flow-edge flow-next" d="M490 730 V748 H310 V769" marker-end="url(#governance-flow-next)"/>
+      <path class="flow-edge flow-next" d="M490 748 H670 V769" marker-end="url(#governance-flow-next)"/>
+      <g class="flow-inout flow-node"><rect x="165" y="775" width="290" height="72" rx="8"/><text class="flow-name" x="180" y="801">当前版本查询</text><text x="180" y="819">按当日选取该资产唯一适用版本</text></g>
+      <g class="flow-inout flow-node"><rect x="525" y="775" width="290" height="72" rx="8"/><text class="flow-name" x="540" y="801">历史版本查询</text><text x="540" y="819">按业务日期取适用且允许历史查询的版本</text></g>
+      <rect class="flow-note-bg" x="26" y="856" width="928" height="36" rx="6"/><text class="flow-note" x="42" y="879">当前与历史查询均按请求时的员工文档读权、密级及版本访问状态校验。</text>
+      <rect class="flow-note-bg" x="26" y="900" width="928" height="34" rx="6"/>
+      <path class="flow-edge flow-dispatch" d="M42 917 H70" marker-end="url(#governance-flow-dispatch)"/><text class="flow-label flow-dispatch-label" x="81" y="921">新任务投递到 Redis</text>
+      <path class="flow-edge flow-next" d="M264 917 H292" marker-end="url(#governance-flow-next)"/><text class="flow-label" x="303" y="921">处理步骤或状态推进</text>
+      <path class="flow-edge flow-return" d="M497 917 H525" marker-end="url(#governance-flow-return)"/><text class="flow-label flow-exception" x="536" y="921">退回或异常分支</text>
+      <rect class="flow-task-band" x="702" y="909" width="24" height="15" rx="3"/><text class="flow-label flow-dispatch-label" x="737" y="921">同一任务的执行范围</text>
+      <rect class="flow-note-bg" x="26" y="942" width="928" height="34" rx="6"/><text class="flow-note" x="42" y="963">Go 投递器调用 Asynq Client → Redis 保存任务 → Asynq Server 消费并调用 Go 处理函数</text>
+    </svg>
+  </div>
+  <figcaption id="governance-flow-caption">图 2　文档库的来源接入、版本审核与发布</figcaption>
+</figure>
+
+<h3 id="kb-strategy">4.1 建库、来源接入和解析</h3>
+<h4>建库与索引策略</h4>
+<p>新建时先选知识库类型“文档”（<code>document</code>）或“问答”（<code>faq</code>）。类型创建后锁定。选择“文档”后配置 RAG 与 Wiki 的三种组合。选择“问答”后，表单展示基本信息、模型配置、向量存储和 FAQ 设置。在 FAQ 设置中指定索引内容和问法索引方式。员工提问时仍可选择四种智能体。</p>
+<p>创建文档型知识库时，勾选“RAG 检索”会同时启用向量索引和关键词索引。勾选“Wiki 知识库”会启用维基页面，用于按主题组织和浏览文档内容。创建时默认勾选“RAG 检索”，服务端要求至少选中一项。库中已有文件后，编辑界面锁定这两个选项，服务端也会阻止修改。</p>
+<ul>
+  <li><strong>仅 RAG 检索。</strong> 发布后可按关键词或语义查找原文切片，Wiki 生成任务不入队。</li>
+  <li><strong>RAG 检索与 Wiki 知识库。</strong> 同一来源版本支撑两种读取方式。先校验索引并发布，再按 Wiki 配置生成主题页。页面合成失败时，有效原文仍可检索。</li>
+  <li><strong>仅 Wiki 知识库。</strong> 照常解析、切片、质检并审核原件。审核通过后登记来源版本及原文锚点，跳过 Qdrant 混合索引。维基问答从该员工可见的主题页取证，并可沿引用读原文。同主题新增受限资料时独立成页，已有员工页继续按其自身来源提供查询。</li>
+</ul>
+<p>勾选“Wiki 知识库”后显示“自动生成 Wiki 页面”，默认开启。关闭它会停止后续自动合成并取消待执行的自动任务，已生成页面仍可浏览、编辑和回滚。每次写回前重新检查该开关，避免已在运行的旧任务覆盖人工维护结果。</p>
+<p>问答库的索引内容可选“仅标准问/相似问”或“标准问 + 答案”，问法可选“合并索引”或“分别索引”。原版创建页面默认“仅标准问/相似问”和“分别索引”，本平台创建接口显式保存所选值。分别索引时，各问法命中均回到同一条目修订，作答使用该修订保存的标准答案。<a href="#faq-governance">见 4.9 FAQ 条目治理</a></p>
+<h4>来源接入和解析</h4>
+<ul>
+  <li><strong>人工批量上传。</strong> 逐份登记文件来源、责任人、知识域、密级、可见范围和有效期。首次上传时建立文档资产。更新已有制度时，上传人选择原资产并填写新版生效日和可选的截止日。整份换版可勾选“从新版生效日起替换旧版”，选择被替换的版本。页面并列展示旧版原截止日、拟调整的截止日和新版起始日，供提交前核对。</li>
+  <li><strong>识别内容变更。</strong> 用文件哈希校验原件的字节变化，以规范化正文、标题和表格的 SHA-256 作为内容指纹。同一资产首次上传或内容指纹变化时，创建草稿并进入切片、质检和审核。内容指纹相同时沿用已有内容版本。仅调整生效日期时，提交日期变更及其影响范围供审核，发布时采用相同的区间校验，复用已校验的内容索引。权限变更独立生效。</li>
+  <li><strong>保存原件。</strong> 通过 S3 <code>PutObject</code> 写入 SeaweedFS，修改原件时使用新对象键。确认写入后，在 PostgreSQL 关联资产、版本与对象键，并登记加工事件。</li>
+  <li><strong>委托并接收解析。</strong> Worker 按版本对象键调用 <code>GetObject</code> 取得固定原件，通过企业令牌提交上传和解析任务，登记任务标识并释放当前 Worker。完成通知或状态查询触发接续加工，中台核对版本和批次后，按<a href="#parser-contract">第 7.4 节结果约定</a>接收正文、章节、表格、素材和定位。</li>
+  <li><strong>处理异常。</strong> 解析失败时记录原因，可重试或重传。资料缺失、敏感内容待处理或重复项未裁定时保留草稿。重复资料的预览按文档读权控制。</li>
+</ul>
+
+<h3>4.2 切片策略</h3>
+<p>平台直接复用 WeKnora 的 Go 切片器与配置规则。启用 RAG 时，默认采用自适应切分，目标块大小为 512 字符，相邻块重叠上限为 80 字符。创建仅 Wiki 库且用户尚未手动调整分块时，沿用原版预设，目标块大小为 2048 字符、重叠为 0、关闭父子分块。可沿用原项目的分隔符、语言提示、近似 Token 上限及父子分块参数。</p>
+<figure class="flow-figure compact-flow" id="chunking-workflow" aria-labelledby="chunking-flow-caption">
+  <div class="flow-view" tabindex="0" aria-label="图 3　WeKnora 切片流程，窄屏可横向滚动">
+    <svg class="detail-flow compact-diagram" xmlns="http://www.w3.org/2000/svg" width="720" height="566" viewBox="0 0 720 566" role="img" aria-labelledby="chunking-flow-title chunking-flow-desc">
+      <title id="chunking-flow-title">WeKnora 切片流程</title>
+      <desc id="chunking-flow-desc">接收解析结果与配置后，自适应模式按文档结构确定候选策略，指定模式从所选策略开始。标题切分按章节切，启发式切分寻找编号、换页等边界并合并片段，递归切分按分隔符逐级切分。结果经过内部校验，必要时尝试下一策略，递归切分为最后兜底。平台将结果绑定原文位置，再进入逐片质检。开启父子分块时先切父块，再切子块。</desc>
+      <defs>
+        <marker id="chunking-next" markerUnits="userSpaceOnUse" viewBox="0 0 9 9" refX="8" refY="4.5" markerWidth="9" markerHeight="9" orient="auto"><path fill="#247460" d="M0 0 L9 4.5 L0 9 Z"/></marker>
+        <marker id="chunking-return" markerUnits="userSpaceOnUse" viewBox="0 0 9 9" refX="8" refY="4.5" markerWidth="9" markerHeight="9" orient="auto"><path fill="#9a5731" d="M0 0 L9 4.5 L0 9 Z"/></marker>
+      </defs>
+      <g class="flow-inout flow-node">
+        <rect x="210" y="18" width="300" height="59" rx="8"/>
+        <text class="flow-name" x="226" y="43">解析结果与切片配置</text>
+        <text x="226" y="63">正文、章节结构、块大小与重叠设置</text>
+      </g>
+      <path class="flow-edge flow-next" d="M360 81 V101" marker-end="url(#chunking-next)"/>
+      <g class="flow-step flow-node">
+        <rect x="178" y="107" width="364" height="67" rx="8"/>
+        <text class="flow-name" x="194" y="132">确定候选策略并依次尝试</text>
+        <text x="194" y="151">自适应模式按文档结构安排候选顺序</text>
+        <text x="194" y="166">手动模式从指定策略开始</text>
+      </g>
+      <path class="flow-edge flow-next" d="M360 178 V192 H123 V207" marker-end="url(#chunking-next)"/>
+      <path class="flow-edge flow-next" d="M360 192 V207" marker-end="url(#chunking-next)"/>
+      <path class="flow-edge flow-next" d="M360 192 H597 V207" marker-end="url(#chunking-next)"/>
+      <g class="flow-step flow-node">
+        <rect x="18" y="213" width="210" height="80" rx="8"/>
+        <text class="flow-name" x="34" y="239">标题切分</text>
+        <text x="34" y="259">沿标题层级划分章节</text>
+        <text x="34" y="277">保留所属标题路径</text>
+      </g>
+      <g class="flow-inout flow-node">
+        <rect x="255" y="213" width="210" height="80" rx="8"/>
+        <text class="flow-name" x="271" y="239">启发式切分</text>
+        <text x="271" y="259">识别编号、换页或空行边界</text>
+        <text x="271" y="277">按大小合并，超长片段再细切</text>
+      </g>
+      <g class="flow-step flow-node">
+        <rect x="492" y="213" width="210" height="80" rx="8"/>
+        <text class="flow-name" x="508" y="239">递归切分</text>
+        <text x="508" y="259">按分隔符优先级逐级切分</text>
+        <text x="508" y="277">默认依次为空行、换行、句号</text>
+      </g>
+      <path class="flow-edge flow-next" d="M123 297 V316 H360 V331" marker-end="url(#chunking-next)"/>
+      <path class="flow-edge flow-next" d="M360 297 V316"/>
+      <path class="flow-edge flow-next" d="M597 297 V316 H360"/>
+      <g class="flow-step flow-node">
+        <rect x="183" y="337" width="354" height="65" rx="8"/>
+        <text class="flow-name" x="199" y="364">切片器内部校验</text>
+        <text x="199" y="385">检查是否无切片、短块过多或块体过大</text>
+      </g>
+      <g class="flow-warning flow-node">
+        <rect x="559" y="337" width="143" height="65" rx="8"/>
+        <text class="flow-name" x="574" y="362">校验未通过</text>
+        <text x="574" y="384">有候选时尝试下一项</text>
+      </g>
+      <path class="flow-edge flow-return" d="M541 369 H553" marker-end="url(#chunking-return)"/>
+      <path class="flow-edge flow-return" d="M706 369 H711 V140 H548" marker-end="url(#chunking-return)"/>
+      <path class="flow-edge flow-next" d="M360 406 V433" marker-end="url(#chunking-next)"/>
+      <text class="flow-label" x="371" y="424">校验通过或递归兜底</text>
+      <g class="flow-inout flow-node">
+        <rect x="163" y="439" width="394" height="70" rx="8"/>
+        <text class="flow-name" x="179" y="464">关联切片与原文位置</text>
+        <text x="179" y="484">保存切片所属版本、原文锚点及父子关系（如有）</text>
+        <text x="179" y="500">交由平台执行逐片自动质检</text>
+      </g>
+      <rect class="flow-note-bg" x="18" y="521" width="684" height="31" rx="6"/>
+      <text class="flow-note" x="30" y="541">启用父子分块时，先切父块，再在父块内切子块并保留关联。</text>
+    </svg>
+  </div>
+  <figcaption id="chunking-flow-caption">图 3　WeKnora 切片流程</figcaption>
+</figure>
+<ul>
+  <li><strong>切片策略方法</strong>
+    <ul>
+      <li><strong>自适应 <code>auto</code>。</strong> 切片器根据文档结构确定候选顺序，从标题、启发式和递归切分中依次尝试，按内部校验结果决定是否回退。</li>
+      <li><strong>标题 <code>heading</code>。</strong> 优先沿章节标题切分，保留每块所属的标题路径。结果未通过切片器内部校验时，回退到递归切分。</li>
+      <li><strong>启发式 <code>heuristic</code>。</strong> 适用于标题层级不明显的材料。先从编号、换页符和连续空行等线索识别候选边界，再按目标大小合并相邻片段。超长片段在内部递归切分，整体校验未通过时也回退到递归切分。</li>
+      <li><strong>递归 <code>recursive</code> / <code>legacy</code>。</strong> 两个配置值使用同一套切法。按分隔符的优先级逐级切分，默认依次尝试空行、换行和中文句号。</li>
+    </ul>
+  </li>
+  <li><strong>父子分块。</strong> 沿用 WeKnora 的可选两级分块，默认关闭。开启后默认父块 4096 字符、子块 384 字符，子块重叠按子块大小的五分之一计算。子块参与索引和召回，命中后按权限回查所属父块补齐上下文。</li>
+  <li><strong>版本与原文定位。</strong> 平台记录实际采用的策略、参数与切片器版本。切片适配层把切分结果映射到解析提供的原文位置，用 <code>chunk_id</code> 关联对应的 <code>version_id</code> 和原文锚点。切片关联所属版本。读取时用 PostgreSQL 的发布区间判定该版本是否适用，再校验当前密级和读权。</li>
+  <li><strong>进入治理流程。</strong> WeKnora 切片器完成内部校验与回退后，结果交给平台逐片质检。已发布文档需要使用新切法时，创建新的处理版本，重新质检和审核，再按建库策略校验并发布。</li>
+</ul>
+<p>实现参考 <a href="../website-docs/03-features/04-chunking.md">WeKnora 分块机制</a>。</p>
+
+<h3 id="chunk-quality">4.3 自动逐片质检</h3>
+<p>WeKnora 切片器内部校验负责判断是否需要回退切法。确定最终切片结果后，接收本批次解析结果的草稿加工 Worker 调用平台的 Go 质检规则，对照这次解析结果、切片清单和原文锚点，判断该文档版本能否进入人工审核。每个处理批次绑定一版质检规则，规则按知识域和文档类型生效。</p>
+<figure class="flow-figure compact-flow" id="quality-workflow" aria-labelledby="quality-flow-caption">
+  <div class="flow-view" tabindex="0" aria-label="图 4　草稿加工 Worker 的逐片质检顺序，窄屏可横向滚动">
+    <svg class="detail-flow compact-diagram" xmlns="http://www.w3.org/2000/svg" width="720" height="754" viewBox="0 0 720 754" role="img" aria-labelledby="quality-flow-title quality-flow-desc">
+      <title id="quality-flow-title">草稿加工 Worker 的逐片质检顺序</title>
+      <desc id="quality-flow-desc">Worker 先做版本预检。对 PDF 逐一核对原始页和解析状态，即使没有切片也列出异常页。存在未处置页时写回报告，草稿进入待修订。预检通过后逐片检查，再汇总正文覆盖和问题切片比例。整版达标才固化审核快照。技术故障由 Asynq 重试。</desc>
+      <defs>
+        <marker id="quality-next" markerUnits="userSpaceOnUse" viewBox="0 0 9 9" refX="8" refY="4.5" markerWidth="9" markerHeight="9" orient="auto"><path fill="#247460" d="M0 0 L9 4.5 L0 9 Z"/></marker>
+        <marker id="quality-return" markerUnits="userSpaceOnUse" viewBox="0 0 9 9" refX="8" refY="4.5" markerWidth="9" markerHeight="9" orient="auto"><path fill="#9a5731" d="M0 0 L9 4.5 L0 9 Z"/></marker>
+      </defs>
+      <g class="flow-inout flow-node">
+        <rect x="170" y="18" width="360" height="60" rx="8"/>
+        <text class="flow-name" x="186" y="43">加载本批次的质检输入</text>
+        <text x="186" y="63">解析结果、切片清单、原文位置和规则版本</text>
+      </g>
+      <path class="flow-edge flow-next" d="M350 82 V99" marker-end="url(#quality-next)"/>
+      <g class="flow-step flow-node">
+        <rect x="170" y="105" width="360" height="61" rx="8"/>
+        <text class="flow-name" x="186" y="131">版本预检与 PDF 逐页核对</text>
+        <text x="186" y="151">核对版本、权限及内容，列出全部未处置页</text>
+      </g>
+      <g class="flow-warning flow-node">
+        <rect x="558" y="105" width="127" height="61" rx="8"/>
+        <text class="flow-name" x="569" y="131">预检失败</text>
+        <text x="569" y="151">记录版本级阻断</text>
+      </g>
+      <path class="flow-edge flow-return" d="M534 135 H552" marker-end="url(#quality-return)"/>
+      <path class="flow-edge flow-return" d="M689 135 H700 V562 H536" marker-end="url(#quality-return)"/>
+      <path class="flow-edge flow-next" d="M350 170 V187" marker-end="url(#quality-next)"/>
+      <text class="flow-label" x="361" y="181">预检通过</text>
+      <polygon points="350,193 445,222 350,251 255,222" fill="#fff" stroke="#7d9e92" stroke-width="1.4"/>
+      <text class="flow-name" x="350" y="228" text-anchor="middle">还有切片？</text>
+      <path class="flow-edge flow-next" d="M350 255 V275" marker-end="url(#quality-next)"/>
+      <text class="flow-label" x="361" y="270">有</text>
+      <path class="flow-edge flow-next" d="M449 222 H549 V452 H536" marker-end="url(#quality-next)"/>
+      <text class="flow-label" x="459" y="213">全部检查完</text>
+      <g class="flow-step flow-node">
+        <rect x="170" y="281" width="360" height="101" rx="8"/>
+        <text class="flow-name" x="186" y="308">执行当前切片的检查规则</text>
+        <text x="186" y="327">校验版本归属、父子关系及原文锚点</text>
+        <text x="186" y="345">检查块尺寸、章节归属与表格上下文</text>
+        <text x="186" y="363">记录缺陷、存疑或阻断问题</text>
+      </g>
+      <path class="flow-edge flow-next" d="M166 331 H143 V222 H249" marker-end="url(#quality-next)"/>
+      <text class="flow-label" x="153" y="213">检查下一片</text>
+      <g class="flow-step flow-node">
+        <rect x="170" y="403" width="360" height="103" rx="8"/>
+        <text class="flow-name" x="186" y="430">汇总并判定整版结果</text>
+        <text x="186" y="450">偏移可靠时，合并覆盖区间，检查漏切</text>
+        <text x="186" y="468">按类别去重，计算问题切片数量与比例</text>
+        <text x="186" y="486">检查强制阻断项及各类配置阈值</text>
+      </g>
+      <path class="flow-edge flow-next" d="M350 510 V524" marker-end="url(#quality-next)"/>
+      <g class="flow-inout flow-node">
+        <rect x="170" y="530" width="360" height="67" rx="8"/>
+        <text class="flow-name" x="186" y="557">写入质检报告与版本状态</text>
+        <text x="186" y="578">核对当前批次，在 PostgreSQL 同一事务提交</text>
+      </g>
+      <path class="flow-edge flow-return" d="M350 601 V611 H179 V620" marker-end="url(#quality-return)"/>
+      <path class="flow-edge flow-next" d="M350 611 H521 V620" marker-end="url(#quality-next)"/>
+      <g class="flow-warning flow-node">
+        <rect x="40" y="626" width="278" height="65" rx="8"/>
+        <text class="flow-name" x="56" y="653">待修订</text>
+        <text x="56" y="674">列出异常原页或切片，修订后复检</text>
+      </g>
+      <g class="flow-inout flow-node">
+        <rect x="382" y="626" width="278" height="65" rx="8"/>
+        <text class="flow-name" x="398" y="653">待人工审核</text>
+        <text x="398" y="674">整版达标，在事务中固化审核快照</text>
+      </g>
+      <rect class="flow-note-bg" x="18" y="705" width="684" height="34" rx="6"/>
+      <text class="flow-note" x="30" y="727">读写超时等技术故障进入 Asynq 重试，草稿修订后以新批次重新质检。</text>
+    </svg>
+  </div>
+  <figcaption id="quality-flow-caption">图 4　草稿加工 Worker 的逐片质检顺序</figcaption>
+</figure>
+
+<ul>
+  <li><strong>版本预检。</strong> Go Worker 检查本版来源、责任人、知识域、密级、可见范围和有效期，并核对上传时登记的文档授权。必填项缺失、读权无法确认、正文为空或没有可用切片时，整版退回。</li>
+  <li id="pdf-page-quality"><strong>PDF 逐页核对。</strong> Worker 根据本版原件和任务指定的页范围逐页核对<a href="#parser-contract">解析状态清单</a>。识别失败、状态待确认、缺少状态或同一页出现冲突记录，都按原始页码列为阻断项。标记成功却只有空占位，或标记空白却缺少确认依据的页，也进入待确认。即使该页没有生成切片，报告仍须列出页码、原因及该版原件入口。只要还有一页异常未处置，整版就进入“待修订”，其余页面的切片覆盖率或缺陷比例均不能抵消。</li>
+  <li><strong>逐片检查</strong>
+    <ul>
+      <li><strong>版本、父子关系与原文定位。</strong> 按 <code>chunk_id</code> 查找父块，核对切片、父块及原件的版本和批次。校验 Unicode 文本偏移，以及 <code>SourceBlock</code> 提供的页码和坐标。跨版本、缺父块或越界时阻断。只有可靠页码时保留页级定位，定位无法确认时标为存疑。</li>
+      <li><strong>空白、块尺寸与孤立标题。</strong> 用 Go 去除首尾空白并统计字符数，按正文、短条款和表格行各自的阈值检查尺寸。空片或超出适用范围时记录缺陷。用 Goldmark 识别只有标题的切片，父块也无法补全上下文时记为孤立标题缺陷。</li>
+      <li><strong>章节与表格上下文。</strong> 用 Goldmark 获取标题层级。表格优先使用解析器提供的行列信息，也可通过 Markdown 或 HTML 表格结构核对列名和单位。当前片或同版本父块可提供这些信息时，视为上下文完整。确认断表或错配时记为缺陷，只有 OCR 纯文本且行列关系无法确认时记为存疑。</li>
+    </ul>
+  </li>
+  <li><strong>整版判定</strong>
+    <ul>
+      <li><strong>正文覆盖。</strong> 合并可召回切片在解析文本中的区间，再与应保留正文比较。确认漏切时标出位置并阻断。偏移不可靠时，将该区域标为存疑。</li>
+      <li><strong>阈值判断。</strong> 缺陷和存疑分别按切片去重，比例用同类问题切片数除以适用切片数。存在阻断项或指标超阈值时进入“待修订”，达标后进入“待人工审核”。</li>
+    </ul>
+  </li>
+  <li><strong>落库与重试。</strong> Worker 核对当前处理批次，在 PostgreSQL 同一事务内保存质检报告和版本状态。报告关联文档版本、处理批次和规则版本，分别列出异常原页和问题切片，并保存各自的证据位置。技术故障由 Asynq 重试，修订稿以新批次重新质检。</li>
+</ul>
+
+<h3 id="version-review">4.4 版本审核</h3>
+<p>每个文档版本质检达标后进入“待人工审核”，由一位具备权限的审核员决定通过或退回。系统固定该次提交的原件、元数据、切片清单及质检报告，形成审核快照。PDF 快照同时固定本批次的逐页状态和异常处置记录。</p>
+<ol>
+  <li id="pdf-page-review"><strong>处理异常页。</strong> 有审核权限的人员可从“待修订”版本详情打开“异常页”。点击“第 8 页 OCR 识别失败”即可跳到该版 PDF 的第 8 页。原页有内容时，重跑该页或按原件补录文字、表格，并保留原页定位。原页确为空白时，审核员可确认空白并填写理由。系统保留原始识别结果，记录处置人、时间和处理内容。修订后以新批次重新核对全部应处理页，再做切片质检。达标后才进入待审列表。</li>
+  <li><strong>打开待审版本。</strong> 预览服务校验审核权限后，按审核快照中的对象键从 SeaweedFS 读取该版原件。审核员核对原文、切片、质检结果、读权和有效期，可从异常切片跳到对应原文。换版时，快照还固定被替换版本、发布安排的修订号及新旧区间变更前后值。补录过去的生效日时，同时显示受影响的历史日期。提交人具备该知识域审核权限时，可以审核本人提交的版本。</li>
+  <li><strong>提交审核决定。</strong> 服务端核对审核员权限、待审状态及快照有效性。批准 PDF 时，还须确认快照对应当前批次、整版质检已通过且未处置异常页为零。任一条件不满足即拒绝批准，返回原因和相关页码。校验通过后记录决定、审核人、时间和意见。</li>
+  <li><strong>按审核结果处理</strong>
+    <ul>
+      <li><strong>通过。</strong> 启用 RAG 时，在同一事务中保存批准记录、更新为“待构建索引”并登记投递事件。仅 Wiki 时，按获批快照执行 4.6 的来源版本发布事务。</li>
+      <li><strong>退回。</strong> 审核员填写原因，版本进入“待修订”。上传者修订后重新提交，以新批次重新质检和审核。</li>
+    </ul>
+  </li>
+</ol>
+
+<h3 id="index-build">4.5 索引校验</h3>
+<figure class="flow-figure compact-flow" id="index-workflow" aria-labelledby="index-flow-caption">
+  <div class="flow-view" tabindex="0" aria-label="图 5　索引入库与校验流程，窄屏可横向滚动">
+    <svg class="detail-flow compact-diagram" xmlns="http://www.w3.org/2000/svg" width="720" height="697" viewBox="0 0 720 697" role="img" aria-labelledby="index-flow-title index-flow-desc">
+      <title id="index-flow-title">索引入库与校验流程</title>
+      <desc id="index-flow-desc">索引 Worker 读取获批快照，准备可索引切片并固定索引配置。两路分别编码稠密向量和稀疏向量，随后合成 Qdrant 数据点并分批写入。按批次核对点位、双向量、过滤字段和原文映射，并实查两路召回。失败批次保留进度并按错误类别处理，已有版本继续服务。校验通过的候选批次才进入版本发布。</desc>
+      <defs>
+        <marker id="index-next" markerUnits="userSpaceOnUse" viewBox="0 0 9 9" refX="8" refY="4.5" markerWidth="9" markerHeight="9" orient="auto"><path fill="#247460" d="M0 0 L9 4.5 L0 9 Z"/></marker>
+        <marker id="index-return" markerUnits="userSpaceOnUse" viewBox="0 0 9 9" refX="8" refY="4.5" markerWidth="9" markerHeight="9" orient="auto"><path fill="#9a5731" d="M0 0 L9 4.5 L0 9 Z"/></marker>
+      </defs>
+      <g class="flow-inout flow-node">
+        <rect x="152" y="18" width="416" height="63" rx="8"/>
+        <text class="flow-name" x="168" y="45">读取获批版本和切片清单</text>
+        <text x="168" y="65">索引 Worker 创建或恢复该版候选批次</text>
+      </g>
+      <path class="flow-edge flow-next" d="M360 85 V100" marker-end="url(#index-next)"/>
+      <g class="flow-step flow-node">
+        <rect x="152" y="106" width="416" height="60" rx="8"/>
+        <text class="flow-name" x="168" y="132">准备可索引切片</text>
+        <text x="168" y="151">确认目标集合，固定模型、分词及权重配置</text>
+      </g>
+      <path class="flow-edge flow-next" d="M360 170 V183 H182 V196" marker-end="url(#index-next)"/>
+      <path class="flow-edge flow-next" d="M360 183 H538 V196" marker-end="url(#index-next)"/>
+      <g class="flow-inout flow-node">
+        <rect x="39" y="202" width="286" height="96" rx="8"/>
+        <text class="flow-name" x="55" y="228">稠密语义向量（dense）</text>
+        <text x="55" y="249">Embedding API 批量编码</text>
+        <text x="55" y="267">校验模型、向量维度及数值</text>
+        <text x="55" y="285">Qdrant 使用余弦相似度与 HNSW</text>
+      </g>
+      <g class="flow-inout flow-node">
+        <rect x="395" y="202" width="286" height="96" rx="8"/>
+        <text class="flow-name" x="411" y="228">稀疏词法向量（sparse）</text>
+        <text x="411" y="249">使用 GoJieba 对切片正文分词</text>
+        <text x="411" y="267">生成词项 ID 和 BM25 文档权重</text>
+        <text x="411" y="285">Qdrant 使用稀疏倒排索引与点积</text>
+      </g>
+      <path class="flow-edge flow-next" d="M182 302 V321 H360 V338" marker-end="url(#index-next)"/>
+      <path class="flow-edge flow-next" d="M538 302 V321 H360"/>
+      <g class="flow-step flow-node">
+        <rect x="130" y="344" width="460" height="81" rx="8"/>
+        <text class="flow-name" x="146" y="372">组装数据点，分批写入 Qdrant</text>
+        <text x="146" y="393">同一点写入两种命名向量、版本与批次过滤字段</text>
+        <text x="146" y="411">使用稳定 Point ID 执行 Upsert，并记录批次进度</text>
+      </g>
+      <path class="flow-edge flow-next" d="M360 429 V460" marker-end="url(#index-next)"/>
+      <g class="flow-step flow-node">
+        <rect x="170" y="466" width="365" height="81" rx="8"/>
+        <text class="flow-name" x="186" y="493">完整性与双路召回校验</text>
+        <text x="186" y="514">核对预期点位、双向量、过滤字段和原文映射</text>
+        <text x="186" y="532">使用相同批次过滤条件实查两路召回</text>
+      </g>
+      <g class="flow-warning flow-node">
+        <rect x="564" y="466" width="138" height="81" rx="8"/>
+        <text class="flow-name" x="578" y="493">校验失败</text>
+        <text x="578" y="514">记录原因，暂停发布</text>
+        <text x="578" y="532">原有效版继续服务</text>
+      </g>
+      <path class="flow-edge flow-return" d="M539 506 H558" marker-end="url(#index-return)"/>
+      <path class="flow-edge flow-next" d="M360 551 V566" marker-end="url(#index-next)"/>
+      <g class="flow-inout flow-node">
+        <rect x="152" y="572" width="416" height="69" rx="8"/>
+        <text class="flow-name" x="168" y="599">校验通过，进入版本发布</text>
+        <text x="168" y="621">在 PostgreSQL 保存索引清单及校验结果</text>
+      </g>
+      <rect class="flow-note-bg" x="18" y="654" width="684" height="31" rx="6"/>
+      <text class="flow-note" x="30" y="674">员工请求只查询已发布且符合当前授权和业务日期的批次。</text>
+    </svg>
+  </div>
+  <figcaption id="index-flow-caption">图 5　索引入库与校验流程</figcaption>
+</figure>
+<p>本节适用于启用 RAG 检索的两种组合。审核通过后，索引 Worker 从批准记录读取版本与切片清单，在 Qdrant 中为每个可索引文本切片写入一个数据点。目标数据点同时包含稠密和稀疏两个命名向量。WeKnora 现有 Qdrant 实现用稠密向量做语义检索，用正文文本索引做关键词匹配。方案复用其混合检索编排，并扩展 Qdrant 适配层支持稀疏向量写入和召回。</p>
+<ul>
+  <li><strong>准备候选批次。</strong> 从获批快照读取文档版本和切片清单，创建或恢复 <code>index_build_id</code>。启用父子分块时，子块参与索引，父块供命中后回查。集合按索引配置版本管理，固定稠密模型和维度、稀疏词典及权重配置。模型或编码规则升级时构建新批次，查询按发布记录使用相应配置。</li>
+  <li><strong>生成稠密向量</strong>
+    <ul>
+      <li><strong>准备输入。</strong> Worker 按获批切片清单读取正文、文档标题和章节路径，按固定格式组装编码文本。候选批次绑定模型版本、向量维度和输入长度限制。超出模型上限时记录异常，由上传者调整切片后重新审核。</li>
+      <li><strong>批量调用 Embedding API。</strong> 按模型的输入条数与 Token 上限分批调用，限制请求并发并设置超时。记录每条输入对应的 <code>chunk_id</code>，按响应索引或接口约定的顺序将向量与切片配对。临时故障只重试受影响的子批次。</li>
+      <li><strong>校验返回向量。</strong> 核对返回条数、序号和维度，检查向量元素是否有限且向量范数是否大于零。缺失、重复或维度不匹配时记录对应切片，暂停该批次发布。</li>
+      <li><strong>写入并匹配查询编码。</strong> 将向量写入同一数据点的 <code>dense</code> 字段，Qdrant 配置余弦相似度和 HNSW 索引。查询按已发布批次选用同版本模型，并使用模型要求的查询侧输入格式。</li>
+    </ul>
+  </li>
+  <li><strong>生成稀疏向量</strong>
+    <ul>
+      <li><strong>分词。</strong> 入库时使用 GoJieba 的搜索模式对切片正文分词。制度编号随正文一起处理，分出的词项用于统计词频。</li>
+      <li><strong>分配词项 ID。</strong> PostgreSQL 通过词项唯一键保证同一词项使用同一个整数 ID。索引 Worker 对一批切片的词项去重，批量查询词项 ID，只登记新词。查询时读取同一份映射。</li>
+      <li><strong>计算权重并写入索引。</strong> Go 按词频和相对平均块长计算 BM25 文档侧权重，将词项 ID 和权重写入 Qdrant 的 <code>sparse</code> 字段。查询侧使用 IDF（逆文档频率）作为权重，缺少统计的新词使用配置的缺省权重。平均块长与 IDF 固定在统计版本内，候选批次写入期间沿用线上权重。Qdrant 通过稀疏倒排索引找到匹配项，再按点积排序。</li>
+    </ul>
+  </li>
+  <li><strong>分批入库。</strong> 用 <code>index_build_id</code> 和 <code>chunk_id</code> 确定性生成 Point ID，将双向量和 <code>asset_id</code>、<code>version_id</code>、<code>index_build_id</code>、<code>chunk_id</code> 等字段一起 Upsert 到 Qdrant。为常用过滤字段创建 Payload 索引，员工文档读权由平台根据权威权限状态生成过滤条件。写入时设置 <code>wait=true</code>，每批确认后记录进度，临时故障按批次重试。</li>
+  <li><strong>校验后交付</strong>
+    <ul>
+      <li><strong>点位对账。</strong> 全部写入后，用 <code>ScrollAndOffset</code> 按 <code>index_build_id</code> 分页读取点位、向量和 Payload。对照获批清单检查缺失或多余的 Point ID，并核对双向量、版本、过滤字段和原文映射。</li>
+      <li><strong>双路试查。</strong> 限定候选批次，用目标切片中的关键词查询 <code>sparse</code>，用带预期切片的问题查询 <code>dense</code>。正例命中后，仅改变权限或版本过滤条件，验证两路都能排除目标切片。</li>
+      <li><strong>结果写回。</strong> 全部通过后保存报告，将批次标记为“校验通过”，交由版本发布。失败时记录出错阶段、点位或试查结果，保留重跑进度并暂停发布。</li>
+    </ul>
+  </li>
+  <li><strong>校验失败处理</strong>
+    <ul>
+      <li><strong>临时故障。</strong> Qdrant 超时等故障由 Asynq 有限重试。已确认写入的子批次从校验继续。</li>
+      <li><strong>点位或字段问题。</strong> 对照获批清单定位缺失点位或写错的字段，复用原 Point ID 补写，再重新对账和试查。</li>
+      <li><strong>阻断发布的问题。</strong> 模型维度不匹配、权限过滤失效或引用指错版本时告警。修正后重建候选批次，重新执行完整校验。上一版仍有效且可访问时继续服务。首次发布失败时，文档保持未发布。</li>
+    </ul>
+  </li>
+</ul>
+
+<h3 id="version-publication">4.6 版本发布</h3>
+<p>同一租户内，同一份制度（<code>asset_id</code>）在同一个业务日最多有一个已发布的适用版本。发布日记录系统何时完成发布，生效日决定制度从哪天适用。新版可以提前发布，员工到生效当天才查到新标准。</p>
+<h4 id="version-handover">新旧版本怎样交接</h4>
+<ol>
+  <li><strong>按批准的日期交接。</strong> 勾选“从新版生效日起替换旧版”时，若新版生效日落在旧版有效期内且晚于旧版起始日，旧版最后一个有效日自动调整为新版生效日前一天。旧版已提前到期时，保留原截止日和中间的空档。没有勾选替换时，新版仍可按无重叠区间发布；有重叠则显示冲突版本和日期，退回调整。</li>
+  <li><strong>处理已有安排。</strong> 系统检查该资产的全部已发布区间，包括已安排将来生效的版本。只允许截断审核时明确选定的旧版。若与其他版本重叠、两版同日起效导致旧版区间为空，或提交后发布安排已变化，停止发布并展示新的时间安排供重新确认、审核。不同地区或人员范围确需并行执行的制度，分别维护有明确适用范围的资产。</li>
+  <li><strong>一次提交。</strong> Go 服务在 PostgreSQL 事务内锁定资产，核对审核快照、排期修订号及发布状态。发布 PDF 时，当前批次须与获批快照一致，且该快照的逐页检查须全部通过，否则停止发布。启用 RAG 时校验获批版本的索引批次，仅 Wiki 时核对获批来源和切片锚点。随后更新旧版截止日，登记新版区间、原件快照及适用索引批次，记录操作者、替换关系、调整前后日期和实际发布时间。启用 Wiki 自动生成时，同事务写入待投递事件，提交后异步加工。</li>
+</ol>
+<p>日期按业务时区的自然日计算。界面上的截止日包含当天；数据库以 <code>daterange</code> 保存含起日、不含止日的区间，未设截止日时上界为空。例如旧版界面显示截至 12 月 31 日，库内区间止于次年 1 月 1 日，新版从该日开始。对已发布且未撤回的区间，以租户、资产及日期范围建立 PostgreSQL GiST 排斥约束，拒绝重叠写入。启用约束前先核对存量交叠并修正。重复发布请求按同一发布标识返回已有结果；校验失败或事务回滚时，旧版按原有效期继续服务。</p>
+<h4>当前查询、历史查询与撤回</h4>
+<ul>
+  <li><strong>选版与授权。</strong> 普通问题用请求当日，历史问题用指定的业务日期。先按该日期确定各资产唯一适用版本，再核验员工当前读权、密级及历史开放策略。该日处于空档、版本不可读或已撤回时，该资产不提供证据。若存量数据同日命中多个版本，暂停使用该资产并登记冲突，交维护人核对。</li>
+  <li><strong>历史与归档。</strong> 经审核的追溯换版按批准的生效日修正此后查询所用的业务时间线。此前已经交付的回答保留作答时间、当时使用的版本及引用，可对照发布审计还原。旧版原件按保留期保存，打开旧引用时重验当前读权和历史开放状态。新版撤回或到期后，旧版仍按已批准的截止日处理；恢复旧标准须另行审核发布。</li>
+</ul>
+<h4 id="version-handover-example">示例与验收 · 北京住宿上限</h4>
+<p>假设《差旅管理办法》旧版规定每晚 500 元，原定 2026 年 3 月 31 日到期。2025 年 12 月 20 日成功发布新版，勾选整份替换，指定 2026 年 1 月 1 日起每晚 650 元。以下查询假设员工有权查看对应版本。</p>
+<table class="version-example" aria-labelledby="version-handover-example">
+  <thead><tr><th scope="col">查询或发布场景</th><th scope="col">预期结果</th></tr></thead>
+  <tbody>
+    <tr><td>提前发布后，12 月 31 日问当天标准</td><td>500 元，引用旧版。此日是旧版最后一个有效日。</td></tr>
+    <tr><td>1 月 1 日或 1 月 10 日问当天标准</td><td>650 元，只召回新版。1 月 1 日当天已执行新标准。</td></tr>
+    <tr><td>1 月 10 日回查 12 月 28 日出差的标准</td><td>500 元，标明历史业务日期并引用旧版原件。</td></tr>
+    <tr><td>另测新版索引校验失败或发布事务回滚</td><td>旧版原截止日仍为 3 月 31 日。1 月 10 日仍按旧版答 500 元。</td></tr>
+  </tbody>
+</table>
+
+<h3 id="wiki-publishing">4.7 Wiki 生成、修订与访问控制</h3>
+<p>一个主题可以有多张页面。平台的 Go 服务先按读者范围选源，再用 WeKnora 的 Wiki 提取、合并流程生成内容。每次浏览和问答仍核验该修订的全部来源。</p>
+<figure class="flow-figure" id="wiki-lifecycle" aria-labelledby="wiki-lifecycle-caption">
+  <div class="flow-view" tabindex="0" aria-label="图 6　Wiki 生成、发布与整页鉴权，窄屏可横向滚动">
+    <svg class="detail-flow" xmlns="http://www.w3.org/2000/svg" width="824" height="720" viewBox="0 0 824 720" role="img" aria-labelledby="wiki-life-title wiki-life-desc">
+      <title id="wiki-life-title">Wiki 生成、发布与整页鉴权</title>
+      <desc id="wiki-life-desc">来源发布并启用 Wiki 自动生成后，先按读者范围和密级选源。同一主题中，策略等价的来源可合并，权限不同的来源独立成页。写回前复核权限策略、来源版本和页面修订号。浏览、维基问答和预览均须逐一核验全部来源，任一来源不可用就隐藏整页及其入口。</desc>
+      <defs>
+        <marker id="wiki-life-next" markerUnits="userSpaceOnUse" viewBox="0 0 9 9" refX="8" refY="4.5" markerWidth="9" markerHeight="9" orient="auto"><path fill="#247460" d="M0 0 L9 4.5 L0 9 Z"/></marker>
+        <marker id="wiki-life-return" markerUnits="userSpaceOnUse" viewBox="0 0 9 9" refX="8" refY="4.5" markerWidth="9" markerHeight="9" orient="auto"><path fill="#9a5731" d="M0 0 L9 4.5 L0 9 Z"/></marker>
+      </defs>
+      <g class="flow-inout flow-node">
+        <rect x="22" y="18" width="452" height="62" rx="8"/>
+        <text class="flow-name" x="37" y="44">来源文档已发布</text>
+        <text x="37" y="66">发布事件携带获批版本，关联切片清单与原文位置。</text>
+      </g>
+      <path class="flow-edge flow-next" d="M248 84 V101" marker-end="url(#wiki-life-next)"/>
+      <g class="flow-step flow-node">
+        <rect x="22" y="107" width="452" height="65" rx="8"/>
+        <text class="flow-name" x="37" y="133">检查知识库配置</text>
+        <text x="37" y="155">Wiki 和自动生成均已开启时，投递页面生成任务。</text>
+      </g>
+      <path class="flow-edge flow-return" d="M478 139 H536" marker-end="url(#wiki-life-return)"/>
+      <g class="flow-warning flow-node">
+        <rect x="542" y="107" width="260" height="65" rx="8"/>
+        <text class="flow-name" x="557" y="133">Wiki 或自动生成已关闭</text>
+        <text x="557" y="155">跳过本次页面生成任务。</text>
+      </g>
+      <path class="flow-edge flow-next" d="M248 176 V194" marker-end="url(#wiki-life-next)"/>
+      <g class="flow-step flow-node">
+        <rect x="22" y="200" width="452" height="65" rx="8"/>
+        <text class="flow-name" x="37" y="226">按主题、读者范围和密级选页</text>
+        <text x="37" y="248">规则等价时选用同一页；先隔离输入，再交给模型提取、合并。</text>
+      </g>
+      <path class="flow-edge flow-next" d="M478 232 H536" marker-end="url(#wiki-life-next)"/>
+      <g class="flow-inout flow-node">
+        <rect x="542" y="200" width="260" height="65" rx="8"/>
+        <text class="flow-name" x="557" y="226">同主题，读者范围不同</text>
+        <text x="557" y="248">选用独立页，保留原页及其入口。</text>
+      </g>
+      <path class="flow-edge flow-next" d="M672 269 V330 H479" marker-end="url(#wiki-life-next)"/>
+      <path class="flow-edge flow-next" d="M248 269 V286" marker-end="url(#wiki-life-next)"/>
+      <g class="flow-step flow-node">
+        <rect x="22" y="292" width="452" height="78" rx="8"/>
+        <text class="flow-name" x="37" y="318">为选定页面生成候选修订</text>
+        <text x="37" y="340">记录页面链接、全部来源版本和证据锚点。</text>
+        <text x="37" y="359">沿用旧正文或其他页面的摘要时，一并继承其引用的来源。</text>
+      </g>
+      <path class="flow-edge flow-next" d="M248 374 V391" marker-end="url(#wiki-life-next)"/>
+      <g class="flow-inout flow-node">
+        <rect x="22" y="397" width="452" height="78" rx="8"/>
+        <text class="flow-name" x="37" y="423">复核并启用修订</text>
+        <text x="37" y="445">核对读者策略、全部来源状态和原页面修订号。</text>
+        <text x="37" y="464">在同一事务内保存正文、来源和链接，切换可用修订。</text>
+      </g>
+      <path class="flow-edge flow-return" d="M478 436 H536" marker-end="url(#wiki-life-return)"/>
+      <g class="flow-warning flow-node">
+        <rect x="542" y="397" width="260" height="78" rx="8"/>
+        <text class="flow-name" x="557" y="423">来源、权限或页面已变化</text>
+        <text x="557" y="445">来源撤回时丢弃候选修订。</text>
+        <text x="557" y="464">权限或修订变化时重新选源、生成。</text>
+      </g>
+      <path class="flow-edge flow-next" d="M248 479 V497" marker-end="url(#wiki-life-next)"/>
+      <g class="flow-step flow-node">
+        <rect x="22" y="503" width="452" height="78" rx="8"/>
+        <text class="flow-name" x="37" y="529">浏览、维基问答或预览时核验整页权限</text>
+        <text x="37" y="551">校验知识库读权，按业务日期选取修订。</text>
+        <text x="37" y="570">逐一核验全部来源的当前读权、密级和有效期。</text>
+      </g>
+      <path class="flow-edge flow-next" d="M248 585 V618" marker-end="url(#wiki-life-next)"/>
+      <path class="flow-edge flow-return" d="M478 542 H672 V618" marker-end="url(#wiki-life-return)"/>
+      <g class="flow-inout flow-node">
+        <rect x="22" y="624" width="452" height="78" rx="8"/>
+        <text class="flow-name" x="37" y="650">全部来源通过</text>
+        <text x="37" y="672">展示页面、摘要和可见链接。</text>
+        <text x="37" y="691">维基问答可使用该页，并随答案附上来源引用。</text>
+      </g>
+      <g class="flow-warning flow-node">
+        <rect x="542" y="624" width="260" height="78" rx="8"/>
+        <text class="flow-name" x="557" y="650">任一来源不可用</text>
+        <text x="557" y="672">整页、摘要和关联入口均隐藏。</text>
+        <text x="557" y="691">维基问答也排除该页。</text>
+      </g>
+    </svg>
+  </div>
+  <figcaption id="wiki-lifecycle-caption">图 6　Wiki 生成、发布与整页鉴权</figcaption>
+</figure>
+<h4 id="wiki-audience">主题合并前怎样确定读者范围</h4>
+<ol>
+  <li><strong>按权限规则选页。</strong> Go 服务读取每个已发布来源的有效读权规则和密级，包括继承的权限、部门或岗位授权、个人例外及显式拒绝。只有规则等价且密级相同的来源才分配同一读者范围标识。页面以租户、知识库、主题标识和读者范围标识共同定位，保留独立的页面 ID 和链接。即使今天两个岗位恰好拥有相同的成员名单，也不能据此认定两条授权规则等价。</li>
+  <li><strong>决定合并还是另建页。</strong> 同一主题、同一读者范围和密级的资料可自动合并。新来源会缩小原页读者范围，或两个范围仅部分重合时，选用与新来源匹配的独立页面，首次使用时新建；原页保留原 ID、修订与目录入口。权限缺失或复杂规则无法确认时，新来源暂存待核实，向有权的维护人列出原因。</li>
+  <li><strong>先隔离材料，再生成内容。</strong> Worker 只把目标读者范围内可合并的切片、既有正文和摘要送入模型，生成标题、别名、正文和引用。沿用其他页面材料时，要展开其全部实际来源并做同样校验。候选修订保存实际输入的来源版本、原文锚点和权限策略修订号；模型遗漏的脚注不会缩短来源清单。</li>
+  <li><strong>发布时再核一次。</strong> 在同一事务中比对目标页的读者范围、权限策略修订号、全部来源的发布状态和原页修订号。校验通过才保存正文、来源与链接并切换修订。生成期间发生撤权、换版或编辑时，丢弃失效候选，按最新规则重新选源。按事件与目标页去重，并用库内唯一键确保并发建页只产生一个目标页。</li>
+</ol>
+<h4>整页鉴权与已有页面处理</h4>
+<ul>
+  <li><strong>员工只看到自己可用的页面。</strong> 先校验知识库和页面目标读者范围，再逐项核验该修订全部来源的当前读权、密级及业务日期。目录、搜索、数量、图谱、反向链接和维基问答都从通过校验的页面生成。跨页链接仅在两端均可读时显示，隐藏目标的标题、摘要和链接文字也不能出现在员工页或模型上下文中。历史查询按第 4.6 节选版，打开旧链接时同样复核。</li>
+  <li><strong>拆分历史混合页。</strong> 按当前规则重新归类来源，从各组获准原文分别生成新修订，逐组校验后发布。员工页只能使用全员可读的输入重新生成。存量混合页在过渡期继续按全部旧来源核权；原链接只指向经授权的对应修订。维护人员的编辑、合并和回滚也执行相同的来源完整性与读者校验。</li>
+  <li><strong>权限变化及时生效。</strong> 通过来源与修订的关联反查受影响页。某个原来源收紧读权或被撤回时，从权限变更提交起就在读路径拦截受影响的修订，再用剩余适用来源重新生成。仅新增一份受限手册时，原员工页的来源没有变化，受限页生成中或生成失败都不影响仍有效的员工页。</li>
+</ul>
+<h4 id="wiki-audience-example">仅 Wiki 验收示例 · 差旅报销</h4>
+<p>在仅启用 Wiki 且自动生成已开启的同一知识库中，先发布全员可读的《员工差旅制度》，再发布仅财务岗位可读的《财务审核手册》。前一份规定北京住宿上限为 650 元，后一份说明如何审发票。两份材料都涉及差旅报销。</p>
+<table class="version-example" aria-labelledby="wiki-audience-example">
+  <thead><tr><th scope="col">验证场景</th><th scope="col">预期结果</th></tr></thead>
+  <tbody>
+    <tr><td>小李在手册入库前后问北京住宿标准</td><td>原“员工差旅报销”页和书签持续可用。维基问答沿该页引用核对《员工差旅制度》，答 650 元，全程无需 RAG 索引。</td></tr>
+    <tr><td>小李搜索发票审核或直接打开受限页链接</td><td>目录、搜索计数、链接和图谱均不透露“财务审核流程”页。直接访问使用与页面不存在相同的对外结果；仅有手册支持的问题返回无可用依据。</td></tr>
+    <tr><td>同时有两份资料读权的财务员工提问</td><td>可分别打开两页。问住宿上限引用员工制度；问发票审核流程引用财务手册。</td></tr>
+    <tr><td>受限页生成期间撤权，或同一发布事件被重复投递</td><td>按最新权限复核，过期候选无法发布。重复任务只更新同一目标页，员工页的内容和入口保持可用。</td></tr>
+  </tbody>
+</table>
+
+<h3>4.8 后台任务与状态一致性</h3>
+<p><strong>任务由 Go 服务通过 Asynq Client 投递，Redis 保存队列和任务状态。</strong> 投递器调用 <code>EnqueueContext</code> 将任务写入 Redis。后台 Go 进程启动 Asynq Server，按任务类型注册处理函数。Asynq Server 从 Redis 取出任务、调用对应处理函数，并按配置处理超时和重试。</p>
+<h4>任务投递与执行</h4>
+<ul>
+  <li><strong>草稿加工。</strong> 上传服务保存原件、草稿版本和投递事件。提交后，投递器按 <code>version_id</code> 和本次处理批次入队。Worker 提交解析任务并登记等待状态。收到完成事件或轮询到终态后，在同一草稿批次接续切片和逐片质检，并写回结果。达标后进入人工审核，修订后重提产生新批次。</li>
+  <li><strong>版本索引。</strong> 启用 RAG 且审核通过后，审核服务保存批准记录和索引投递事件，提交后由投递器入队。Worker 生成向量、写入并校验 Qdrant，校验通过后提交 PostgreSQL 发布事务。失败时保留已有的有效版本。</li>
+  <li><strong>Wiki 加工。</strong> 发布或换版事件携带库、来源版本和事件标识。Worker 记录待生成、生成中、可用或失败状态。重试和补投重新核验读者范围，按目标页处理。受限页失败时，其他已发布且仍适用的页面继续提供查询。自动生成已关闭时，来源失效仍即时限制读取。</li>
+  <li><strong>撤权清理。</strong> 权限服务先提交撤权或下架状态及清理事件，读路径从提交后按新状态校验。投递器随后将事件入队。Worker 按变更范围处理失效索引和受影响的会话证据，失败时可重试。</li>
+</ul>
+<h4>任务交接示例</h4>
+<p>上传服务保存文档原件后，在同一事务中登记草稿版本和加工事件。事务提交后，后台 Worker 按该版本发起解析。任务标识落库后即可等待；回调和补偿查询共用一次结果接收逻辑。</p>
+<ol class="handoff" role="list" aria-label="从文档上传到草稿加工的任务交接">
+  <li><strong>上传服务保存原件</strong>将收到的文件写入 SeaweedFS，并记录对象键。</li>
+  <li><strong>同一事务写入草稿与事件</strong>在 PostgreSQL 登记草稿版本、原件对象键和加工事件。</li>
+  <li><strong>提交后投递到 Redis</strong>Go 投递器读取待投递事件，使用 Asynq Client 创建加工任务。</li>
+  <li><strong>委托解析并接续加工</strong>登记解析任务。结果就绪后核对批次，再切片、质检。</li>
+</ol>
+
+<h4>任务进度如何同步</h4>
+<div class="job-status">
+  <p><strong>Worker 写回业务状态。</strong> 执行中可以记录当前阶段。完成后先将结果与状态写入 PostgreSQL，再向 Asynq 确认成功。质检达标时提交切片清单、质检结果和“待人工审核”状态，审核员就能从待审列表打开该版本。质检未达标时记录原因并标记“待修订”。</p>
+  <p><strong>管理端查询状态。</strong> 管理台按文档版本和处理批次读取状态接口，处理中短轮询，显示当前阶段、待处理事项或失败原因。审核接口按建库策略登记发布或投递索引任务。管理端分别显示解析平台进度、草稿复核状态、来源发布、RAG 索引与 Wiki 加工进度，并区分未启用和处理失败。</p>
+</div>
+
+<h4>补投与重复执行</h4>
+<p>Redis 不可用时，待投递事件留在 PostgreSQL，Go 投递器恢复连接后补投。如果 Redis 已接收任务而投递器尚未记录成功，任务可能重复投递。投递时使用稳定的任务标识，Worker 按草稿处理批次、批准的文档版本或撤权事件执行幂等检查，并在写回时核对当前状态。重新提交修订稿会产生新的处理批次。</p>
+
+<h3 id="faq-governance">4.9 FAQ 条目审核与发布</h3>
+<p>问答库以一组标准问答为治理单位。例如，标准问“出差发票抬头怎么填？”可配置相似问“差旅开票要写哪个抬头？”，并把“发票抬头写错怎么处理？”列为反例问，后者对应另一项业务。</p>
+<ul>
+  <li><strong>录入与校验。</strong> 业务人员可逐条维护，或按模板导入 Excel、CSV、JSON。每条至少包含标准问和一个标准答案，可补充相似问、反例问、分类、启停状态和多答案策略。导入校验必填项、批内及库内重复问法，按行返回错误。Excel 在这里用于读取结构化问答列。</li>
+  <li><strong>固定审核版本。</strong> 原版将一条 FAQ 保存为 FAQ 类型的 Chunk，结构化问答写入元数据。本平台另存不可变的条目修订、可见范围、密级和生效区间。维护人新增或改答后，由该知识域有权限的审核员审核条目。若答案源于受限文档，保存所用来源版本，读取时核验所有依据的读权与适用性。</li>
+  <li><strong>建立条目索引。</strong> 从获批修订按库配置生成一个或多个向量索引项，均绑定条目标识、修订号和批次。问答字段直接进入 FAQ 索引流程，省去文件解析和正文切片。核对预期索引项、反查映射与权限过滤后登记发布。构建失败时保留上一仍有效修订。</li>
+  <li><strong>换版与停用。</strong> 追加或替换导入先形成待审变更，仅在新批次通过校验后切换生效版本。停用、撤回或撤权先更新权威状态，检索、会话取证和引用读取随即按新状态校验，后台再清理索引。回查历史修订时同时校验历史开放策略及当前读权。</li>
+</ul>
+<p>条目字段和批量导入沿用 WeKnora。条目按版本审核、发布和受控引用属于企业平台设计。<a href="../website-docs/03-features/17-faq.md">FAQ 维护与导入</a></p>
+
+</section>
+
+<section id="retrieval" aria-labelledby="retrieval-title">
+<h2 id="retrieval-title">5. 在线检索与问答</h2>
+<figure class="flow-figure" id="mode-routing" aria-labelledby="mode-routing-caption">
+  <div class="flow-view" tabindex="0" aria-label="图 7　问答模式与执行分流，窄屏可横向滚动">
+    <svg class="detail-flow" xmlns="http://www.w3.org/2000/svg" width="880" height="726" viewBox="0 0 880 726" role="img" aria-labelledby="mode-route-title mode-route-desc">
+      <title id="mode-route-title">问答模式与执行分流</title>
+      <desc id="mode-route-desc">员工直接提问，可切换智能体或通过 @ 指定资料。平台按智能体配置和本轮资料范围校验读权与版本。快速问答按固定 RAG 流程检索文档或 FAQ。智能推理、维基问答、数据分析师分别通过同一个 ReAct 引擎读取文档或 FAQ、Wiki 页面、业务表格。每次请求只走所选模式。证据经复核后随答案交付，能力不匹配、快速问答零命中、依据不足和来源冲突分别处理。</desc>
+      <defs>
+        <marker id="mode-route-next" markerUnits="userSpaceOnUse" viewBox="0 0 9 9" refX="8" refY="4.5" markerWidth="9" markerHeight="9" orient="auto"><path fill="#247460" d="M0 0 L9 4.5 L0 9 Z"/></marker>
+        <marker id="mode-route-return" markerUnits="userSpaceOnUse" viewBox="0 0 9 9" refX="8" refY="4.5" markerWidth="9" markerHeight="9" orient="auto"><path fill="#9a5731" d="M0 0 L9 4.5 L0 9 Z"/></marker>
+      </defs>
+      <g class="flow-inout flow-node">
+        <rect x="233" y="18" width="414" height="63" rx="8"/>
+        <text class="flow-name" x="246" y="46">员工提问，可切换问答模式</text>
+        <text x="246" y="68">默认使用快速问答，可用 @ 指定本轮资料。</text>
+      </g>
+      <path class="flow-edge flow-next" d="M440 85 V101" marker-end="url(#mode-route-next)"/>
+      <g class="flow-step flow-node">
+        <rect x="233" y="107" width="414" height="78" rx="8"/>
+        <text class="flow-name" x="246" y="133">确定本轮可用的知识来源</text>
+        <text x="246" y="155">默认按智能体配置确定范围，有明确资料时优先使用。</text>
+        <text x="246" y="174">核对读权、密级、业务日期以及工具所需的知识库能力。</text>
+      </g>
+      <path class="flow-edge flow-return" d="M651 146 H664" marker-end="url(#mode-route-return)"/>
+      <g class="flow-warning flow-node">
+        <rect x="670" y="107" width="195" height="78" rx="8"/>
+        <text class="flow-name" x="683" y="133">知识库能力不匹配</text>
+        <text x="683" y="155">提示本轮缺少的能力，</text>
+        <text x="683" y="174">可调整引用资料或问答模式。</text>
+      </g>
+      <path class="flow-edge flow-next" d="M440 189 V202 H114 V216" marker-end="url(#mode-route-next)"/>
+      <path class="flow-edge flow-next" d="M440 202 H550 V216" marker-end="url(#mode-route-next)"/>
+      <g class="flow-step flow-node">
+        <rect x="15" y="222" width="198" height="78" rx="8"/>
+        <text class="flow-name" x="28" y="248">固定 RAG 流程</text>
+        <text x="28" y="270">在本轮范围内查询已发布的</text>
+        <text x="28" y="289">文档切片或 FAQ 条目。</text>
+      </g>
+      <g class="flow-step flow-node">
+        <rect x="233" y="222" width="632" height="78" rx="8"/>
+        <text class="flow-name" x="246" y="248">ReAct 执行引擎</text>
+        <text x="246" y="270">按所选智能体装配工具，每次读取都校验权限。</text>
+        <text x="246" y="289">根据工具结果继续查证或提交证据，受调用轮次和超时限制。</text>
+      </g>
+      <path class="flow-edge flow-next" d="M114 304 V330" marker-end="url(#mode-route-next)"/>
+      <path class="flow-edge flow-next" d="M550 304 V316 H331 V330" marker-end="url(#mode-route-next)"/>
+      <path class="flow-edge flow-next" d="M550 316 V330" marker-end="url(#mode-route-next)"/>
+      <path class="flow-edge flow-next" d="M550 316 H766 V330" marker-end="url(#mode-route-next)"/>
+      <g class="flow-inout flow-node">
+        <rect x="15" y="336" width="198" height="103" rx="8"/>
+        <text class="flow-name" x="28" y="365">快速问答</text>
+        <text x="28" y="387">文档混合检索，FAQ 向量召回</text>
+        <text x="28" y="406">按配置重排，核对 FAQ 命中</text>
+        <text x="28" y="425">选取支持原问题的条款或答案</text>
+      </g>
+      <g class="flow-inout flow-node">
+        <rect x="233" y="336" width="198" height="103" rx="8"/>
+        <text class="flow-name" x="246" y="365">智能推理</text>
+        <text x="246" y="387">按需查询文档或 FAQ</text>
+        <text x="246" y="406">读取原文，比对条款和日期</text>
+        <text x="246" y="425">根据已有证据决定是否再查</text>
+      </g>
+      <g class="flow-inout flow-node">
+        <rect x="451" y="336" width="198" height="103" rx="8"/>
+        <text class="flow-name" x="464" y="365">维基问答</text>
+        <text x="464" y="387">逐页核验全部来源的读权</text>
+        <text x="464" y="406">检索可见 Wiki 页面及链接</text>
+        <text x="464" y="425">沿引用回查已发布原文</text>
+      </g>
+      <g class="flow-inout flow-node">
+        <rect x="667" y="336" width="198" height="103" rx="8"/>
+        <text class="flow-name" x="680" y="365">数据分析师</text>
+        <text x="680" y="387">读取授权表格的列名与类型</text>
+        <text x="680" y="406">模型按统计口径生成只读 SQL</text>
+        <text x="680" y="425">校验后交给 DuckDB 执行</text>
+      </g>
+      <path class="flow-edge flow-next" d="M114 443 V462 H766 V443"/>
+      <path class="flow-edge flow-next" d="M331 443 V462"/>
+      <path class="flow-edge flow-next" d="M550 443 V462"/>
+      <path class="flow-edge flow-next" d="M440 462 V486" marker-end="url(#mode-route-next)"/>
+      <path class="flow-edge flow-return" d="M51 443 V486" marker-end="url(#mode-route-return)"/>
+      <g class="flow-warning flow-node">
+        <rect x="15" y="492" width="198" height="84" rx="8"/>
+        <text class="flow-name" x="28" y="521">快速问答零命中</text>
+        <text x="28" y="543">各必需分支均成功且为空，</text>
+        <text x="28" y="562">返回“未找到可用依据”。</text>
+      </g>
+      <g class="flow-step flow-node">
+        <rect x="233" y="492" width="414" height="84" rx="8"/>
+        <text class="flow-name" x="246" y="521">统一复核证据与引用</text>
+        <text x="246" y="543">核对结论中的条件、数值和日期是否有证据支持。</text>
+        <text x="246" y="562">交付前重验实际来源的读权、版本和引用位置。</text>
+      </g>
+      <path class="flow-edge flow-return" d="M651 534 H664" marker-end="url(#mode-route-return)"/>
+      <g class="flow-warning flow-node">
+        <rect x="670" y="492" width="195" height="84" rx="8"/>
+        <text class="flow-name" x="683" y="521">依据不足或来源冲突</text>
+        <text x="683" y="543">依据不足时说明缺口。</text>
+        <text x="683" y="562">来源冲突交知识专家核实。</text>
+      </g>
+      <path class="flow-edge flow-next" d="M440 580 V604" marker-end="url(#mode-route-next)"/>
+      <g class="flow-inout flow-node">
+        <rect x="233" y="610" width="414" height="63" rx="8"/>
+        <text class="flow-name" x="246" y="638">交付答案和可追溯引用</text>
+        <text x="246" y="660">返回结论、所用来源及版本，统计结果附计算口径。</text>
+      </g>
+      <rect class="flow-note-bg" x="15" y="687" width="850" height="28" rx="6"/>
+      <text class="flow-note" x="27" y="706">点击引用时重新鉴权，定位到作答所用的文档、FAQ 条目、Wiki 修订或表格。</text>
+    </svg>
+  </div>
+  <figcaption id="mode-routing-caption">图 7　问答模式与执行分流</figcaption>
+</figure>
+<h3 id="agent-selection">5.1 问答入口与执行分流</h3>
+<p>问答入口沿用原版简体中文名称和排列顺序。初始选择快速问答。员工可直接输入问题，也可切换智能体或用 <code>@</code> 引用知识库、文件、标签。本轮请求携带 <code>agent_id</code>，只有指定了资料范围才需随请求传递对应的标识。Go 服务校验身份后，按已登记的内置配置加载执行流程和允许调用的工具。</p>
+<div class="mode-links" aria-label="四种问答模式"><a href="#quick-answer">快速问答</a><a href="#smart-reasoning">智能推理</a><a href="#wiki-questioner">维基问答</a><a href="#data-analyst">数据分析师</a></div>
+<ul>
+  <li><strong>确定可用来源。</strong> 原版四种内置配置均为 <code>kb_selection_mode: all</code> 且 <code>retrieve_kb_only_when_mentioned: false</code>。普通提问未指定资料时，服务端按智能体配置取得可访问、能力匹配的知识库。如请求包含知识库、文件或标签范围，则优先采用这些目标并校验权限。四种模式均按 <a href="#version-publication">4.6 的选版规则</a>确定本轮可用的来源版本，并校验员工当前读权与密级。RAG 只召回入选版本的索引批次，Wiki 和引用制度的 FAQ 核验全部来源，数据分析师只读取入选版本的表格原件。</li>
+  <li><strong>按能力执行。</strong> 快速问答可使用启用 RAG 的文档库、问答库或两者，维基问答读取已启用 Wiki 的库，数据分析师读取已发布的业务表格，FAQ 导入文件仅用于录入问答条目，智能推理按范围启用适用的检索和阅读工具。多库请求只使用满足当前工具条件的库。若范围内缺少所需能力，说明所需能力，可调整引用资料或切换模式。已执行检索但没有可用依据时，单独记录零命中。</li>
+  <li><strong>约束多轮输入。</strong> 切换智能体后重新判定可用工具和资料，历史轮次的权限及版本经复核后方可送入模型。四种模式均要求企业来源证据，依据不足时说明原因。业务系统的仅检索接口直接返回经复核的证据与引用。</li>
+</ul>
+<h3 id="quick-answer">5.2 快速问答</h3>
+<p>快速问答适用于查询制度条款、费用标准或办理条件等问题。员工可以直接提问，也可以用 <code>@</code> 指定本轮要查的知识库、文件或标签。</p>
+<p>该模式沿用 WeKnora 的固定检索流程。系统根据智能体配置和员工权限确定可用资料，从文档库查找相关原文，从 FAQ 问答库查找标准答案。两类来源都可用时，系统并行检索。本平台核对来源版本和条款的适用条件后，给出答案并附上引用。</p>
+<figure class="flow-figure" id="online-retrieval-workflow" aria-labelledby="answer-flow-caption">
+  <div class="flow-view" tabindex="0" aria-label="图 8　文档库与 FAQ 问答库的快速问答与仅检索流程，窄屏可横向滚动">
+    <svg class="detail-flow" xmlns="http://www.w3.org/2000/svg" width="980" height="1373" viewBox="0 0 980 1373" role="img" aria-labelledby="answer-flow-title answer-flow-desc">
+      <title id="answer-flow-title">文档库与 FAQ 问答库的快速问答与仅检索流程</title>
+      <desc id="answer-flow-desc">先校验身份，按智能体配置或本轮指定的资料确定可用范围，再按其中的库类型分流。文档库使用稀疏、普通稠密及可选的 HyDE 召回。FAQ 问答库在专用向量索引中匹配标准问和相似问，过滤反例问并按条目修订去重。范围包含两类库时并行查询并汇总结果，只有所有必需分支成功且均为空才判零命中。候选经权限和版本复核后供仅检索或问答使用。问答按证据充分性和 FAQ 命中情况作答，交付和打开引用时再次鉴权。</desc>
+      <defs>
+        <marker id="answer-flow-next" markerUnits="userSpaceOnUse" viewBox="0 0 9 9" refX="8" refY="4.5" markerWidth="9" markerHeight="9" orient="auto"><path fill="#247460" d="M0 0 L9 4.5 L0 9 Z"/></marker>
+        <marker id="answer-flow-return" markerUnits="userSpaceOnUse" viewBox="0 0 9 9" refX="8" refY="4.5" markerWidth="9" markerHeight="9" orient="auto"><path fill="#9a5731" d="M0 0 L9 4.5 L0 9 Z"/></marker>
+      </defs>
+      <g class="flow-step flow-node">
+        <rect x="274" y="16" width="432" height="78" rx="8"/>
+        <text class="flow-name" x="288" y="42">统一入口与问题改写</text>
+        <text x="288" y="63">校验应用凭证和员工身份，记录请求 ID 和原问题。</text>
+        <text x="288" y="81">按需用获授权的上下文补齐指代，改写失败时沿用原问题。</text>
+      </g>
+      <path class="flow-edge flow-return" d="M710 55 H740" marker-end="url(#answer-flow-return)"/>
+      <g class="flow-warning flow-node">
+        <rect x="746" y="16" width="219" height="78" rx="8"/>
+        <text class="flow-name" x="760" y="42">身份或凭证无效</text>
+        <text x="760" y="63">拒绝请求，记录失败原因。</text>
+      </g>
+      <path class="flow-edge flow-next" d="M490 98 V111" marker-end="url(#answer-flow-next)"/>
+      <g class="flow-step flow-node">
+        <rect x="274" y="117" width="432" height="78" rx="8"/>
+        <text class="flow-name" x="288" y="143">系统按可用知识库类型分流</text>
+        <text x="288" y="164">按智能体配置或本轮 @ 资料确定范围，再校验读权与版本。</text>
+        <text x="288" y="182">范围内有哪类库就查哪类，两类都有时并行检索。</text>
+      </g>
+      <path class="flow-edge flow-next" d="M490 199 V213 H315 V225" marker-end="url(#answer-flow-next)"/>
+      <path class="flow-edge flow-next" d="M490 213 H808 V225" marker-end="url(#answer-flow-next)"/>
+      <g class="flow-inout flow-node">
+        <rect x="15" y="231" width="600" height="64" rx="8"/>
+        <text class="flow-name" x="29" y="257">文档库 · 混合检索</text>
+        <text x="29" y="278">按已发布批次限定切片范围，两路查询使用相同的 Qdrant 过滤条件。</text>
+      </g>
+      <g class="flow-inout flow-node">
+        <rect x="651" y="231" width="314" height="64" rx="8"/>
+        <text class="flow-name" x="665" y="257">FAQ 问答库 · 条目向量检索</text>
+        <text x="665" y="278">查询已获批、已启用且在适用期内的 FAQ 修订。</text>
+      </g>
+      <path class="flow-edge flow-next" d="M315 299 V312 H108 V324" marker-end="url(#answer-flow-next)"/>
+      <path class="flow-edge flow-next" d="M315 312 V324" marker-end="url(#answer-flow-next)"/>
+      <path class="flow-edge flow-next" d="M315 312 H519 V324" stroke-dasharray="5 4" marker-end="url(#answer-flow-next)"/>
+      <path class="flow-edge flow-next" d="M808 299 V324" marker-end="url(#answer-flow-next)"/>
+      <g class="flow-step flow-node">
+        <rect x="15" y="330" width="187" height="78" rx="8"/>
+        <text class="flow-name" x="29" y="356">稀疏关键词召回</text>
+        <text x="29" y="377">分词并编码词项 ID，</text>
+        <text x="29" y="395">查询 Qdrant sparse。</text>
+      </g>
+      <g class="flow-step flow-node">
+        <rect x="220" y="330" width="190" height="78" rx="8"/>
+        <text class="flow-name" x="234" y="356">普通稠密召回</text>
+        <text x="234" y="377">按索引配置编码问题，</text>
+        <text x="234" y="395">查询 Qdrant dense。</text>
+      </g>
+      <g class="flow-step flow-node">
+        <rect x="424" y="330" width="191" height="78" rx="8" stroke-dasharray="5 4"/>
+        <text class="flow-name" x="438" y="356">HyDE 补充召回</text>
+        <text x="438" y="377">按需生成假设文档向量，</text>
+        <text x="438" y="395">补查 dense，失败时跳过。</text>
+      </g>
+      <g class="flow-step flow-node">
+        <rect x="651" y="330" width="314" height="78" rx="8"/>
+        <text class="flow-name" x="665" y="356">匹配标准问和相似问</text>
+        <text x="665" y="377">用问题向量查询 FAQ 专用索引，</text>
+        <text x="665" y="395">保留命中的问法、条目修订和得分。</text>
+      </g>
+      <path class="flow-edge flow-next" d="M315 412 V431" marker-end="url(#answer-flow-next)"/>
+      <path class="flow-edge flow-next" d="M519 412 V431" stroke-dasharray="5 4" marker-end="url(#answer-flow-next)"/>
+      <path class="flow-edge flow-next" d="M808 412 V431" marker-end="url(#answer-flow-next)"/>
+      <g class="flow-step flow-node">
+        <rect x="220" y="437" width="395" height="78" rx="8"/>
+        <text class="flow-name" x="234" y="463">合并稠密候选</text>
+        <text x="234" y="484">合并普通稠密与可用的 HyDE 结果，按切片去重。</text>
+        <text x="234" y="502">保留稠密排名，普通稠密结果的权重更高。</text>
+      </g>
+      <g class="flow-step flow-node">
+        <rect x="651" y="437" width="314" height="78" rx="8"/>
+        <text class="flow-name" x="665" y="463">过滤反例问，按条目修订去重</text>
+        <text x="665" y="484">问题与反例问完全匹配时排除该条目。</text>
+        <text x="665" y="502">多种问法命中同一修订时，合并为一个候选。</text>
+      </g>
+      <path class="flow-edge flow-next" d="M108 412 V535" marker-end="url(#answer-flow-next)"/>
+      <path class="flow-edge flow-next" d="M417 519 V535" marker-end="url(#answer-flow-next)"/>
+      <path class="flow-edge flow-next" d="M808 519 V535" marker-end="url(#answer-flow-next)"/>
+      <g class="flow-step flow-node">
+        <rect x="15" y="541" width="600" height="78" rx="8"/>
+        <text class="flow-name" x="29" y="567">文档候选排名</text>
+        <text x="29" y="588">稀疏与稠密召回成功后，按加权倒数排名融合（wRRF）。</text>
+        <text x="29" y="606">按文档版本和切片 ID 去重，保留来源、索引批次和原文锚点。</text>
+      </g>
+      <g class="flow-step flow-node">
+        <rect x="651" y="541" width="314" height="78" rx="8"/>
+        <text class="flow-name" x="665" y="567">FAQ 条目候选</text>
+        <text x="665" y="588">核验条目依赖的原文，保留召回排名，</text>
+        <text x="665" y="606">关联获批标准答案和条目修订号。</text>
+      </g>
+      <path class="flow-edge flow-next" d="M315 623 V636 H490"/>
+      <path class="flow-edge flow-next" d="M808 623 V636 H490 V649" marker-end="url(#answer-flow-next)"/>
+      <g class="flow-step flow-node">
+        <rect x="274" y="655" width="432" height="78" rx="8"/>
+        <text class="flow-name" x="288" y="681">汇总本轮检索候选</text>
+        <text x="288" y="702">仅一类库时沿用该路排名，两类都有时按 wRRF 融合。</text>
+        <text x="288" y="720">文档零命中但 FAQ 有候选时，继续处理 FAQ 条目。</text>
+      </g>
+      <path class="flow-edge flow-return" d="M710 694 H740" marker-end="url(#answer-flow-return)"/>
+      <g class="flow-warning flow-node">
+        <rect x="746" y="655" width="219" height="78" rx="8"/>
+        <text class="flow-name" x="760" y="681">必需召回分支失败</text>
+        <text x="760" y="702">记录超时或依赖错误，</text>
+        <text x="760" y="720">返回服务异常提示。</text>
+      </g>
+      <path class="flow-edge flow-next" d="M490 737 V752" marker-end="url(#answer-flow-next)"/>
+      <polygon points="490,758 626,786 490,814 354,786" fill="#fff" stroke="#7d9e92" stroke-width="1.4"/>
+      <text class="flow-name" x="490" y="792" text-anchor="middle">合并后有候选？</text>
+      <path class="flow-edge flow-return" d="M630 786 H740" marker-end="url(#answer-flow-return)"/>
+      <text class="flow-label flow-exception" x="652" y="776">0 条</text>
+      <g class="flow-warning flow-node">
+        <rect x="746" y="747" width="219" height="78" rx="8"/>
+        <text class="flow-name" x="760" y="773">未找到可用依据</text>
+        <text x="760" y="794">各必需分支均成功且为空，</text>
+        <text x="760" y="812">记录本次零命中。</text>
+      </g>
+      <path class="flow-edge flow-next" d="M490 818 V839" marker-end="url(#answer-flow-next)"/>
+      <text class="flow-label" x="503" y="832">有候选</text>
+      <g class="flow-step flow-node">
+        <rect x="274" y="845" width="432" height="78" rx="8"/>
+        <text class="flow-name" x="288" y="871">复核权限与版本，按配置重排</text>
+        <text x="288" y="892">复核文档切片、FAQ 条目及依赖来源，只组装合格证据。</text>
+        <text x="288" y="910">重排超时或预算不足时，沿用重排前的候选排名。</text>
+      </g>
+      <path class="flow-edge flow-next" d="M270 884 H240" marker-end="url(#answer-flow-next)"/>
+      <g class="flow-inout flow-node">
+        <rect x="15" y="845" width="219" height="78" rx="8"/>
+        <text class="flow-name" x="29" y="871">仅检索调用</text>
+        <text x="29" y="892">重验权限和版本，返回证据</text>
+        <text x="29" y="910">及文档或 FAQ 修订引用。</text>
+      </g>
+      <path class="flow-edge flow-next" d="M490 927 V955" marker-end="url(#answer-flow-next)"/>
+      <text class="flow-label" x="503" y="947">问答调用</text>
+      <polygon points="490,961 626,989 490,1017 354,989" fill="#fff" stroke="#7d9e92" stroke-width="1.4"/>
+      <text class="flow-name" x="490" y="995" text-anchor="middle">证据充分且无冲突？</text>
+      <path class="flow-edge flow-return" d="M630 989 H740" marker-end="url(#answer-flow-return)"/>
+      <text class="flow-label flow-exception" x="653" y="979">否</text>
+      <g class="flow-warning flow-node">
+        <rect x="746" y="950" width="219" height="78" rx="8"/>
+        <text class="flow-name" x="760" y="976">依据不足或来源冲突</text>
+        <text x="760" y="997">说明依据缺口。有效来源</text>
+        <text x="760" y="1015">冲突时交知识专家裁定。</text>
+      </g>
+      <path class="flow-edge flow-next" d="M490 1021 V1035 H266 V1048" marker-end="url(#answer-flow-next)"/>
+      <path class="flow-edge flow-next" d="M490 1035 H714 V1048" marker-end="url(#answer-flow-next)"/>
+      <g class="flow-step flow-node">
+        <rect x="64" y="1054" width="404" height="78" rx="8"/>
+        <text class="flow-name" x="78" y="1080">高置信 FAQ · 按标准答案作答</text>
+        <text x="78" y="1101">以加权前得分标记首个达标条目（默认阈值 0.9）。</text>
+        <text x="78" y="1119">核对适用人群、条件和日期，引用获批的条目修订。</text>
+      </g>
+      <g class="flow-step flow-node">
+        <rect x="512" y="1054" width="404" height="78" rx="8"/>
+        <text class="flow-name" x="526" y="1080">普通证据 · 按来源作答</text>
+        <text x="526" y="1101">无适用的高置信条目时，使用已核验的文档切片</text>
+        <text x="526" y="1119">或 FAQ 条目生成答案，引用实际支持结论的证据。</text>
+      </g>
+      <path class="flow-edge flow-next" d="M266 1136 V1151 H490"/>
+      <path class="flow-edge flow-next" d="M714 1136 V1151 H490 V1164" marker-end="url(#answer-flow-next)"/>
+      <g class="flow-inout flow-node">
+        <rect x="274" y="1170" width="432" height="78" rx="8"/>
+        <text class="flow-name" x="288" y="1196">校验引用，交付答案</text>
+        <text x="288" y="1217">确认引用属于本次证据集，重验所用来源的读权和状态。</text>
+        <text x="288" y="1235">返回答案、引用及作答所用版本。</text>
+      </g>
+      <path class="flow-edge flow-return" d="M710 1209 H740" marker-end="url(#answer-flow-return)"/>
+      <g class="flow-warning flow-node">
+        <rect x="746" y="1170" width="219" height="78" rx="8"/>
+        <text class="flow-name" x="760" y="1196">证据在交付前失效</text>
+        <text x="760" y="1217">停止交付受影响的答案，</text>
+        <text x="760" y="1235">按剩余可用证据重新判断。</text>
+      </g>
+      <path class="flow-edge flow-next" d="M490 1252 V1273" marker-end="url(#answer-flow-next)"/>
+      <text class="flow-label" x="503" y="1269">点击引用</text>
+      <g class="flow-inout flow-node">
+        <rect x="274" y="1279" width="432" height="78" rx="8"/>
+        <text class="flow-name" x="288" y="1305">重新鉴权，定位作答依据</text>
+        <text x="288" y="1326">文档打开 SeaweedFS 对应版本的原件，定位至锚点或页码。</text>
+        <text x="288" y="1344">FAQ 打开作答所用的条目修订，并校验其依赖来源。</text>
+      </g>
+    </svg>
+  </div>
+  <figcaption id="answer-flow-caption">图 8　文档库与 FAQ 问答库的快速问答与仅检索流程</figcaption>
+</figure>
+
+<h4>请求接入与查询准备</h4>
+<ul>
+  <li><strong>校验调用身份。</strong> 统一入口校验应用凭证和员工身份，登记 <code>app_id</code> 与 <code>request_id</code>。应用凭证用于确认调用方，检索所用的文档权限从可信员工身份及组织关系解析。调用额度按 <code>app_id</code> 配置，例如每分钟请求数或每日请求总量。超限时返回限流提示。</li>
+  <li><strong>问题改写。</strong> Go 服务保留原问题，复核会话证据的当前读权与版本状态，再将仍可用的会话轮次交给改写模型。需要补齐指代时，模型返回改写文本和引用的轮次 ID。例如，上文讨论差旅报销时，将“实习生也一样吗？”改写为“实习生是否适用差旅报销规定？”。服务端校验输出格式、轮次是否可用，以及原问题中明确给出的制度编号和日期是否保留。无需改写、没有返回改写结果、超时或校验失败时，沿用原问题检索。</li>
+  <li><strong>确定业务日期。</strong> 普通问题使用当前有效版本。用户明确查询过去某日的适用制度时，按该日期选择允许历史查询的版本，文档读权与密级仍以当前身份和权限状态为准。</li>
+</ul>
+
+<h4>权限过滤与混合召回</h4>
+<p>平台先从 PostgreSQL 和企业 IAM 取得当前员工的文档读权与密级，再按业务日期选出已发布且该日期可用的索引批次。Go 服务生成 Qdrant 的 <code>filter</code>，将获准的 <code>index_build_id</code>、文档范围及密级等条件同时下推给稀疏和稠密两路。批次 ID 绑定具体文档版本，员工身份和获准批次均由服务端确定。</p>
+<ul>
+  <li><strong>稀疏关键词召回</strong>
+    <ul>
+      <li><strong>提取词项。</strong> 沿用 WeKnora 原版的查询分词流程。将整个问题交给 GoJieba 按搜索模式分词，统一将英文字母转为小写，去掉词项首尾空白，过滤不足两个字符的词项，再对结果去重。问题中的制度编号按相同流程处理。</li>
+      <li><strong>生成稀疏查询向量。</strong> 对词项去重，批量读取入库时登记的词项 ID。用同一统计版本的 IDF 设置查询权重，按词项 ID 和权重组成 <code>indices</code> 与 <code>values</code>。没有可映射词项时，该路记录空候选，继续等待稠密召回。</li>
+      <li><strong>执行查询。</strong> 将稀疏向量、权限过滤和候选上限传给 Qdrant 的 <code>Query</code>，指定 <code>using=sparse</code>。稀疏倒排索引定位含有共同词项的切片，用查询词权重与入库的文档侧权重做点积打分。</li>
+    </ul>
+  </li>
+  <li><strong>稠密语义召回</strong>
+    <ul>
+      <li><strong>生成查询向量。</strong> 按已发布索引配置选择对应版本的 Embedding 模型。按模型约定的查询侧格式编码问题，检查向量维度和数值。共享同一模型配置的集合可复用本次生成的查询向量。</li>
+      <li><strong>执行查询。</strong> 将查询向量、相同的权限过滤和该路候选上限传给 Qdrant 的 <code>Query</code>，指定 <code>using=dense</code>。Qdrant 按余弦相似度用 HNSW 搜索近邻，召回措辞不同但含义接近的切片。</li>
+      <li><strong>匹配历史配置。</strong> 查询涉及不同索引配置时，按配置分组生成查询向量，分别查询对应集合。各组结果按排名汇入候选池，供统一重排。</li>
+    </ul>
+  </li>
+  <li><strong>HyDE 补充稠密召回</strong>
+    <ul>
+      <li><strong>按需生成假设文档。</strong> 问题语义较宽、缺少制度编号等明确检索线索时，平台可并行调用模型，根据检索问题生成一段简短的假设文档。该文本仅用于生成检索向量，证据和引用仍来自实际召回的切片。</li>
+      <li><strong>沿用已发布索引和过滤条件。</strong> 按发布批次对应的 Embedding 配置将假设文档向量化，查询 Qdrant 的 <code>dense</code> 索引，沿用普通召回的员工权限、密级和版本批次过滤。</li>
+      <li><strong>并入稠密候选。</strong> 按文档版本和切片 ID 去重，用 wRRF 合并两份稠密排名，普通稠密召回的权重更高。HyDE 单独设置超时和候选上限，超时或失败时沿用普通稠密结果。</li>
+    </ul>
+  </li>
+  <li><strong>汇合与判空</strong>
+    <ul>
+      <li><strong>排名融合。</strong> 两路分别设置候选上限和超时。两路正常完成后，复用 WeKnora 的 wRRF（加权倒数排名融合）逻辑，按各路排名给同一切片累加贡献，并按文档版本和切片 ID 合并为一个候选。候选携带索引批次、来源版本、切片 ID 和两路排名，供后续复核。</li>
+      <li><strong>按实际结果分流。</strong> 本轮可用范围内所有应执行的召回分支均正常完成，且合并结果为 0 条时返回“未找到可用依据”，跳过重排和证据复核。有候选时进入重排与证据复核。若稀疏或普通稠密召回超时或报错，记录失败路及原因，返回服务异常提示。</li>
+    </ul>
+  </li>
+</ul>
+
+<h4 id="faq-retrieval">FAQ 召回与标准答案</h4>
+<ul>
+  <li><strong>按库查询。</strong> 本轮范围只有问答库时，查询 FAQ 专用向量索引。范围同时包含文档和问答库时，分别运行文档混合检索与 FAQ 向量召回。按员工读权、密级、启用状态及业务日期限定 FAQ 修订，并核验其所依赖的原文。不同问法命中同一条目修订时合并为一个候选。查询与反例问在去除首尾空白、忽略大小写后完全相同时，排除该条目，保留其他合格来源。</li>
+  <li><strong>按标准答案作答。</strong> 原版快速问答启用 FAQ 优先，默认高置信阈值为 0.9，FAQ 排序加权系数为 1.2。判断高置信使用加权前得分。原版在送给生成模型的上下文中标记首个达标条目。本方案沿用该方式，核实适用对象、日期和条件后，按获批标准答案作答并附条目引用。</li>
+  <li><strong>证据不足或冲突。</strong> 未达高置信阈值的条目可与可读文档一起参与普通证据复核。缺少可比较的置信得分时，沿召回排名保留合格候选，跳过高置信标记。文档零命中但 FAQ 有合格候选时继续处理。标准答案与有效制度冲突时提示冲突，转交知识专家。任何分支故障单独记录。</li>
+</ul>
+
+<h4>重排与证据复核</h4>
+<ul>
+  <li><strong>复核候选资格。</strong> 根据候选切片或 FAQ 条目修订的资产、版本和索引批次回查读权与发布状态。剔除无权读取、版本已撤回或批次已失效的切片，有合格候选时再尝试重排。</li>
+  <li><strong>重排模型超时策略。</strong> Go 服务先为证据复核及后续响应预留时间，再取剩余可用时间与重排超时上限的较小值，通过 <code>context.WithTimeout</code> 发起单次模型调用。重排成功时，按相关性得分排序并保留达到阈值的候选。模型超时或重排预算不足时，从已通过权限与版本复核的候选中，按重排前的候选顺序取前 N 条（文档按 wRRF 排名，FAQ 按条目去重后的召回排名，两类库都有时按加权倒数排名融合两份列表），继续组装和复核证据。总请求超时或取消时终止处理。按 <code>request_id</code> 记录模型耗时和回退原因。</li>
+  <li><strong>选出可引用的证据。</strong> 文档切片按需补查同版本的父块或相邻内容，复核读权，分别记录命中片段和补充上下文。FAQ 取候选修订的获批标准答案，核对适用条件及其依赖来源，保留条目标识和修订号。</li>
+  <li><strong>按请求类型处理。</strong> 仅检索调用在交付前重验读权与版本状态，返回获准使用的证据和引用。问答调用继续核对证据是否对应原问题和可用会话上下文中的所问事项，并核对问题中的条件、金额、单位和日期。证据不足时拒答，多个有效来源存在实质冲突时提示冲突，交知识专家裁定。</li>
+</ul>
+
+<h4>生成与交付答案</h4>
+<ul>
+  <li><strong>生成带证据的结论。</strong> 问答服务为已核验的证据分配标识，将原问题、追问时已补齐的指代、适用日期和证据交给生成模型。模型输出结论和对应的证据标识。服务端校验引用属于本次证据集，将文档引用定位到对应版本的原文位置，将 FAQ 引用定位到作答所用的条目修订。</li>
+  <li><strong>交付前重新校验。</strong> 核对本次答案与引用实际使用的权限和版本状态。生成过程中发生撤权或下架时，暂停交付受影响的答案，按剩余可用证据重新判断。允许交付后，返回答案、引用、所用版本及生效时间；历史回答标明业务日期和历史版本。</li>
+  <li><strong>记录结果。</strong> 按 <code>request_id</code> 关联原始提问、实际检索范围、改写状态、实际执行的各分支召回数量、重排与证据结果、回复版本和引用。文档分支记录 HyDE 执行状态，FAQ 分支记录命中的条目修订。零命中、依据不足、来源冲突及技术故障分别记录，供后续反馈归因和回归评测。</li>
+</ul>
+
+<h3 id="smart-reasoning">5.3 智能推理</h3>
+<p>智能推理适用于需要跨文档核实条件的问题。员工选择“智能推理”后即可提问。系统默认按智能体配置确定可访问的资料，也支持用 <code>@</code> 指定知识库、文件或标签。</p>
+<p>该模式沿用 WeKnora 的 ReAct 执行方式。每轮模型根据问题和已经取得的证据，决定调用哪个工具以及传入什么参数。服务端校验调用范围，执行工具，再将结果交给模型决定下一步。本平台在列举标题、返回条款及交付答案时执行企业读权、密级和版本校验。</p>
+<figure class="flow-figure" id="smart-reasoning-workflow" aria-labelledby="reasoning-caption">
+  <div class="flow-view" tabindex="0" aria-label="图 9　智能推理的多轮查证与答复，窄屏可横向滚动">
+    <svg class="detail-flow" xmlns="http://www.w3.org/2000/svg" width="820" height="455" viewBox="0 0 820 455" role="img" aria-labelledby="reasoning-title reasoning-desc">
+      <title id="reasoning-title">智能推理的多轮查证与答复</title>
+      <desc id="reasoning-desc">先确定可访问的资料，再判断证据缺口。需要条款时调用检索或阅读工具，缺少业务条件时询问员工，两种结果都带回下一轮。依据充分时核验引用并作答，查证结束仍有缺口或冲突时说明原因。</desc>
+      <defs>
+        <marker id="reasoning-next" markerUnits="userSpaceOnUse" viewBox="0 0 9 9" refX="8" refY="4.5" markerWidth="9" markerHeight="9" orient="auto"><path fill="#247460" d="M0 0 L9 4.5 L0 9 Z"/></marker>
+        <marker id="reasoning-return" markerUnits="userSpaceOnUse" viewBox="0 0 9 9" refX="8" refY="4.5" markerWidth="9" markerHeight="9" orient="auto"><path fill="#9a5731" d="M0 0 L9 4.5 L0 9 Z"/></marker>
+      </defs>
+      <g class="flow-inout flow-node">
+        <rect x="48" y="16" width="446" height="62" rx="8"/>
+        <text class="flow-name" x="62" y="40">接收问题，确定本轮资料范围</text>
+        <text x="62" y="61">按智能体配置和当前读权确定来源，可用 @ 指定资料。</text>
+      </g>
+      <path class="flow-edge flow-next" d="M271 82 V111" marker-end="url(#reasoning-next)"/>
+      <g class="flow-step flow-node">
+        <rect x="48" y="117" width="446" height="78" rx="8"/>
+        <text class="flow-name" x="62" y="141">判断还缺什么依据</text>
+        <text x="62" y="162">结合原问题、已有证据和用户补充的条件，</text>
+        <text x="62" y="180">决定查哪份资料、向员工追问，或开始作答。</text>
+      </g>
+      <path class="flow-edge flow-next" d="M498 147 H551" marker-end="url(#reasoning-next)"/>
+      <g class="flow-step flow-node">
+        <rect x="557" y="117" width="244" height="78" rx="8"/>
+        <text class="flow-name" x="571" y="141">缺少业务条件时询问员工</text>
+        <text x="571" y="162">例如询问审批日期或适用地区。</text>
+        <text x="571" y="180">收到回复后继续同一问题。</text>
+      </g>
+      <path class="flow-edge flow-next" d="M679 113 V93 H443 V111" marker-end="url(#reasoning-next)"/>
+      <text class="flow-label" x="521" y="85">收到补充条件</text>
+      <path class="flow-edge flow-next" d="M271 199 V240" marker-end="url(#reasoning-next)"/>
+      <text class="flow-label" x="280" y="222">需要查证条款</text>
+      <g class="flow-step flow-node">
+        <rect x="48" y="246" width="446" height="78" rx="8"/>
+        <text class="flow-name" x="62" y="270">检索条目或读取原文</text>
+        <text x="62" y="291">按需列文档、查文档或 FAQ，定位后读取条款上下文。</text>
+        <text x="62" y="309">把命中内容、来源位置或零命中结果返回下一轮。</text>
+      </g>
+      <path class="flow-edge flow-next" d="M44 285 H16 V160 H42" marker-end="url(#reasoning-next)"/>
+      <path class="flow-edge flow-next" d="M498 177 H522 V285 H551" marker-end="url(#reasoning-next)"/>
+      <g class="flow-inout flow-node">
+        <rect x="557" y="246" width="244" height="78" rx="8"/>
+        <text class="flow-name" x="571" y="270">依据充分时复核并作答</text>
+        <text x="571" y="291">按适用条件组织结论，复核读权、</text>
+        <text x="571" y="309">版本及文档条款或 FAQ 引用。</text>
+      </g>
+      <path class="flow-edge flow-return" d="M271 328 V355" marker-end="url(#reasoning-return)"/>
+      <g class="flow-warning flow-node">
+        <rect x="48" y="361" width="446" height="78" rx="8"/>
+        <text class="flow-name" x="62" y="385">查证结束时仍缺依据或条款冲突</text>
+        <text x="62" y="406">交付可证实的部分，说明其余问题缺哪项依据。</text>
+        <text x="62" y="424">相同条件下的有效条款互相冲突时，交知识专家核实。</text>
+      </g>
+    </svg>
+  </div>
+  <figcaption id="reasoning-caption">图 9　智能推理的多轮查证与答复</figcaption>
+</figure>
+<h4>根据证据缺口选择工具</h4>
+<ul>
+  <li><strong>知道文件名，先找文件。</strong> 用文档列表工具（<code>list_documents</code>）按标题或文件名定位本轮范围内的资料。若提问时已引用具体文件，可直接打开阅读。</li>
+  <li><strong>知道问题，先找条款。</strong> 用知识检索工具（<code>search_knowledge</code>）查文档切片或 FAQ 条目。默认混合检索，有明确术语时可按关键词查，表述不同但含义接近时可按语义查。FAQ 使用其向量索引，命中后可取标准问和答案。有候选且配置了重排模型时，工具对候选重排，再将结果交回当前推理轮次。</li>
+  <li><strong>找到了条款，再核对上下文。</strong> 用文档阅读工具（<code>read_document</code>）查看命中段落的前后文，也可在指定文档内定位“生效日期”“过渡安排”等内容。若 FAQ 只给出一般标准，而问题涉及例外，继续查找适用的制度原文，直至能说明例外适用于谁、从哪天开始。</li>
+  <li><strong>缺少员工掌握的事实，按需追问。</strong> 例如制度以审批日为界，而员工只提供了出差日，此时可通过提问工具（<code>ask_user</code>）询问审批日期。员工补充后，结合已取得的条款继续判断。</li>
+</ul>
+<h4>结束条件与证据交付</h4>
+<p>一次检索零命中时，可换用制度中的措辞、按标题查找或阅读已知文件。原版内置智能推理（<code>builtin-smart-reasoning</code>）的默认迭代上限为 50 轮，实际运行采用当前智能体配置。证据已能回答问题时提前结束。达到轮次或时间预算时停止追加工具调用，说明已查明的事项和缺少的依据。员工取消请求时停止执行。</p>
+<p>交付前逐项复核结论所用的文档版本、条款位置或 FAQ 修订。如果两条规定在相同业务日期、相同适用条件下仍相互冲突，列出可读条款及分歧，交知识专家核实。按请求记录实际工具、调用轮次、来源版本和引用位置，便于复查。</p>
+<h3 id="wiki-questioner">5.4 维基问答</h3>
+<p>维基问答适用于需要把多个来源中的概念、流程或制度要求串起来的问题。员工可以直接提问，也可以用 <code>@</code> 指定资料。原版智能体通过工具查找主题页、阅读页面及回查来源。本平台按第 4.7 节的规则，把可供回答的内容限定在员工有权读取的页面修订内。</p>
+<figure class="flow-figure" id="wiki-qa-workflow" aria-labelledby="wiki-qa-workflow-caption">
+  <div class="flow-view" tabindex="0" aria-label="图 10　维基问答的页面查证与来源引用，窄屏可横向滚动">
+    <svg class="detail-flow" xmlns="http://www.w3.org/2000/svg" width="820" height="434" viewBox="0 0 820 434" role="img" aria-labelledby="wiki-qa-workflow-title wiki-qa-workflow-desc">
+      <title id="wiki-qa-workflow-title">维基问答的页面查证与来源引用</title>
+      <desc id="wiki-qa-workflow-desc">先确定 Wiki 范围，再检索可读的页面修订。每个候选修订的全部来源均须通过校验。可沿可见链接继续阅读，精确条款回到来源文档核实。交付时核对修订与引用，依据缺失或冲突时说明原因。</desc>
+      <defs>
+        <marker id="wiki-qa-workflow-next" markerUnits="userSpaceOnUse" viewBox="0 0 9 9" refX="8" refY="4.5" markerWidth="9" markerHeight="9" orient="auto"><path fill="#247460" d="M0 0 L9 4.5 L0 9 Z"/></marker>
+        <marker id="wiki-qa-workflow-return" markerUnits="userSpaceOnUse" viewBox="0 0 9 9" refX="8" refY="4.5" markerWidth="9" markerHeight="9" orient="auto"><path fill="#9a5731" d="M0 0 L9 4.5 L0 9 Z"/></marker>
+      </defs>
+      <g class="flow-inout flow-node">
+        <rect x="20" y="16" width="464" height="64" rx="8"/>
+        <text class="flow-name" x="34" y="41">确定本轮可用的 Wiki 知识库</text>
+        <text x="34" y="62">按智能体配置或本轮指定的资料确定范围，检查 Wiki 能力。</text>
+      </g>
+      <path class="flow-edge flow-return" d="M488 48 H539" marker-end="url(#wiki-qa-workflow-return)"/>
+      <g class="flow-warning flow-node">
+        <rect x="545" y="16" width="255" height="64" rx="8"/>
+        <text class="flow-name" x="559" y="41">范围内没有启用 Wiki 的库</text>
+        <text x="559" y="62">提示维基问答所需的知识库能力。</text>
+      </g>
+      <path class="flow-edge flow-next" d="M252 84 V103" marker-end="url(#wiki-qa-workflow-next)"/>
+      <g class="flow-step flow-node">
+        <rect x="20" y="109" width="464" height="78" rx="8"/>
+        <text class="flow-name" x="34" y="134">检索主题页，核验该修订的全部来源</text>
+        <text x="34" y="155">按主题词定位页面，核对员工当前读权、密级和业务日期。</text>
+        <text x="34" y="173">仅将整页可读的标题、摘要和链接返回给智能体。</text>
+      </g>
+      <path class="flow-edge flow-return" d="M488 148 H539" marker-end="url(#wiki-qa-workflow-return)"/>
+      <g class="flow-warning flow-node">
+        <rect x="545" y="109" width="255" height="78" rx="8"/>
+        <text class="flow-name" x="559" y="134">任一来源不可用</text>
+        <text x="559" y="155">排除该修订及关联入口，</text>
+        <text x="559" y="173">继续检查其他可读候选。</text>
+      </g>
+      <path class="flow-edge flow-next" d="M252 191 V216" marker-end="url(#wiki-qa-workflow-next)"/>
+      <g class="flow-step flow-node">
+        <rect x="20" y="222" width="464" height="78" rx="8"/>
+        <text class="flow-name" x="34" y="247">阅读页面和相关主题</text>
+        <text x="34" y="268">读取正文和来源清单。涉及其他主题时，</text>
+        <text x="34" y="286">沿可见链接打开目标页，并再次核验整页权限。</text>
+      </g>
+      <path class="flow-edge flow-next" d="M488 261 H539" marker-end="url(#wiki-qa-workflow-next)"/>
+      <g class="flow-step flow-node">
+        <rect x="545" y="222" width="255" height="78" rx="8"/>
+        <text class="flow-name" x="559" y="247">需要核实金额、日期或例外</text>
+        <text x="559" y="268">沿来源引用回到获准的文档版本，</text>
+        <text x="559" y="286">阅读命中条款及其上下文。</text>
+      </g>
+      <path class="flow-edge flow-next" d="M252 304 V332" marker-end="url(#wiki-qa-workflow-next)"/>
+      <path class="flow-edge flow-next" d="M672 304 V319 H429 V332" marker-end="url(#wiki-qa-workflow-next)"/>
+      <g class="flow-inout flow-node">
+        <rect x="20" y="338" width="464" height="78" rx="8"/>
+        <text class="flow-name" x="34" y="363">核对依据并交付答案</text>
+        <text x="34" y="384">按主题组织结论，关联所用页面修订和支持结论的原文。</text>
+        <text x="34" y="402">交付与打开引用时分别复核权限和来源状态。</text>
+      </g>
+      <path class="flow-edge flow-return" d="M488 377 H539" marker-end="url(#wiki-qa-workflow-return)"/>
+      <g class="flow-warning flow-node">
+        <rect x="545" y="338" width="255" height="78" rx="8"/>
+        <text class="flow-name" x="559" y="363">依据缺失或来源冲突</text>
+        <text x="559" y="384">说明尚未证实的部分。发现页面</text>
+        <text x="559" y="402">过时或内容矛盾时可登记问题。</text>
+      </g>
+    </svg>
+  </div>
+  <figcaption id="wiki-qa-workflow-caption">图 10　维基问答的页面查证与来源引用</figcaption>
+</figure>
+<h4>从主题页查到原文</h4>
+<ul>
+  <li><strong>定位主题。</strong> 页面检索工具（<code>wiki_search</code>）先限定员工可见的页面集合，再按标题、别名、摘要或正文查找。相同主题可返回多张该员工有权读取的页面，每一页独立取证。先依业务日期选取适用修订，再对其全部来源核权。即使只有一份来源不可读，也应从本轮结果中排除整页，返回的摘要、结果数量和链接同样取自可见页面集合。</li>
+  <li><strong>沿相关页补齐上下文。</strong> 页面阅读工具（<code>wiki_read_page</code>）按页面标识读取正文、关联页与来源清单。智能体可根据尚未解答的事项继续读相关页。每次打开目标页都核验该页自己的来源。同名页面通过独立页面 ID 打开，链接只展示当前员工有权访问的目标。</li>
+  <li><strong>核实精确条款。</strong> 涉及金额、日期、适用对象或例外时，使用文档阅读工具（<code>read_document</code>）沿来源引用核对对应版本的条款和前后文。仅启用 Wiki 的知识库也可通过已保存的切片及锚点回读原文。</li>
+</ul>
+<h4>答案、引用与页面问题</h4>
+<p>答案按问题组织要点，每项结论关联实际使用的页面修订。引用具体条款时，同时附上对应的原文位置。查不到可读依据时返回“未找到可用依据”。只有在员工可查看生成状态时，才提示相关页面仍在加工。</p>
+<p>若页面过时、混入其他主题或与有效原文矛盾，智能体可用问题登记工具（<code>wiki_flag_issue</code>）记录页面、问题类型和待核实之处，交由维护人员处理。能用当前有效原文核实的内容可附原文回答。仍有冲突的部分说明分歧，交知识专家裁定。</p>
+<h3 id="data-analyst">5.5 数据分析师</h3>
+<p>数据分析师处理业务表格中的计数、求和、分组比较及占比。员工提出统计问题后，智能体先读取表结构并确认统计口径，模型据此生成只读 SQL。服务端校验查询后，交给 DuckDB 计算。原版内置配置面向 CSV 和 Excel（.xlsx）。本平台从 SeaweedFS 读取员工获准访问的已发布文件版本，FAQ 批量导入表用于维护问答条目。</p>
+<figure class="flow-figure" id="data-qa-workflow" aria-labelledby="data-qa-workflow-caption">
+  <div class="flow-view" tabindex="0" aria-label="图 11　数据分析师的读表、计算与结果交付，窄屏可横向滚动">
+    <svg class="detail-flow" xmlns="http://www.w3.org/2000/svg" width="820" height="510" viewBox="0 0 820 510" role="img" aria-labelledby="data-qa-workflow-title data-qa-workflow-desc">
+      <title id="data-qa-workflow-title">数据分析师的读表、计算与结果交付</title>
+      <desc id="data-qa-workflow-desc">从本轮授权范围选择已发布的业务表格，读取真实字段并明确统计口径。有歧义时询问员工，再对选定文件执行只读查询。核对匹配情况、单位和汇总结果，交付可追溯的数值或说明原因。</desc>
+      <defs>
+        <marker id="data-qa-workflow-next" markerUnits="userSpaceOnUse" viewBox="0 0 9 9" refX="8" refY="4.5" markerWidth="9" markerHeight="9" orient="auto"><path fill="#247460" d="M0 0 L9 4.5 L0 9 Z"/></marker>
+        <marker id="data-qa-workflow-return" markerUnits="userSpaceOnUse" viewBox="0 0 9 9" refX="8" refY="4.5" markerWidth="9" markerHeight="9" orient="auto"><path fill="#9a5731" d="M0 0 L9 4.5 L0 9 Z"/></marker>
+      </defs>
+      <g class="flow-inout flow-node">
+        <rect x="20" y="16" width="464" height="64" rx="8"/>
+        <text class="flow-name" x="34" y="41">确定可读的业务表格和版本</text>
+        <text x="34" y="62">按当前读权和业务日期定位已发布的 CSV 或 Excel 文件。</text>
+      </g>
+      <path class="flow-edge flow-return" d="M488 48 H539" marker-end="url(#data-qa-workflow-return)"/>
+      <g class="flow-warning flow-node">
+        <rect x="545" y="16" width="255" height="64" rx="8"/>
+        <text class="flow-name" x="559" y="41">没有可用业务表格</text>
+        <text x="559" y="62">说明需要哪类数据，提示补充来源。</text>
+      </g>
+      <path class="flow-edge flow-next" d="M252 84 V110" marker-end="url(#data-qa-workflow-next)"/>
+      <g class="flow-step flow-node">
+        <rect x="20" y="116" width="464" height="78" rx="8"/>
+        <text class="flow-name" x="34" y="141">读取表结构，明确统计口径</text>
+        <text x="34" y="162">核对实际列名、数据类型和工作表，确定统计期间、</text>
+        <text x="34" y="180">分组字段、计数或汇总方式及单位。</text>
+      </g>
+      <path class="flow-edge flow-next" d="M488 155 H539" marker-end="url(#data-qa-workflow-next)"/>
+      <g class="flow-step flow-node">
+        <rect x="545" y="116" width="255" height="78" rx="8"/>
+        <text class="flow-name" x="559" y="141">多份表或字段含义不明确</text>
+        <text x="559" y="162">询问员工要分析的文件或口径，</text>
+        <text x="559" y="180">带着答复重新确认字段。</text>
+      </g>
+      <path class="flow-edge flow-next" d="M672 112 V97 H435 V110" marker-end="url(#data-qa-workflow-next)"/>
+      <path class="flow-edge flow-next" d="M252 198 V217" marker-end="url(#data-qa-workflow-next)"/>
+      <g class="flow-step flow-node">
+        <rect x="20" y="223" width="464" height="78" rx="8"/>
+        <text class="flow-name" x="34" y="248">生成并执行统计查询</text>
+        <text x="34" y="269">模型根据实际列名和统计口径生成只读 SQL，提交给分析工具。</text>
+        <text x="34" y="287">服务端校验后交给 DuckDB，按指定的工作表和条件计算。</text>
+      </g>
+      <path class="flow-edge flow-return" d="M488 262 H539" marker-end="url(#data-qa-workflow-return)"/>
+      <g class="flow-warning flow-node">
+        <rect x="545" y="223" width="255" height="78" rx="8"/>
+        <text class="flow-name" x="559" y="248">列缺失或执行失败</text>
+        <text x="559" y="269">核对列名后可修正查询。</text>
+        <text x="559" y="287">文件不可读或超时则说明原因。</text>
+      </g>
+      <path class="flow-edge flow-next" d="M252 305 V324" marker-end="url(#data-qa-workflow-next)"/>
+      <g class="flow-step flow-node">
+        <rect x="20" y="330" width="464" height="68" rx="8"/>
+        <text class="flow-name" x="34" y="355">核对匹配行数与计算结果</text>
+        <text x="34" y="376">确认是否有记录和有效数值，检查单位及小计、合计的范围。</text>
+      </g>
+      <path class="flow-edge flow-return" d="M488 364 H539" marker-end="url(#data-qa-workflow-return)"/>
+      <g class="flow-warning flow-node">
+        <rect x="545" y="330" width="255" height="68" rx="8"/>
+        <text class="flow-name" x="559" y="355">没有匹配记录或缺少数值</text>
+        <text x="559" y="376">说明筛选条件或字段缺口。</text>
+      </g>
+      <path class="flow-edge flow-next" d="M252 402 V421" marker-end="url(#data-qa-workflow-next)"/>
+      <g class="flow-inout flow-node">
+        <rect x="20" y="427" width="464" height="65" rx="8"/>
+        <text class="flow-name" x="34" y="452">交付数值、计算口径和引用</text>
+        <text x="34" y="473">给出指标、单位、期间及分组条件，引用文件版本与工作表。</text>
+      </g>
+    </svg>
+  </div>
+  <figcaption id="data-qa-workflow-caption">图 11　数据分析师的读表、计算与结果交付</figcaption>
+</figure>
+<h4>从业务问题确定计算口径</h4>
+<ul>
+  <li><strong>确定数据范围。</strong> 依据问题中的期间、部门等条件定位文件。业务日期决定可使用哪个已发布版本，统计期间决定从该文件筛选哪些业务记录。若有多份可用表格或多个日期字段都符合描述，可通过提问工具（<code>ask_user</code>）请员工确认目标文件或字段。</li>
+  <li><strong>读取真实字段。</strong> 表结构工具（<code>data_schema</code>）读取文件的表摘要、行数和列信息。先把问题中的指标对应到实际列，确认金额单位、日期字段、分组维度以及空值的处理方式。需要去重计数时，还要确认用哪个字段区分业务记录。</li>
+  <li><strong>生成 SQL 并执行统计。</strong> 模型根据 <code>data_schema</code> 返回的列信息和已确认的口径编写只读 SQL，调用数据分析工具（<code>data_analysis</code>）时传入文件标识和 SQL。工具校验文件访问范围及查询语句，在 DuckDB 中执行查询，再将结果交回模型。每次查询通过临时视图 <code>dataset</code> 访问本次指定的文件。Excel 的多张非空工作表会合并到同一视图，可用来源工作表列 <code>__sheet_name</code> 限定范围。明细和汇总分别存放在不同工作表时，只对目标记录求和，避免重复计入合计。</li>
+</ul>
+<h4>结果核对与交付</h4>
+<p>聚合结果同时核对匹配的明细行数和参与计算的有效值数。有匹配记录且有效金额相抵时，合计可以为零。匹配行数为零时报告“该条件下无记录”。有记录但金额全部为空时说明缺少可计算的数值。占比的分母为零时说明原因。列名不匹配时重新读取表结构，超时或文件读取失败时记录原因并提示本次统计未完成。</p>
+<p>交付时注明指标值、单位、期间、筛选条件与分组方式，并绑定实际使用的文件版本和工作表。跨行合计附上聚合方式与匹配范围，单行结果有可靠位置时可定位至对应行列。交付前复核该版本的读权及发布状态，引用打开时再次鉴权。</p>
+<h3 id="citation-preview">5.6 点击引用定位到作答原文</h3>
+<p>原文切片引用绑定本次答案、<code>asset_id</code>、<code>version_id</code>、<code>chunk_id</code> 与原文锚点。员工点击后，预览服务根据引用标识读取服务端记录，重验当前员工读权、密级和引用版本状态。通过后从 SeaweedFS 获取作答时使用的原件，显示文件名、版本和生效时间。</p>
+<ul>
+  <li><strong>FAQ 引用。</strong> 保存问答库、条目标识和实际使用的修订号。点击后重验当前权限、启用及版本状态，打开该修订的标准问、标准答案和生效时间。若关联来源文档，可沿授权锚点查看原文。</li>
+  <li><strong>Wiki 与表格引用。</strong> Wiki 引用绑定页面标识、修订号及来源版本集，点击页面先重验整页权限，再按原文锚点打开来源。统计引用绑定文件版本与工作表，授权通过后展示可追溯的查询条件、列或行列范围。</li>
+  <li><strong>按定位精度展示。</strong> 有可靠文本锚点或区域坐标时跳转并高亮。有工作表行列时定位到单元格，有媒体时间段时定位到对应时刻。只有可靠页码时跳到对应页。定位信息不足时打开有权查看的原件，并提示未能精确定位。</li>
+  <li><strong>按引用版本追溯。</strong> 原版转为可查历史时，按当前权限打开该版并显示历史标记。员工读权被撤销时拒绝读取，原版已撤回、禁止历史查看或无法读取时提示该版本不可用。</li>
+</ul>
+</section>
+
+<section id="operations" aria-labelledby="operations-title">
+<h2 id="operations-title">6. 可靠性、安全与运维</h2>
+
+<h3>6.1 撤权与版本变更</h3>
+<p>每次提问都按员工当前的读权和本次业务日期查证、作答。源权限收紧、员工权限变化或版本撤回后，服务端从变更提交时起按新状态处理当前查询和历史查询。多轮追问使用上一轮证据前、员工打开原文引用时，都要重新核对读权与来源版本。</p>
+<p>权限或版本状态变更时，在同一事务中登记变更事件并推进对应的状态版本。任务按事件标识幂等处理，执行前核对来源和权限版本，避免迟到事件覆盖新状态。检索时依据当前权限和版本记录构造过滤条件。换版后，先前索引即使还保留旧版切片，也只能在旧版适用的日期使用；作答期间换版时，对本轮业务日期重新选版并复核证据。后台清理失效索引时，失败的任务可重试，并按变更事件核对处理结果。</p>
+
+<p>按“来源版本 → 页面修订”反查受影响 Wiki，读路径从变更提交后重验全部来源。只有来源均适用于所查日期时才读取对应修订。员工个人撤权只影响其读取资格。来源撤回、权限规则变动或换版时，标记受影响的修订，按最新读者范围重新选源并按库配置重建，来源仍可追溯的历史修订按历史查询规则提供。</p>
+<p>会话中引用的片段、本轮读取的 Wiki 摘要和计算出的表格统计值都记录来源版本。作答期间若有来源失效，先移除受影响的证据，再判断其余依据能否支持结论。多来源页面或聚合值依赖的任一来源失效时，整页或该统计值退出本轮回答。流式输出在核验通过前仅发送进度事件。</p>
+<h3>6.2 运行与审计</h3>
+<ul>
+  <li>为解析、索引及外部模型调用设置超时与错误分类，按各环节的策略重试或降级。新版索引未就绪时，上一仍有效的发布版本继续服务。生成服务不可用时，按服务降级配置返回有权访问的检索结果或明确提示不可用。来源权限无法确认时，阻止受影响的内容进入检索与生成链路。</li>
+  <li>按 <code>request_id</code> 追踪身份校验、调用应用、召回数量、耗时、版本、证据与拒答原因。关联 <code>agent_id</code>、工具名、调用轮次与来源版本。解析按文档版本、加工批次、task_id 和 execution_id 串联追踪，分别记录排队时长、覆盖缺口、引擎耗时与回调积压。问答侧监控 Wiki 队列、RAG 召回及重排、工具超时和 SQL 执行耗时。</li>
+  <li>审核、发布、撤回、授权变更和权限拒绝留可追溯、可防篡改的审计记录。日志默认记录元数据与脱敏摘要。提问正文和业务原文按企业留存策略管理，限定角色及管辖范围，查看和导出留痕。</li>
+  <li>采用企业密钥管理保存对象存储和外部服务的访问凭证。外部模型调用前按知识密级和允许的服务范围选择模型与传递内容，授权检查通过后再发送相应证据。</li>
+</ul>
+
+<h3>6.3 反馈与质量闭环</h3>
+<p>反馈关联原始问题、回答、引用和知识版本，按知识域分派给知识专家。知识缺失、冲突或过期回到知识修订与重新审核，切片或检索策略问题按原因回到知识处理或检索策略回归评测。修订上线后复测原问题，复测通过后关闭并归入评测集，失败则重新打开和分派。</p>
+<h3>6.4 部署、扩缩容与恢复</h3>
+<ul>
+  <li>将在线请求服务与解析、索引等后台执行单元独立扩缩容。分离常规加工队列与撤权、对账任务，限制批量入库和重建任务对在线检索的资源占用。按应用和来源设置配额并监控队列积压。</li>
+  <li>备份 PostgreSQL 业务记录和对象存储原件。保留发布版本依赖的解析产物、来源位置和图片，按引用关系管理留存与恢复。保留已发布版本的切片清单、处理策略及模型版本，支持按发布记录重建索引。备份 Wiki 修订正文、完整来源和链接，以保留人工编辑历史。恢复时核对原件、索引、Wiki 修订、授权和发布状态，再恢复对外服务。</li>
+  <li>升级解析、切片或嵌入模型时，构建候选索引，使用经审核的评测集比较召回、排序和引用效果。验证通过后切换。故障回退前重新核对当前权限、撤回状态和版本有效性。</li>
+</ul>
+</section>
+
+<section id="unified-parser" aria-labelledby="unified-parser-title">
+<h2 id="unified-parser-title">7. 统一多模态解析平台</h2>
+<p>企业应用和知识库中台通过同一套解析服务处理材料。解析平台负责把一个锁定版本的文件转为正文、结构、素材和原文位置，记录哪些页、工作表或时间段得到了处理。知识库中台持有制度的权威原件和发布记录，将解析结果用于草稿切片、问题复核和获批后的检索。</p>
+<figure class="flow-figure parser-flow" id="parser-system-flow" aria-labelledby="parser-system-flow-cap"><div class="flow-view" tabindex="0" aria-label="知识库与统一解析平台的任务交接，窄屏可横向滚动"><svg class="detail-flow" xmlns="http://www.w3.org/2000/svg" width="940" height="461" viewBox="0 0 940 461" role="img" aria-labelledby="parser-system-flow-title parser-system-flow-desc"><title id="parser-system-flow-title">知识库与统一解析平台的任务交接</title><desc id="parser-system-flow-desc">知识库固定原件并发起任务，解析平台按材料格式执行、检查完整性并按权交付。知识库收到结果后恢复同一草稿批次，完成审核和发布。</desc><defs><marker id="parser-system-flow-arrow" markerUnits="userSpaceOnUse" viewBox="0 0 9 9" refX="8" refY="4.5" markerWidth="9" markerHeight="9" orient="auto"><path fill="#247460" d="M0 0 L9 4.5 L0 9Z"/></marker></defs><rect x="12" y="10" width="916" height="133" rx="8" class="parser-band"/>
+<rect x="12" y="163" width="916" height="133" rx="8" class="parser-band platform"/>
+<rect x="12" y="316" width="916" height="133" rx="8" class="parser-band"/>
+<text x="29" y="36" class="flow-name">知识库中台 · 原件与委托</text>
+<text x="29" y="189" class="flow-name">统一解析平台 · 执行与交付</text>
+<text x="29" y="342" class="flow-name">知识库中台 · 治理与发布</text>
+<g class="flow-step flow-node"><rect x="30" y="52" width="264" height="77" rx="8"/><text x="43" y="76" class="flow-name">登记材料版本</text><text x="43" y="98">原件存入 SeaweedFS</text><text x="43" y="117">登记资产、版本、权限与加工批次</text></g>
+<g class="flow-step flow-node"><rect x="338" y="52" width="264" height="77" rx="8"/><text x="351" y="76" class="flow-name">上传锁定版本的原件</text><text x="351" y="98">中台携企业令牌提交文件</text><text x="351" y="117">平台校验并返回 upload_id</text></g>
+<g class="flow-inout flow-node"><rect x="646" y="52" width="264" height="77" rx="8"/><text x="659" y="76" class="flow-name">提交解析请求</text><text x="659" y="98">提交 upload_id、解析选项和幂等键</text><text x="659" y="117">记录 task_id，草稿进入等待解析</text></g>
+<path class="flow-edge flow-next" d="M298 90 H332" marker-end="url(#parser-system-flow-arrow)"/>
+<path class="flow-edge flow-next" d="M606 90 H640" marker-end="url(#parser-system-flow-arrow)"/>
+<path class="flow-edge flow-next" d="M778 131 V199" marker-end="url(#parser-system-flow-arrow)"/>
+<g class="flow-step flow-node"><rect x="646" y="205" width="264" height="77" rx="8"/><text x="659" y="229" class="flow-name">选择或启动执行</text><text x="659" y="251">复用有效产物、关联在途执行</text><text x="659" y="270">或经队列派发新的执行与分片</text></g>
+<g class="flow-step flow-node"><rect x="338" y="205" width="264" height="77" rx="8"/><text x="351" y="229" class="flow-name">按格式提取与清洗</text><text x="351" y="251">文档读取结构，PDF 按页分流</text><text x="351" y="270">音视频转写，结果保留原始位置</text></g>
+<g class="flow-inout flow-node"><rect x="30" y="205" width="264" height="77" rx="8"/><text x="43" y="229" class="flow-name">形成可交付结果</text><text x="43" y="251">核对处理范围，保存 middle.json</text><text x="43" y="270">按任务当前权限提供入库 JSON</text></g>
+<path class="flow-edge flow-next" d="M642 243 H607" marker-end="url(#parser-system-flow-arrow)"/>
+<path class="flow-edge flow-next" d="M334 243 H299" marker-end="url(#parser-system-flow-arrow)"/>
+<path class="flow-edge flow-next" d="M252 284 V352" marker-end="url(#parser-system-flow-arrow)"/>
+<g class="flow-step flow-node"><rect x="30" y="358" width="264" height="77" rx="8"/><text x="43" y="382" class="flow-name">接收并核对产物</text><text x="43" y="404">核对任务、原件版本和加工批次</text><text x="43" y="423">登记覆盖记录、素材引用与告警</text></g>
+<g class="flow-step flow-node"><rect x="338" y="358" width="264" height="77" rx="8"/><text x="351" y="382" class="flow-name">切片、质检与审核</text><text x="351" y="404">WeKnora 切片绑定原文锚点</text><text x="351" y="423">异常定位至原件，修正后复检</text></g>
+<g class="flow-inout flow-node"><rect x="646" y="358" width="264" height="77" rx="8"/><text x="659" y="382" class="flow-name">按建库策略发布</text><text x="659" y="404">RAG 校验索引；仅 Wiki 登记来源</text><text x="659" y="423">按配置生成 Wiki，按权限交付证据</text></g>
+<path class="flow-edge flow-next" d="M298 396 H332" marker-end="url(#parser-system-flow-arrow)"/>
+<path class="flow-edge flow-next" d="M606 396 H640" marker-end="url(#parser-system-flow-arrow)"/></svg></div><figcaption id="parser-system-flow-cap">图 12　知识库与统一解析平台的任务交接</figcaption></figure>
+<h3 id="parser-access">7.1 文件接入、授权与任务受理</h3>
+<ol>
+<li><strong>保存并上传固定版本。</strong> 员工通过知识库入口上传一次。中台将原件写入 SeaweedFS，登记资产、版本、哈希及加工批次，再由后台以已授权的应用身份携企业令牌上传该版本字节。解析平台校验租户、应用、上传主体、配额、文件类型和完整性，以自身权限保存处理用副本，返回 <code>upload_id</code>。审核和引用始终指向中台该版原件。</li>
+<li><strong>提交解析选项。</strong> 中台持 <code>upload_id</code> 提交任务，按需指定 PDF 页范围、是否提取图片、是否识别视频画面。平台验证归属、就绪状态、有效期和并发配额，锁定文件版本、规范化配置及流水线版本。新任务受理返回 HTTP 202 和 <code>task_id</code>；中台将它与 <code>version_id</code> 和加工批次关联，管理页据此查询进度。</li>
+<li><strong>按任务读取。</strong> 状态、预览和结果下载都检查访问者当前权限。回调只通知任务有新状态；中台经身份校验和事件去重后，使用自己的凭据读取该任务的结果。需要下载时可签发短期链接，正式引用保存稳定的原件和素材标识。</li>
+</ol>
+<p><strong>原型与接入约定。</strong> 同事的原型通过 <code>POST /v1/parse</code> 一次提交文件和选项，成功后通过 <code>GET /v1/tasks/{task_id}/result</code> 取入库 JSON。本文将“上传取得 <code>upload_id</code>、再提交任务”作为两平台对接的目标协议；具体端点名称留给双方联调确认。分片租约、共享执行取消和回调补偿也按目标协议验收。</p>
+<h3 id="parser-dispatch">7.2 异步编排、查重与恢复</h3>
+<figure class="flow-figure parser-flow" id="parser-execution-flow" aria-labelledby="parser-execution-flow-cap"><div class="flow-view" tabindex="0" aria-label="任务幂等、材料查重与分片执行，窄屏可横向滚动"><svg class="detail-flow" xmlns="http://www.w3.org/2000/svg" width="940" height="428" viewBox="0 0 940 428" role="img" aria-labelledby="parser-execution-flow-title parser-execution-flow-desc"><title id="parser-execution-flow-title">任务幂等、材料查重与分片执行</title><desc id="parser-execution-flow-desc">先对调用方的请求去重，再按授权范围匹配材料。完成产物可复用，已有执行可共享，新执行通过待派发事件入队。每个任务独立鉴权和交付。</desc><defs><marker id="parser-execution-flow-arrow" markerUnits="userSpaceOnUse" viewBox="0 0 9 9" refX="8" refY="4.5" markerWidth="9" markerHeight="9" orient="auto"><path fill="#247460" d="M0 0 L9 4.5 L0 9Z"/></marker></defs><g class="flow-step flow-node"><rect x="30" y="18" width="264" height="77" rx="8"/><text x="43" y="42" class="flow-name">检查提交权限与请求键</text><text x="43" y="64">同键同参数返回原任务</text><text x="43" y="83">同键异参返回 HTTP 409</text></g>
+<g class="flow-inout flow-node"><rect x="338" y="18" width="264" height="77" rx="8"/><text x="351" y="42" class="flow-name">新任务检查材料去重键</text><text x="351" y="64">租户、授权范围、SHA-256</text><text x="351" y="83">规范化解析选项、流水线版本</text></g>
+<path class="flow-edge flow-next" d="M298 56 H332" marker-end="url(#parser-execution-flow-arrow)"/>
+<path class="flow-edge" fill="none" d="M470 97 V123 M162 123 H778"/>
+<path class="flow-edge flow-next" d="M162 123 V144" marker-end="url(#parser-execution-flow-arrow)"/>
+<path class="flow-edge flow-next" d="M470 123 V144" marker-end="url(#parser-execution-flow-arrow)"/>
+<path class="flow-edge flow-next" d="M778 123 V144" marker-end="url(#parser-execution-flow-arrow)"/>
+<g class="flow-step flow-node"><rect x="30" y="150" width="264" height="77" rx="8"/><text x="43" y="174" class="flow-name">已有完整有效产物</text><text x="43" y="196">关联产物与新任务</text><text x="43" y="215">复用前重新检查授权和产物有效性</text></g>
+<g class="flow-step flow-node"><rect x="338" y="150" width="264" height="77" rx="8"/><text x="351" y="174" class="flow-name">已有活跃执行</text><text x="351" y="196">关联已有 execution_id</text><text x="351" y="215">继续等待该执行的通用质检结果</text></g>
+<g class="flow-step flow-node"><rect x="646" y="150" width="264" height="77" rx="8"/><text x="659" y="174" class="flow-name">首次处理该材料</text><text x="659" y="196">执行记录与待派发事件同事务写入</text><text x="659" y="215">经 Redis 派发，分片独立领取、重试</text></g>
+<path class="flow-edge flow-next" d="M778 230 V257" marker-end="url(#parser-execution-flow-arrow)"/>
+<path class="flow-edge flow-next" d="M470 230 V257" marker-end="url(#parser-execution-flow-arrow)"/>
+<g class="flow-inout flow-node"><rect x="338" y="263" width="572" height="77" rx="8"/><text x="351" y="287" class="flow-name">执行完成并保存产物</text><text x="351" y="309">所有分片有终态，核对成功、失败及待确认的位置</text><text x="351" y="328">该次执行统一保存结果；各关联任务分别结算、通知和授权读取</text></g>
+<path class="flow-edge flow-next" d="M334 301 H299" marker-end="url(#parser-execution-flow-arrow)"/>
+<path class="flow-edge flow-next" d="M162 230 V257" marker-end="url(#parser-execution-flow-arrow)"/>
+<g class="flow-inout flow-node"><rect x="30" y="263" width="264" height="77" rx="8"/><text x="43" y="287" class="flow-name">按任务交付</text><text x="43" y="309">核验任务归属及当前读权</text><text x="43" y="328">按事件 ID 回调，失败可查询补偿</text></g>
+<rect x="30" y="361" width="880" height="43" rx="8" class="parser-band"/>
+<text x="45" y="388" class="flow-label">取消仅作用于当前任务。仍有其他任务等待时继续执行，最后一个任务取消后停止派发剩余分片。</text></svg></div><figcaption id="parser-execution-flow-cap">图 13　任务幂等、材料查重与分片执行</figcaption></figure>
+<ul>
+<li><strong>请求幂等。</strong> 中台首次提交前生成 <code>idempotency_key</code>。在同一调用主体下，同键同参数返回其有权访问的原任务，同键异参返回 409。超时重试沿用原键；主动改页范围或改配置重跑时使用新键。</li>
+<li><strong>材料查重。</strong> 查重键由租户、授权范围、文件 SHA-256、规范化解析配置和流水线版本组成。平台优先关联完整且仍有效的产物，其次关联正在执行的 <code>execution_id</code>，否则在一个数据库事务中写执行记录和待派发事件，用唯一约束避免并发重复启动。共享的是解析工作，每个调用方仍有自己的任务、授权、取消和回调记录。</li>
+<li><strong>按分片恢复。</strong> 队列消息只携带执行或分片标识。Worker 按“执行、阶段、分片号”领取有期限的处理权，写回前核对本次领取凭证。重复投递跳过已完成分片。临时故障只重试受影响的页或媒体时间段；文件损坏等永久错误记录具体位置。消息代理不可用时，待派发记录保存在 PostgreSQL，恢复后补投。</li>
+<li><strong>取消与交付。</strong> 取消一项任务，立即停止向该任务交付。仍有订阅任务的执行继续运行，最后一项取消后停止派发剩余分片。平台将产物引用、任务终态与回调事件一致落库；回调按同一事件 ID 重投，耗尽后可补发。中台也可按 <code>task_id</code> 查询补偿。只允许与当前草稿批次匹配的结果推进后续加工。</li>
+</ul>
+<p><strong>编排实现。</strong> 本版采用 Go、Asynq、Redis、PostgreSQL 的对接设计，解析端和知识库端分别持有自己的队列与业务状态，可用 Asynqmon 查看队列。材料识别由适配器调用 Python 或外部引擎。调研中的 Python、Celery、Redis、PostgreSQL 与 Flower 是解析平台的另一种实现选择，调用方依赖同一套任务和结果协议。</p>
+<h3 id="parser-formats">7.3 按材料格式选择解析通道</h3>
+<table class="version-example parser-table" aria-label="材料类型、解析方式和可回查的位置"><thead><tr><th scope="col">材料类型</th><th scope="col">提取方式</th><th scope="col">保留的位置与检查点</th></tr></thead><tbody><tr><td>办公文档、网页、CSV、文本、EPUB</td><td>读取标题、段落、表头、数据行和可提取的图片。旧版 DOC、XLS、PPT 及 RTF 交给 DocVortex。网页按需滤除导航、页脚和广告。</td><td>Word 记录段落或表格，PPT 记录幻灯片，工作簿记录工作表和单元格范围，CSV 记录行列。</td></tr>
+<tr><td>原生、扫描及混合 PDF</td><td>按请求的原始页范围逐页判断。文字可见、可信且版面简单时用 PDFium；扫描页、隐藏文字层或复杂版面交给已配置的 MinerU，或渲染成页图后送外部 OCR。</td><td>按原始页序合并。保留原页码及可用坐标，核对阅读顺序、公式、跨页表格和图题。</td></tr>
+<tr><td>独立图片与内嵌图</td><td>独立图片可直接送 MinerU。选用外部 OCR 时，将图片封装为单页 PDF 以保留版面和表格分析。正文中的内嵌图按素材键保存，图中文字另行关联。</td><td>绑定原图、来源块及可用区域。关键数值识别不确定时，审核员可回看原图。</td></tr>
+<tr><td>音频、视频</td><td>FFmpeg 探测轨道。音频用 faster-whisper 转写；视频优先读取可用的文本字幕，无字幕时转写音轨。只有开启画面 OCR 时才提取采样帧文字。</td><td>转写保留时间段，画面 OCR 保留采样时间点。去除字幕样式标签，区分静音、识别失败与待确认片段。</td></tr></tbody></table>
+<p>每个适配器先按格式去噪。平台随后按原始页和阅读顺序，将块、行与文本片段组装成 <code>MiddleJson</code>，统一处理标题层级、相邻列表、跨页表格和图片素材。保存的 <code>middle.json</code> 可生成不同交付格式。MinerU 返回包中的 <code>middle_json.json</code> 是适配器输入，平台转换并映射到原材料后才形成自身的中间结果。</p>
+<p><strong>开源组件的分工。</strong> 此处的格式路由采用同事原型的选型。MinerU 用于复杂页面的版面、OCR、表格和公式提取；WeKnora 提供可复用的切片、检索和 Wiki 能力，其解析器注册及任务编排也供平台设计参考。知识库接入统一解析平台后直接消费返回结果，避免再用另一套解析引擎重复处理同一文件。</p>
+<h3 id="parser-contract">7.4 交付 JSON 与原文定位</h3>
+<p>结果接口以文档为单位从 <code>middle.json</code> 生成 <code>data</code>。中台记录交付版本、校验原件哈希，并把下表字段交给 <a href="#chunk-quality">草稿切片质检</a>。仅 Wiki 库同样使用正文和定位，但按原建库策略跳过 RAG 索引；FAQ 模板则直接进入条目校验。</p>
+<table class="version-example parser-table" aria-label="统一解析结果与知识库映射"><thead><tr><th scope="col">内容</th><th scope="col">解析结果与接入字段</th><th scope="col">知识库用法</th></tr></thead><tbody><tr><td>文档身份与版本</td><td>平台返回 <code>task_id</code>、<code>file_name</code>、<code>parse.title</code>。中台补 <code>doc_id</code> 与 <code>source_uri</code>。</td><td>将业务文档标识映射到中台资产，另存 <code>version_id</code>、加工批次、原件哈希、解析配置和流水线版本。原件地址由预览服务鉴权解析。</td></tr>
+<tr><td>正文、标题、块</td><td><code>parse.content</code>、<code>parse.headings[].level/text/pos</code>、<code>parse.blocks[]</code> 的类型、来源、文本及字符区间。</td><td>同一份正文采用从 0 开始的 Unicode 码点，区间含起点、不含终点。适配层将切片区间与来源块求交，换行或格式转换时同步重映射。</td></tr>
+<tr><td>PDF 逐页状态（必传）</td><td>两平台约定 <code>parse.pages[]</code> 按原始页码 <code>page</code> 每页一条。<code>status</code> 取 <code>success</code>（成功）、<code>confirmed_blank</code>（已确认空白）、<code>failed</code>（失败）或 <code>pending_review</code>（待确认）。异常须填写 <code>reason</code>，确认空白须附核实依据。</td><td>按任务请求的原始页范围核对，整份解析时从首页核到末页。逐页清单独立于正文块和告警数组，无文字的页也必须登记。空 OCR 结果只能标为失败或待确认，直至有依据确认空白。</td></tr>
+<tr><td>表格、图片与 OCR</td><td>表格使用 <code>table.headers</code>（如有）和 <code>table.rows</code>；图片使用 <code>parse.images[]</code>、<code>image_key</code>，内嵌图可含 <code>ocr_text</code>、<code>text_source</code>。</td><td>表格按行组保留表头。扫描页已进入正文的 OCR 只索引一次；内嵌图的独立识别文字形成补充片段。中台补 <code>ocrContext</code> 绑定素材及定位。</td></tr>
+<tr><td>位置与告警</td><td>原始 PDF 页码从 1 开始；区域坐标按引擎的坐标系映射；媒体时间用毫秒，帧文字标记 <code>source=frame_ocr</code> 和 <code>timestamp_ms</code>。<code>parse.warnings</code> 记录已知问题。</td><td>保留来源块、坐标系及可用定位精度；缺坐标但有可靠页码时只跳页。告警随版本进入质检，缺失字段保持待核，不推算精确位置。</td></tr></tbody></table>
+<p><strong>定位示例。</strong> 假设本次只请求解析差旅制度第 4 页，该页是扫描件，识别出下列一句话。员工点击引用后，中台按该版原件及页码打开第 4 页。若同页另有流程图，其素材和图内 OCR 单独关联。</p>
+<pre class="parser-code" aria-label="文档级交付片段"><code>{
+  "doc_id": "travel-policy", "task_id": "parse-0042",
+  "source_uri": "/documents/travel-policy/versions/v3/original",
+  "file_name": "差旅制度.pdf",
+  "parse": {
+    "content": "北京住宿上限为650元。",
+    "pages": [{"page": 4, "status": "success"}],
+    "blocks": [{
+      "type": "text", "source": "ocr", "page": 4,
+      "text": "北京住宿上限为650元。", "content_start": 0, "content_end": 12,
+      "ocrContext": {"source": "ocr", "page": 4}
+    }],
+    "headings": [], "images": [], "warnings": []
+  }
+}</code></pre>
+<h3 id="parser-quality">7.5 解析质检、人工复核与发布</h3>
+<p><strong>解析平台校验处理覆盖。</strong> 对照请求范围逐项登记成功、确认空白或静音、失败、待确认。PDF 核对原始页，Word 核对段落和表格，Excel/CSV 核对有效区域与数据行，PPT 核对幻灯片，媒体核对时间段。一张 OCR 失败页即使有空占位，也须保留失败记录。通用报告和告警跟随产物交付；“解析任务已完成”和“草稿审核通过”分别显示。</p>
+<p><strong>中台核对业务内容。</strong> 业务规则按材料用途设定，适用于不同文件格式。程序校验固定字段、范围和数值关系；模型可提取写法不固定的候选值及证据，关键数值仍需对照来源。规则示例如下。</p>
+<table class="version-example parser-table" aria-label="材料用途和业务复核"><thead><tr><th scope="col">材料用途</th><th scope="col">必查内容与条件</th><th scope="col">异常处理</th></tr></thead><tbody><tr><td>制度与操作手册</td><td>核对适用对象、生效日、关键条款及被引用附件。</td><td>解析得到的日期与审核登记不一致时，按同版原件复核，再按第 4.6 节安排换版。</td></tr>
+<tr><td>合同、发票、验收单</td><td>合同检查双方、金额币种和付款条件；发票核对金额、税额与价税合计；验收单核对结论及有条件的整改项。</td><td>证据定位到条款、原始单元格或扫描区域；关键数值有歧义时人工核对。</td></tr>
+<tr><td>纪要、录音、台账与报表</td><td>有行动项时核对责任人和期限；台账核对期间、指标、单位及明细与汇总。</td><td>记录原文段落、时间段或表格范围；规则版本和复核结论跟随本次草稿批次。</td></tr></tbody></table>
+<p><strong>从问题回到原件。</strong> 中台将 PDF 的逐页状态直接交给<a href="#pdf-page-quality">版本预检</a>，并对候选切片逐条校验原件版本、正文区间、来源块和定位范围。无法映射、识别不确定或必查项冲突的草稿进入复核，审核员按页、单元格或时间点打开原件，可确认空白、重跑、修正或退回。保留原产物及修订记录，登记操作者、原因、前后值和规则版本后重新质检。业务审核通过后才执行<a href="#version-publication">版本发布</a>。</p>
+<p>单页重跑或补录后，中台将修正页与同一原件、同一解析配置下其余已核对的页面合成新批次，按原请求范围重新质检。审核员可在<a href="#pdf-page-review">版本详情</a>核对处置前后内容。</p>
+<h4 id="parser-acceptance">两平台联调验收</h4>
+<p><strong>扫描表格漏识别。</strong> 用一份 10 页的《差旅管理办法》验证混合 PDF。第 8 页是扫描表格，写有“北京住宿上限 650 元”，其余 9 页为电子正文。分别验证下列情形。</p>
+<table class="version-example parser-table" aria-label="PDF 异常页的审核与发布验收">
+<thead><tr><th scope="col">测试操作</th><th scope="col">预期结果</th></tr></thead>
+<tbody>
+<tr><td>让第 8 页 OCR 失败，只返回空占位。其余 9 页切片覆盖率为 100%。</td><td>草稿进入“待修订”。异常清单列出“第 8 页 OCR 识别失败”，点击可打开该版原件第 8 页。服务端拒绝批准和发布，原有效版本继续服务。</td></tr>
+<tr><td>分别省略第 8 页状态、将它标为待确认，或只返回空占位却标记成功。</td><td>三次均按原始第 8 页记录阻断项。即使告警数组为空，仍能在版本详情找到这页。</td></tr>
+<tr><td>重跑第 8 页识别出表格，或按原件补录“650 元”。</td><td>新批次保留其余 9 页，复检核对完整 10 页、金额和第 8 页定位。整版达标才可审核，获批后按建库策略发布。用旧批次提交批准或发布请求均被拒绝。</td></tr>
+<tr><td>另用一份第 8 页确为空白的原件，先将该页标为待确认。</td><td>审核员打开原页、确认空白并填写理由后，系统保留操作者、时间和原状态。新批次复检通过即可进入待审，无需为空白页生成切片。</td></tr>
+</tbody></table>
+<ul>
+<li><strong>混合 PDF 的阅读顺序与定位。</strong> 对照原件核验电子正文和扫描表格的顺序，抽查来源块能否定位到正确页码及实际返回的坐标。</li>
+<li><strong>重复提交与取消。</strong> 同键同参得到原任务，同键异参返回 409。同授权范围的两个任务可共享一次执行，取消其中一个后另一项仍能取得产物。跨租户或授权范围不同的请求独立处理。</li>
+<li><strong>结果与版本。</strong> 比对上述字符区间能否精确取回原句，抽检扫描金额、Excel 行列和视频时间点。模拟旧任务回调晚于新版、结果下载时已撤权，两种情形都不能把旧产物或无权材料推进到发布。</li>
+</ul>
+</section>
+
+<footer><p>解析平台设计依据《统一多模态内容解析引擎开源选型与技术架构》，知识库侧承接企业版本审核和文档权限要求。WeKnora 行为核对基于腾讯上游源码 <code>2936e4404</code>。FAQ 不可变修订与审核发布、按读者范围拆分 Wiki 及整页来源鉴权、按业务日期选版及发布后触发 Wiki 加工属于本平台设计。</p></footer>
+</main>
+</div>
+
+<dialog id="diagram-dialog" aria-labelledby="dialog-title">
+  <div class="dialog-bar">
+    <strong id="dialog-title">企业知识库中台整体系统架构</strong>
+    <div>
+      <button type="button" id="diagram-scale" aria-pressed="false">放大到 1440 像素</button>
+      <button type="button" id="close-diagram">关闭</button>
+    </div>
+  </div>
+  <div class="diagram-scroll" id="diagram-scroll" tabindex="0" aria-label="架构图，可滚动查看">
+    <img id="preview-image" width="1440" height="1710" alt="">
+  </div>
+</dialog>
+<script>
+const diagram = document.getElementById('architecture-image');
+const dialog = document.getElementById('diagram-dialog');
+const scrollArea = document.getElementById('diagram-scroll');
+const scale = document.getElementById('diagram-scale');
+const preview = document.getElementById('preview-image');
+document.getElementById('open-diagram').addEventListener('click', () => {
+  preview.src = diagram.currentSrc;
+  preview.alt = diagram.alt;
+  dialog.showModal();
+});
+document.getElementById('close-diagram').addEventListener('click', () => dialog.close());
+scale.addEventListener('click', () => {
+  const zoomed = scrollArea.classList.toggle('detail');
+  scale.setAttribute('aria-pressed', String(zoomed));
+  scale.textContent = zoomed ? '适配窗口' : '放大到 1440 像素';
+  if (!zoomed) scrollArea.scrollLeft = 0;
+});
+</script>
+</body>
+</html>

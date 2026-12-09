@@ -1,0 +1,92 @@
+PostgreSQL 17.11 migration 000139 (schema-only baseline in disposable container)
+
+
+PASS: migrated legacy row is readable and has NULL scope
+PASS: six approved scopes persisted; invalid scope rejected
+PASS: rollback preserved all 7 document rows
+PASS: reapply succeeded; all 7 rows readable with NULL scope
+
+SQLite migration 000054 (in-memory fixture)
+
+PASS: migrated SQLite legacy row is readable and has NULL scope
+PASS: SQLite accepted all six valid scopes and rejected an invalid scope
+PASS: SQLite rollback preserved all seven rows
+PASS: SQLite reapply succeeded; seven existing rows remain unmarked
+SQLite 3.53.1
+
+Go 1.26.0 targeted policy and repository tests
+
+--- PASS: TestDocumentACLMatrix (0.00s)
+    --- PASS: TestDocumentACLMatrix/sys (0.00s)
+        --- PASS: TestDocumentACLMatrix/sys/general (0.00s)
+        --- PASS: TestDocumentACLMatrix/sys/sales (0.00s)
+        --- PASS: TestDocumentACLMatrix/sys/editorial (0.00s)
+        --- PASS: TestDocumentACLMatrix/sys/security_services (0.00s)
+        --- PASS: TestDocumentACLMatrix/sys/development (0.00s)
+        --- PASS: TestDocumentACLMatrix/sys/board (0.00s)
+        --- PASS: TestDocumentACLMatrix/sys/unmarked (0.00s)
+        --- PASS: TestDocumentACLMatrix/sys/invalid (0.00s)
+    --- PASS: TestDocumentACLMatrix/sales-admin (0.00s)
+        --- PASS: TestDocumentACLMatrix/sales-admin/general (0.00s)
+        --- PASS: TestDocumentACLMatrix/sales-admin/sales (0.00s)
+        --- PASS: TestDocumentACLMatrix/sales-admin/editorial (0.00s)
+        --- PASS: TestDocumentACLMatrix/sales-admin/security_services (0.00s)
+        --- PASS: TestDocumentACLMatrix/sales-admin/development (0.00s)
+        --- PASS: TestDocumentACLMatrix/sales-admin/board (0.00s)
+        --- PASS: TestDocumentACLMatrix/sales-admin/unmarked (0.00s)
+        --- PASS: TestDocumentACLMatrix/sales-admin/invalid (0.00s)
+    --- PASS: TestDocumentACLMatrix/sales-user (0.00s)
+        --- PASS: TestDocumentACLMatrix/sales-user/general (0.00s)
+        --- PASS: TestDocumentACLMatrix/sales-user/sales (0.00s)
+        --- PASS: TestDocumentACLMatrix/sales-user/editorial (0.00s)
+        --- PASS: TestDocumentACLMatrix/sales-user/security_services (0.00s)
+        --- PASS: TestDocumentACLMatrix/sales-user/development (0.00s)
+        --- PASS: TestDocumentACLMatrix/sales-user/board (0.00s)
+        --- PASS: TestDocumentACLMatrix/sales-user/unmarked (0.00s)
+        --- PASS: TestDocumentACLMatrix/sales-user/invalid (0.00s)
+    --- PASS: TestDocumentACLMatrix/editor-admin (0.00s)
+        --- PASS: TestDocumentACLMatrix/editor-admin/general (0.00s)
+        --- PASS: TestDocumentACLMatrix/editor-admin/sales (0.00s)
+        --- PASS: TestDocumentACLMatrix/editor-admin/editorial (0.00s)
+        --- PASS: TestDocumentACLMatrix/editor-admin/security_services (0.00s)
+        --- PASS: TestDocumentACLMatrix/editor-admin/development (0.00s)
+        --- PASS: TestDocumentACLMatrix/editor-admin/board (0.00s)
+        --- PASS: TestDocumentACLMatrix/editor-admin/unmarked (0.00s)
+        --- PASS: TestDocumentACLMatrix/editor-admin/invalid (0.00s)
+    --- PASS: TestDocumentACLMatrix/board-1 (0.00s)
+        --- PASS: TestDocumentACLMatrix/board-1/general (0.00s)
+        --- PASS: TestDocumentACLMatrix/board-1/sales (0.00s)
+        --- PASS: TestDocumentACLMatrix/board-1/editorial (0.00s)
+        --- PASS: TestDocumentACLMatrix/board-1/security_services (0.00s)
+        --- PASS: TestDocumentACLMatrix/board-1/development (0.00s)
+        --- PASS: TestDocumentACLMatrix/board-1/board (0.00s)
+        --- PASS: TestDocumentACLMatrix/board-1/unmarked (0.00s)
+        --- PASS: TestDocumentACLMatrix/board-1/invalid (0.00s)
+    --- PASS: TestDocumentACLMatrix/board-2 (0.00s)
+        --- PASS: TestDocumentACLMatrix/board-2/general (0.00s)
+        --- PASS: TestDocumentACLMatrix/board-2/sales (0.00s)
+        --- PASS: TestDocumentACLMatrix/board-2/editorial (0.00s)
+        --- PASS: TestDocumentACLMatrix/board-2/security_services (0.00s)
+        --- PASS: TestDocumentACLMatrix/board-2/development (0.00s)
+        --- PASS: TestDocumentACLMatrix/board-2/board (0.00s)
+        --- PASS: TestDocumentACLMatrix/board-2/unmarked (0.00s)
+        --- PASS: TestDocumentACLMatrix/board-2/invalid (0.00s)
+--- PASS: TestDocumentACLRejectsUnboundIdentityAndTarget (0.00s)
+    --- PASS: TestDocumentACLRejectsUnboundIdentityAndTarget/anonymous (0.00s)
+    --- PASS: TestDocumentACLRejectsUnboundIdentityAndTarget/different_active_workspace (0.00s)
+    --- PASS: TestDocumentACLRejectsUnboundIdentityAndTarget/execution_workspace_does_not_grant_access (0.00s)
+    --- PASS: TestDocumentACLRejectsUnboundIdentityAndTarget/owner_without_binding (0.00s)
+    --- PASS: TestDocumentACLRejectsUnboundIdentityAndTarget/invalid_department (0.00s)
+    --- PASS: TestDocumentACLRejectsUnboundIdentityAndTarget/invalid_board_role (0.00s)
+    --- PASS: TestDocumentACLRejectsUnboundIdentityAndTarget/API_principal (0.00s)
+    --- PASS: TestDocumentACLRejectsUnboundIdentityAndTarget/different_authenticated_subject (0.00s)
+PASS
+ok  	github.com/Tencent/WeKnora/internal/application/access	0.327s
+--- PASS: TestKnowledgeVisibilityScopeIsCreateOnly (0.00s)
+PASS
+ok  	github.com/Tencent/WeKnora/internal/application/repository	0.304s
+
+Go 1.26.0 package regressions with CGO_ENABLED=0 (existing types tests TestLoadBuiltinModelsConfig_* require cgo and were excluded)
+
+ok  	github.com/Tencent/WeKnora/internal/application/access	0.350s
+ok  	github.com/Tencent/WeKnora/internal/types	0.621s

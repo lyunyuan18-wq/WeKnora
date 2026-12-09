@@ -1,0 +1,106 @@
+{
+  "workspace": 10003,
+  "knowledge_base": "4c0e9f47-667f-4f64-8cd7-072f64310e2e",
+  "maintenance": {
+    "sales_d02_PUT": 404,
+    "sales_d02_DELETE": 404,
+    "sales_d02_POST": 404,
+    "ordinary_own": 403,
+    "scope_mutation": 400,
+    "override": 403,
+    "board_legacy": 404,
+    "denied_side_effects": {
+      "pending_queue_unchanged": true,
+      "document_unchanged": true
+    },
+    "sales_d01": {
+      "id": "5433d35a-ec88-44e2-8c2b-8ed663da1c9f",
+      "reparse": "completed",
+      "title": "D01 销售部制度",
+      "scope": "sales"
+    },
+    "board": [
+      {
+        "edit": 200,
+        "identity": "board-1",
+        "scope": "sales",
+        "id": "1de0a969-a3f4-4fb7-ba11-ade43d50f6a9",
+        "after": 404,
+        "delete_task": "e5455872-571f-480f-a682-d66daa9707b8",
+        "reparse": "completed"
+      },
+      {
+        "edit": 200,
+        "identity": "board-2",
+        "scope": "security_services",
+        "id": "15c03529-0b78-44db-9474-eb056883b2ed",
+        "after": 404,
+        "delete_task": "6bc11d6c-c664-4a82-9c46-29d4a3c0dbd8",
+        "reparse": "completed"
+      }
+    ]
+  },
+  "retrieval": {
+    "keyword": {
+      "editorial": [
+        "c3daba7f-b698-47df-a679-a4b4bf9e60dd"
+      ],
+      "sales": [
+        "5433d35a-ec88-44e2-8c2b-8ed663da1c9f"
+      ],
+      "denied_explicit": 0
+    },
+    "vector": {
+      "editorial": [
+        "c3daba7f-b698-47df-a679-a4b4bf9e60dd"
+      ],
+      "sales": [
+        "5433d35a-ec88-44e2-8c2b-8ed663da1c9f",
+        "5b87ac22-2a93-4d7d-9f3c-d27f607acd4e",
+        "8712de61-5ca0-41ae-a805-b85ba0975381",
+        "a843bf0e-c840-4e01-b003-6c8bff532c31"
+      ],
+      "denied_explicit": 0
+    },
+    "qa": {
+      "editorial_document": "c3daba7f-b698-47df-a679-a4b4bf9e60dd",
+      "explicit_denied_references": 0,
+      "editorial_references": [
+        "c3daba7f-b698-47df-a679-a4b4bf9e60dd"
+      ],
+      "sales_references": [
+        "5433d35a-ec88-44e2-8c2b-8ed663da1c9f",
+        "8712de61-5ca0-41ae-a805-b85ba0975381",
+        "5b87ac22-2a93-4d7d-9f3c-d27f607acd4e",
+        "a843bf0e-c840-4e01-b003-6c8bff532c31"
+      ],
+      "fallback": true
+    }
+  },
+  "original": {
+    "sales_preview": 200,
+    "sales_download": 403,
+    "admin_download": 200,
+    "editorial_reference": 200,
+    "sales_cross_detail": 404,
+    "sales_cross_preview": 404,
+    "sales_cross_download": 404,
+    "batch": 403,
+    "adjacent_files": 403,
+    "public_resource_mode": 403,
+    "deleted_reference": 404
+  },
+  "settings": {
+    "business": 403,
+    "chunking": {
+      "chunk_overlap": 30,
+      "chunk_size": 300,
+      "separators": [
+        "\n\n",
+        "\n"
+      ]
+    },
+    "system": 200,
+    "summary_model": "9f7e518f-7a20-4c61-89bb-4f3c0394819f"
+  }
+}

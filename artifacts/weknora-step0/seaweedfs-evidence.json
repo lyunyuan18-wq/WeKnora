@@ -1,0 +1,92 @@
+{
+  "started_at": "2026-12-04T04:03:54.933340+00:00",
+  "checks": {
+    "s3_head_bucket": {
+      "status": 200,
+      "bucket": "weknora-seaweedfs-poc",
+      "unsigned_status": 403
+    },
+    "weknora_s3_backend": {
+      "raw_probe": 200,
+      "saved_status": 201,
+      "saved_probe": 200,
+      "id": "61a8caed-cfb3-4058-b112-b5fe7787240b",
+      "endpoint": "http://seaweedfs:8333",
+      "path_style": true,
+      "credentials_redacted": true
+    },
+    "knowledge_base_binding": {
+      "id": "424f5ce3-a725-44ed-bdf9-a41b1fdc519a",
+      "storage_backend_id": "61a8caed-cfb3-4058-b112-b5fe7787240b",
+      "original_kb": "47efbd15-af41-44a3-9760-b13afc219338"
+    },
+    "demo_upload": {
+      "status": 200,
+      "filename": "seaweedfs-demo-040354-82d032.md",
+      "document_id": "e7240155-0920-4c87-b21d-a3f1aba3771c",
+      "key": "weknora-poc/s3/10000/e7240155-0920-4c87-b21d-a3f1aba3771c/1ca1da22-c19f-416d-9750-65993d098c07.md",
+      "sha256": "7866951acb46c5254cef26ccab6584ddedd1219a25222e2b4b01927152c4cccf",
+      "bytes": 153,
+      "new_s3_objects": 1
+    },
+    "async_processing": {
+      "document_id": "e7240155-0920-4c87-b21d-a3f1aba3771c",
+      "states": [
+        "pending",
+        "finalizing",
+        "completed"
+      ],
+      "ready": "completed",
+      "enabled": "enabled",
+      "seconds": 1.67
+    },
+    "preview_and_download": {
+      "viewer_preview": 200,
+      "viewer_download": 403,
+      "owner_download": 200,
+      "returned_original_sha256": "7866951acb46c5254cef26ccab6584ddedd1219a25222e2b4b01927152c4cccf",
+      "download_cache_control": "private, no-store",
+      "redirected": false,
+      "unsigned_s3_get": 403,
+      "content_type": "text/markdown; charset=utf-8"
+    },
+    "qdrant_regression": {
+      "status": 200,
+      "retrieved_document_ids": [
+        "e7240155-0920-4c87-b21d-a3f1aba3771c",
+        "e7240155-0920-4c87-b21d-a3f1aba3771c"
+      ]
+    },
+    "prior_local_document": {
+      "id": "fb942154-97df-47a8-9509-bbc10e8cbf30",
+      "status": 200,
+      "bytes": 120
+    },
+    "membership_revocation": {
+      "role": "contributor",
+      "same_download_path": true,
+      "same_session_token": true,
+      "before": 200,
+      "remove_status": 200,
+      "after": 401,
+      "ms_after_remove_response": 0.0
+    },
+    "disposable_upload": {
+      "status": 200,
+      "filename": "seaweedfs-disposable-040354-82d032.md",
+      "document_id": "1b4af27c-0a7c-4591-b646-5fa9d1aec80b",
+      "key": "weknora-poc/s3/10000/1b4af27c-0a7c-4591-b646-5fa9d1aec80b/1efac8de-1c23-4ac9-8db7-6b433a1a5b29.md",
+      "sha256": "f7cbe6f8c1d5cffab13a81755eefe74d0bb87ae76d8f3a81b0321b78961a5b82",
+      "bytes": 165,
+      "new_s3_objects": 1
+    },
+    "delete_disposable": {
+      "request_status": 200,
+      "document_id": "1b4af27c-0a7c-4591-b646-5fa9d1aec80b",
+      "document_status": 404,
+      "object_status": 404,
+      "seconds": 0.66
+    }
+  },
+  "completed_at": "2026-12-04T04:04:00.607056+00:00"
+}

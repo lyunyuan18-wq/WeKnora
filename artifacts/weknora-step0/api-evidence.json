@@ -1,0 +1,100 @@
+{
+  "started_at": "2026-12-04T11:33:58.113989+08:00",
+  "base_url": "http://127.0.0.1:18180",
+  "checks": {
+    "health": {
+      "ui_status": 200,
+      "backend_health": 200
+    },
+    "authentication": {
+      "owner_login": 200,
+      "owner_registration": 201,
+      "viewer_membership": "viewer",
+      "viewer_active_tenant": 10000,
+      "membership_in_me": true
+    },
+    "knowledge_base": {
+      "kb_id": "47efbd15-af41-44a3-9760-b13afc219338",
+      "embedding_model_id": "ae61efa1-0691-4311-848f-0c14ed92da1f",
+      "chat_model_id": "043ca0ff-7e71-4910-9bc5-e0a2c7a4f7be"
+    },
+    "upload": {
+      "document_id": "fb942154-97df-47a8-9509-bbc10e8cbf30",
+      "status": 200
+    },
+    "async_index": {
+      "observed_states": [
+        "completed"
+      ],
+      "status": "completed",
+      "enable_status": "enabled",
+      "seconds_during_current_poll": 0.01
+    },
+    "retrieval": {
+      "status": 200,
+      "chunk_ids": [
+        "c80fe0b5-cd48-4d9e-8f3a-3901d71b65c9",
+        "c42dbba6-0c86-4410-b833-9e1896ca03e5"
+      ],
+      "knowledge_ids": [
+        "fb942154-97df-47a8-9509-bbc10e8cbf30",
+        "fb942154-97df-47a8-9509-bbc10e8cbf30"
+      ]
+    },
+    "sse_answer_and_reference": {
+      "status": 200,
+      "session_id": "7682dcea-88b4-4bdf-8582-697ce18b65e5",
+      "event_types": [
+        "agent_query",
+        "tool_call",
+        "tool_result",
+        "references",
+        "answer",
+        "complete"
+      ],
+      "answer": "根据制度，申请应在收到工单后 17 天内提交。",
+      "reference_document_ids": [
+        "fb942154-97df-47a8-9509-bbc10e8cbf30"
+      ]
+    },
+    "viewer_preview": {
+      "status": 200,
+      "bytes": 120,
+      "sha256": "790b9897fc3d8b412ce73c9774f9b11d2fe2ff99dd5940cb9bf1505a500ba7fe",
+      "content_type": "text/markdown; charset=utf-8"
+    },
+    "viewer_download": {
+      "status": 403
+    },
+    "owner_download": {
+      "status": 200,
+      "bytes": 120,
+      "disposition": "attachment; filename=baseline-basil-4187.md"
+    },
+    "owner_edit": {
+      "status": 200
+    },
+    "owner_reparse": {
+      "status": 200,
+      "final_state": "completed",
+      "observed_states": [
+        "pending",
+        "processing",
+        "finalizing",
+        "completed"
+      ],
+      "seconds_during_current_poll": 2.45
+    }
+  },
+  "completed_at": "2026-12-04T11:34:01.066194+08:00",
+  "initial_upload_index": {
+    "observed_states": [
+      "pending",
+      "processing",
+      "completed"
+    ],
+    "status": "completed",
+    "enable_status": "enabled",
+    "seconds_during_current_poll": 4.89
+  }
+}

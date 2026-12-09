@@ -1,0 +1,5 @@
+# 本地生成,不入库
+models.json
+.env
+minidemo
+*.exe

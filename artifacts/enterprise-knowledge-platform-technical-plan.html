@@ -1,0 +1,1298 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>企业统一知识库平台 · 技术方案</title>
+<style>
+:root{
+  color-scheme: light;
+  --paper:#ffffff; --bg:#f1f4f1; --ink:#16292a; --muted:#55665f; --faint:#8b9a95;
+  --green:#1c6655; --green-dk:#14503f; --green-lt:#e9f3ec; --green-bd:#a9c6b6;
+  --line:#dde6df; --line-2:#eef3ef;
+  --blue:#285372; --blue-lt:#eef4f9; --blue-bd:#c8dae6;
+  --amber:#8a5a12; --amber-lt:#fdf5e5; --amber-bd:#e8ce9a;
+  --rose:#8c2f39; --rose-lt:#fdeef0; --rose-bd:#eab8bf;
+  --violet:#5b3f86; --violet-lt:#f4f1fb; --violet-bd:#cec1e5;
+  --mono:Consolas,"Cascadia Mono","SFMono-Regular",Menlo,monospace;
+  font-family:Inter,"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;
+  line-height:1.72;color:var(--ink);background:var(--bg);
+}
+*{box-sizing:border-box}
+body{margin:0}
+h1,h2,h3,h4,p,ul,ol,figure,table{margin:0}
+h1,h2,h3,h4{line-height:1.3}
+a{color:var(--green);text-underline-offset:.24em}
+a:hover{text-decoration-thickness:2px}
+a:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+code,.mono{font-family:var(--mono);font-size:.88em}
+.wrap{width:min(1180px,calc(100% - 64px));margin-inline:auto}
+
+/* ---------- hero ---------- */
+.hero{background:linear-gradient(160deg,#142d2c 0%,#1c4a41 62%,#215a4c 100%);color:#f3faf5}
+.hero .wrap{padding:52px 0 0}
+.document-type{color:#a9dbc2;font-size:.82rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+h1{margin:14px 0 0;font-size:clamp(2rem,4.6vw,3.4rem);letter-spacing:-.035em;max-width:20ch}
+.hero .lead{max-width:44em;color:#dbeae0;font-size:clamp(1rem,1.7vw,1.14rem);margin-top:16px}
+.hero-meta{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:26px;padding-top:20px;border-top:1px solid rgba(255,255,255,.16)}
+.hero-meta div{font-size:.83rem;color:#b9d3c5}
+.hero-meta b{display:block;color:#eaf5ee;font-weight:600;font-size:.92rem}
+.metrics{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1px;background:rgba(255,255,255,.14);margin-top:30px}
+.metric{background:linear-gradient(160deg,#142d2c,#1a4139);padding:16px 18px 17px}
+.metric b{display:block;font-size:1.42rem;font-weight:750;letter-spacing:-.02em;color:#fff}
+.metric span{display:block;font-size:.78rem;color:#a9c8b8;margin-top:3px;line-height:1.45}
+
+/* ---------- nav ---------- */
+.nav{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(9px);border-bottom:1px solid var(--line)}
+.nav ul{display:flex;flex-wrap:wrap;gap:2px 4px;list-style:none;padding:9px 0;margin:0}
+.nav a{display:block;padding:5px 9px;border-radius:6px;font-size:.83rem;font-weight:600;color:var(--muted);text-decoration:none;white-space:nowrap}
+.nav a:hover{background:var(--green-lt);color:var(--green-dk)}
+.nav a b{font-variant-numeric:tabular-nums;color:var(--faint);font-weight:700;margin-right:4px}
+.nav a:hover b{color:var(--green)}
+
+/* ---------- sections ---------- */
+main{padding:30px 0 60px}
+section{background:var(--paper);border:1px solid var(--line);border-radius:14px;margin-bottom:22px;padding:clamp(20px,3.2vw,40px);scroll-margin-top:62px}
+.sec-head{display:flex;gap:16px;align-items:flex-start;margin-bottom:22px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.sec-num{flex:0 0 auto;width:38px;height:38px;border-radius:9px;background:var(--green);color:#fff;display:grid;place-items:center;font-weight:750;font-size:.95rem;font-variant-numeric:tabular-nums}
+h2{font-size:clamp(1.32rem,2.7vw,1.85rem);letter-spacing:-.018em}
+.sec-head .takeaway{margin-top:7px;color:var(--muted);font-size:.95rem;max-width:62em}
+h3{font-size:1.06rem;margin:26px 0 10px;padding-left:11px;border-left:3px solid var(--green)}
+h3:first-of-type{margin-top:20px}
+h4{font-size:.94rem;margin:18px 0 7px;color:var(--green-dk)}
+p+p{margin-top:11px}
+ul,ol{margin:11px 0 0;padding-left:1.35em}
+li+li{margin-top:5px}
+.reading{max-width:62em}
+.reading p{color:#243a38}
+
+/* ---------- grids & cards ---------- */
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card{border:1px solid var(--line);border-radius:10px;padding:15px 16px;background:var(--paper)}
+.card h4{margin:0 0 5px;font-size:.95rem;color:var(--ink);border:0;padding:0}
+.card p{font-size:.89rem;color:var(--muted);margin-top:3px}
+.card .k{font-size:.75rem;color:var(--green);font-weight:700;letter-spacing:.04em}
+.card.b{border-color:var(--blue-bd);background:var(--blue-lt)}
+.card.b .k{color:var(--blue)}
+.card.r{border-color:var(--rose-bd);background:var(--rose-lt)}
+.card.r .k{color:var(--rose)}
+.card.a{border-color:var(--amber-bd);background:var(--amber-lt)}
+.card.a .k{color:var(--amber)}
+.card.v{border-color:var(--violet-bd);background:var(--violet-lt)}
+.card.v .k{color:var(--violet)}
+.card.g{border-color:var(--green-bd);background:var(--green-lt)}
+
+/* ---------- decisions ---------- */
+.decision{border:1px solid var(--green-bd);border-left:4px solid var(--green);border-radius:9px;padding:14px 16px;background:#fbfdfb}
+.decision .q{font-weight:700;font-size:.97rem;margin-bottom:5px}
+.decision .w{font-size:.87rem;color:var(--muted)}
+.decision .w b{color:var(--ink);font-weight:600}
+.decision .rec{margin-top:8px;font-size:.87rem;color:var(--green-dk)}
+.decision .rec::before{content:"建议　";font-weight:700;color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl-wrap{overflow-x:auto;margin-top:14px;border:1px solid var(--line);border-radius:10px}
+table.tbl{width:100%;border-collapse:collapse;font-size:.87rem;min-width:640px}
+table.tbl th{background:#f4f8f5;text-align:left;font-weight:700;padding:9px 13px;border-bottom:1.5px solid var(--line);color:var(--green-dk);white-space:nowrap;font-size:.83rem}
+table.tbl td{padding:8px 13px;border-bottom:1px solid var(--line-2);vertical-align:top}
+table.tbl tbody tr:last-child td{border-bottom:0}
+table.tbl tbody tr:nth-child(even){background:#fafcfb}
+table.tbl td code{color:var(--violet);font-size:.85em}
+table.tbl .c{text-align:center}
+table.tbl td.nw{white-space:nowrap}
+.tag{display:inline-block;font-size:.7rem;font-weight:700;padding:1px 7px;border-radius:4px;border:1px solid;letter-spacing:.02em;white-space:nowrap}
+.tag.reuse{color:var(--green);border-color:var(--green-bd);background:var(--green-lt)}
+.tag.mod{color:var(--amber);border-color:var(--amber-bd);background:var(--amber-lt)}
+.tag.add{color:var(--blue);border-color:var(--blue-bd);background:var(--blue-lt)}
+.tag.cut{color:var(--rose);border-color:var(--rose-bd);background:var(--rose-lt)}
+.tag.violet{color:var(--violet);border-color:var(--violet-bd);background:var(--violet-lt)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.dot.ok{background:#2f9e6f}
+.dot.wait{background:#d99a2b}
+.dot.risk{background:#c04a56}
+.dot.info{background:#3f7ba6}
+
+/* ---------- callouts ---------- */
+.note{display:flex;gap:11px;border-radius:9px;padding:12px 15px;margin-top:16px;font-size:.89rem;border:1px solid var(--line);background:var(--wash,#f7faf7)}
+.note .tag{flex:0 0 auto;margin-top:1px}
+.note p{margin:0}
+.note.ok{border-color:var(--green-bd);background:var(--green-lt)}
+.note.warn{border-color:var(--amber-bd);background:var(--amber-lt)}
+.note.bad{border-color:var(--rose-bd);background:var(--rose-lt)}
+.note.info{border-color:var(--blue-bd);background:var(--blue-lt)}
+
+/* ---------- figures ---------- */
+figure{margin:22px 0 0}
+.fig-frame{border:1px solid var(--line);border-radius:11px;background:#fff;padding:14px;overflow:hidden}
+.fig-frame img{display:block;width:100%;height:auto}
+figcaption{margin-top:9px;font-size:.85rem;color:var(--muted)}
+figcaption b{color:var(--ink);font-weight:700}
+figcaption .no{color:var(--green);font-weight:700}
+
+/* ---------- misc ---------- */
+.kv{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:0}
+.kv li{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;padding:9px 0;border-top:1px solid var(--line-2)}
+.kv li:first-child{border-top:0}
+.kv b{font-size:.89rem}
+.kv span{font-size:.89rem;color:var(--muted)}
+.formula{font-family:var(--mono);font-size:.85rem;line-height:2;background:#f7faf7;border:1px solid var(--line);border-left:3px solid var(--green);border-radius:8px;padding:14px 18px;margin-top:14px;overflow-x:auto;white-space:pre}
+.formula b{color:var(--green)}
+.flow{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-top:12px}
+.flow .step{background:var(--green-lt);border:1px solid var(--green-bd);border-radius:7px;padding:5px 11px;font-size:.81rem;color:var(--green-dk);font-weight:600}
+.flow .arrow{color:var(--faint);font-weight:700}
+.glossary{font-size:.87rem}
+.glossary td:first-child{white-space:nowrap;font-weight:600}
+footer{border-top:1px solid var(--line);padding:20px 0 40px;font-size:.82rem;color:var(--muted)}
+footer p+p{margin-top:7px}
+footer a{font-weight:600}
+
+@media (max-width:1000px){
+  .metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .g3{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:680px){
+  .wrap{width:calc(100% - 32px)}
+  .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .g2,.g3,.g4{grid-template-columns:1fr}
+  .kv li{grid-template-columns:1fr;gap:2px}
+  .nav{position:static}
+  .sec-head{gap:12px}
+}
+@media print{
+  @page{size:A4;margin:12mm}
+  :root{background:#fff;font-size:9.6pt}
+  .wrap{width:100%}
+  .nav{display:none}
+  .hero{background:#fff;color:var(--ink);border-bottom:2px solid var(--green)}
+  .hero .lead,.hero-meta div{color:var(--muted)}
+  .hero-meta{border-top:1px solid var(--line)}
+  .metric{background:#f4f8f5;border:1px solid var(--line)}
+  .metric b{color:var(--green-dk)}
+  .metric span{color:var(--muted)}
+  main{padding:10px 0 0}
+  section{border:0;border-radius:0;padding:0 0 14px;margin:0 0 14px;break-inside:auto}
+  .sec-head{break-after:avoid}
+  h2,h3,h4,figcaption,.tbl-wrap,.note,.decision,.card,.formula,.fig-frame{break-inside:avoid}
+  .tbl-wrap{overflow:visible}
+  table.tbl{min-width:0;font-size:8.6pt}
+  .fig-frame{padding:6px}
+  .g3,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  a{color:inherit;text-decoration:none}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="document-type">技术方案 · 评审稿 V1.0</p>
+    <h1>企业统一知识库平台</h1>
+    <p class="lead">以 WeKnora 为二开基础，把企业制度、流程、产品与项目资料收敛为拥有统一标识、不可变版本与授权证据的知识资产，通过统一的权限判定点向员工门户、业务应用与智能体提供可核验的检索与问答。</p>
+    <div class="hero-meta">
+      <div>需求基线<b>产品需求说明书 V1.0 评审稿</b></div>
+      <div>源码基线<b>WeKnora 0.9.1 · 2936e4404</b></div>
+      <div>技术口径<b>Go 主服务 · 深度二开</b></div>
+      <div>工期口径<b>5 个工作日纯方案</b></div>
+      <div>本文定位<b>决策与评审文档</b></div>
+    </div>
+    <div class="metrics">
+      <div class="metric"><b>8</b><span>件套 · 每个模型缺一不算完成</span></div>
+      <div class="metric"><b>14</b><span>项已核实的源码事实（F-01~F-14）</span></div>
+      <div class="metric"><b>9 + 8</b><span>改造 R-01~R-09 · 新增 A-01~A-08</span></div>
+      <div class="metric"><b>12</b><span>条读路径判定点 P1~P12</span></div>
+      <div class="metric"><b>8</b><span>处二开风险集中的核心文件</span></div>
+      <div class="metric"><b>60s</b><span>撤权阻断验收口径目标</span></div>
+    </div>
+  </div>
+</header>
+
+<div class="nav">
+  <div class="wrap">
+    <ul>
+      <li><a href="#summary"><b>01</b>摘要与评审请求</a></li>
+      <li><a href="#background"><b>02</b>背景与痛点</a></li>
+      <li><a href="#baseline"><b>03</b>现状基线</a></li>
+      <li><a href="#architecture"><b>04</b>总体架构</a></li>
+      <li><a href="#stack"><b>05</b>技术选型</a></li>
+      <li><a href="#boundary"><b>06</b>二开边界</a></li>
+      <li><a href="#model-asset"><b>07</b>模型 A 资产与版本</a></li>
+      <li><a href="#model-authz"><b>08</b>模型 B 权限判定</a></li>
+      <li><a href="#model-revoke"><b>09</b>模型 C 撤权传播</a></li>
+      <li><a href="#flow"><b>10</b>关键流程时序</a></li>
+      <li><a href="#nfr"><b>11</b>非功能需求</a></li>
+      <li><a href="#roadmap"><b>12</b>实施与验收</a></li>
+      <li><a href="#risk"><b>13</b>风险与待拍板</a></li>
+      <li><a href="#glossary"><b>14</b>术语表</a></li>
+    </ul>
+  </div>
+</div>
+
+<div class="wrap">
+<main>
+
+<!-- ============ 01 ============ -->
+<section id="summary" aria-labelledby="summary-h">
+  <header class="sec-head">
+    <span class="sec-num">01</span>
+    <div>
+      <h2 id="summary-h">摘要与评审请求</h2>
+      <p class="takeaway">结论：走「深度二开 WeKnora」路线是可行的，但成立的前提是权限判定与撤权传播两条链路在 Day 1 收口；本文请评审四项决策，其中第 2、3 项直接决定后续 4 天的工作范围。</p>
+    </div>
+  </header>
+
+  <div class="reading">
+    <p>本方案把「企业知识库」从<b>文档检索工具</b>重新定义为<b>受治理的知识资产服务</b>。三件事必须同时成立，缺一则平台不成立：</p>
+  <ol>
+    <li><b>资产与版本分离</b> —— 加工完成不等于允许对外。发布由单事务指针切换，切换前上一版本始终是唯一生效版本。</li>
+    <li><b>统一权限判定点</b> —— 12 条读路径全部经过同一个 PDP，判定是九项交集，只能让集合变小，任何「OR」或「兜底放开」都是缺陷。</li>
+    <li><b>撤权可传播、可验收</b> —— 逻辑失效优先、物理清理异步，权威状态提交后 PDP 立即拒绝，派生数据清理允许滞后但不允许泄露。</li>
+    </ol>
+    <p>相比现状，这三件事都不是「加个功能」，而是<strong>改写语义</strong>：WeKnora 现状把 <code>EnableStatus = enabled</code> 当作可服务标志，把库级 RBAC 当作授权，把 24 小时预签名当作原文访问。这些在个人使用场景成立，在企业场景下都是缺陷。改造集中在 <code>types / knowledge_process / datasource_replace / session_knowledge_qa / knowledgebase_search / handler / s3 / task</code> <b>八处核心文件</b>，这是二开风险与工时的主来源，也是本方案不承诺「配置化接入」的原因。</p>
+  </div>
+
+  <h3>本文与 Day 1 定稿稿的关系</h3>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th>文档</th><th>定位</th><th>读者</th><th>本文是否重复</th></tr></thead>
+      <tbody>
+        <tr><td class="nw"><b>本文 · 技术方案</b></td><td>决策与评审文档：结论、图示、边界、风险、待拍板项</td><td>决策层、架构评审、研发负责人</td><td>—</td></tr>
+        <tr><td><b>Day 1 定稿稿</b>（<code>企业统一知识库平台-技术方案-Day1-模型与边界定稿.md</code>）</td><td>详细设计稿：DDL、伪代码、判定点行号、幂等键、AC 映射</td><td>研发、测试</td><td>不重复，仅引用</td></tr>
+        <tr><td><b>Go 语言选型调研报告</b></td><td>选型依据与被否决方案、FR 差异矩阵、PoC 计划</td><td>决策层、架构评审</td><td>仅结论</td></tr>
+        <tr><td><b>文档级权限最小二开 SPEC</b></td><td>已落地工作线的实施与验收规范（11 账号 / 7 样本 / 步骤 0~7）</td><td>研发、测试</td><td>仅进展</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>需要评审拍板的四项</h3>
+  <div class="grid g2" style="margin-top:12px">
+    <div class="decision">
+      <div class="q">决策 1 · 是否批准「深度二开 WeKnora」路线</div>
+      <p class="w"><b>备选：</b>保留 Go 选型，仅选择性复用检索、任务与追踪模块，自建资产治理与授权层。切换条件是「底层组件可用，但治理链路需大幅改造」。</p>
+      <p class="rec">批准深度二开。理由：改造成本集中在 8 处核心文件而非全库重写，且 WeKnora 已实现解析编排、任务框架、混合检索与可观测导出四段骨架。</p>
+    </div>
+    <div class="decision">
+      <div class="q">决策 2 · 撤权 60 秒口径是否为硬验收指标</div>
+      <p class="w"><b>现状：</b>60s 是 PRD 建议基线，本方案<b>不承诺实测达标</b>——实测口径、样本数与并发条件在 Day 5 定义，数值待 PoC 校准。</p>
+      <p class="rec">先按「目标值 + 不达标可解释」处理。若评审要求硬承诺，则须同步接受 Day 5 延期。</p>
+    </div>
+    <div class="decision">
+      <div class="q">决策 3 · 首期是否保留 IM / Widget / Agent 入口</div>
+      <p class="w"><b>依赖：</b>P8~P12 是否在现有代码中已有独立鉴权，属源码精读待核定项，是当前最高优先级。任何一处未收口到 PDP，撤权链路即不完整。</p>
+      <p class="rec">首期一律裁剪，不保留直答入口；待 P8~P12 勾销后再评估启用。</p>
+    </div>
+    <div class="decision">
+      <div class="q">决策 4 · PoC 数据是否后置校准</div>
+      <p class="w"><b>影响：</b>涉及预签名短时效定值、检索 P95、撤权达标值、缓存与拒答阈值等全部数值。</p>
+      <p class="rec">后置校准。5 天档出完整方案，PoC 在 Day 5 之后单独排期，不阻塞设计收口。</p>
+    </div>
+  </div>
+
+  <div class="note warn">
+    <span class="tag cut">口径声明</span>
+    <p>本文所有「已证实」结论均来自本轮源码核查（见<a href="#appendix">附录 A</a>）；凡属未核实项一律显式标注「待核定」「待 PoC」，<b>不以静态结论冒充运行验收</b>。本轮已完成的运行验收证据另见第 12 节的当前进度。</p>
+  </div>
+</section>
+
+<!-- ============ 02 ============ -->
+<section id="background" aria-labelledby="background-h">
+  <header class="sec-head">
+    <span class="sec-num">02</span>
+    <div>
+      <h2 id="background-h">项目背景与业务痛点</h2>
+      <p class="takeaway">结论：六个痛点中，前三个是「资产治理」问题，后三个是「授权」问题。平台机制逐条对应，不做与痛点无关的功能。</p>
+    </div>
+  </header>
+
+  <div class="reading">
+    <p>企业知识分散在文档系统、共享目录、业务系统和数据平台。HR、财务等部门需要向员工解释制度和流程，业务应用和智能体也需要调用相同知识。各场景分别采集与维护资料时，同一制度容易出现多个副本；制度发布、权限调整或来源撤回后，各入口也容易出现不同步。</p>
+    <p>建设企业统一知识库平台，由业务知识负责人（Owner）维护权威来源、可见范围、版本和有效期。平台将资料转化为拥有统一标识的知识资产，通过知识域和授权场景视图向多个入口提供服务。以差旅制度为例，员工门户和财务助手可引用<b>同一资产的有效版本</b>，各自按场景和员工权限返回适用条款。</p>
+  </div>
+
+  <div class="grid g3" style="margin-top:22px">
+    <div class="card"><div class="k">痛点 01</div><h4>重复建库</h4><p>多个场景反复采集、切片、索引同一批文档，接入和持续维护的成本随场景增加。</p></div>
+    <div class="card"><div class="k">痛点 02</div><h4>制度口径分叉</h4><p>同一政策的旧版、副本和待审新版并存，员工难以判断哪条规则当前有效。</p></div>
+    <div class="card"><div class="k">痛点 03</div><h4>复杂文档丢失上下文</h4><p>扫描件、跨页表格和图片的结构容易在解析切片后丢失，审批条件和表格数据难以一起检索。</p></div>
+    <div class="card r"><div class="k">痛点 04</div><h4>源权限未贯穿</h4><p>文档入口受限时，切片、索引、缓存、引用或模型上下文仍可能暴露敏感内容。</p></div>
+    <div class="card r"><div class="k">痛点 05</div><h4>答案依据难核验</h4><p>生成答案缺少有效版本、对应条款和原文位置。证据不足或规则冲突时，员工难以判断能否采用。</p></div>
+    <div class="card r"><div class="k">痛点 06</div><h4>更新与纠错缺少闭环</h4><p>资料没有明确负责人和失效期限。员工发现过期口径后，反馈难以回到修订、发布和复测流程。</p></div>
+  </div>
+
+  <h3>痛点 → 平台机制 对照</h3>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th>痛点</th><th>平台机制</th><th>落地位置</th><th>验收用例</th></tr></thead>
+      <tbody>
+        <tr><td>重复建库</td><td>全局唯一 <code>asset_id</code> + 场景视图只存引用（不复制正文 / 切片 / 向量）</td><td class="nw"><code>knowledge_asset</code> / <code>scene_view_asset</code></td><td class="nw">AC-01</td></tr>
+        <tr><td>制度口径分叉</td><td>不可变版本 + 单事务指针切换，同一资产最多一个已发布有效版本</td><td class="nw"><code>knowledge_version</code> / 发布编排器</td><td class="nw">AC-04 / AC-09</td></tr>
+        <tr><td>复杂文档丢失上下文</td><td>结构化解析契约（页码 / 表格位置 / 图片子块）+ 多模态描述</td><td class="nw">外部解析引擎 / 多模态阶段</td><td class="nw">AC-06</td></tr>
+        <tr><td>源权限未贯穿</td><td>统一 PDP + 九项交集判定，12 条读路径强制收口</td><td class="nw"><code>internal/application/service/authz/</code></td><td class="nw">AC-02 / AC-07</td></tr>
+        <tr><td>答案依据难核验</td><td>证据不足即拒答；引用带 asset / version / chunk / 生效期，点击重鉴权</td><td class="nw">问答流水线 / <code>citation</code></td><td class="nw">AC-07 / AC-08</td></tr>
+        <tr><td>更新与纠错缺少闭环</td><td>Owner 审核 + 有效期 + 冲突裁决 + 反馈任务回流发布</td><td class="nw">治理工作流 / <code>feedback_task</code></td><td class="nw">AC-12</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============ 03 ============ -->
+<section id="baseline" aria-labelledby="baseline-h">
+  <header class="sec-head">
+    <span class="sec-num">03</span>
+    <div>
+      <h2 id="baseline-h">现状基线（As-is）</h2>
+      <p class="takeaway">结论：现状的授权粒度是「知识库级 RBAC」，发布语义是「索引收尾即 enabled」，访问语义是「24 小时预签名直链」—— 三者共同构成企业场景的结构性缺口。</p>
+    </div>
+  </header>
+
+  <div class="reading">
+    <p>本节结论来自对 WeKnora 0.9.1 的逐文件核查，每条都给出可复核的源码位置。完整的 F-01~F-14 见<a href="#appendix">附录 A</a>，此处只列对架构决策有直接影响的事实。</p>
+  </div>
+
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th>#</th><th>现状事实</th><th>源码位置</th><th>对企业场景的影响</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="nw"><b>F-01</b></td>
+          <td><code>Knowledge</code> 是单体实体：<code>ID / TenantID / KnowledgeBaseID / ParseStatus / EnableStatus / Metadata(JSON) / CustomMetadata / DeletedAt</code>。无独立资产表、无不可变版本表</td>
+          <td class="nw"><code>internal/types/knowledge.go:168-251</code></td>
+          <td>无法表达「同一资产的 V1 / V2 并存」，也无法表达「资产指针 → 当前版本」</td>
+        </tr>
+        <tr>
+          <td class="nw"><b>F-02</b></td>
+          <td><code>ParseStatus</code> 取值为 pending / processing / finalizing / completed / failed / deleting / cancelled</td>
+          <td class="nw"><code>internal/types/knowledge.go:46-72</code></td>
+          <td>这是<b>加工状态</b>，不含草稿 / 待审 / 已发布 / 已过期 / 已撤回</td>
+        </tr>
+        <tr>
+          <td class="nw"><b>F-04/05</b></td>
+          <td>索引收尾直接把 <code>EnableStatus</code> 置为 <code>enabled</code>；判断「已处理」的条件是 <code>EnableStatus || StorageSize&gt;0 || ProcessedAt != nil</code></td>
+          <td class="nw"><code>internal/application/service/knowledge_process.go:165,296,506,419</code></td>
+          <td><b>核心缺口</b>：加工完成 = 可服务。V2 部分索引或待审时，无法保证 V1 仍是唯一默认版本</td>
+        </tr>
+        <tr>
+          <td class="nw"><b>F-07</b></td>
+          <td>数据源替换 = 先 <code>planKnowledgeDelete</code> 软删旧行 → INSERT 新行 → <b>提交后才</b>执行删除级联</td>
+          <td class="nw"><code>internal/application/service/knowledge_datasource_replace.go:44-50,69-126</code></td>
+          <td>替换语义是「旧行退休 + 新行立即可发现」，而新行解析仍异步 → 存在提前可见与「无已发布版本」空窗</td>
+        </tr>
+        <tr>
+          <td class="nw"><b>F-08/09</b></td>
+          <td>权限检查为 <code>kbReadPermissions(...).Check(kb.ID, kb.TenantID, OrgRoleViewer)</code>；handler 层为库级 RBAC + 资源归属</td>
+          <td class="nw"><code>session_knowledge_qa.go:70-146</code> · <code>handler/knowledge.go:121-217</code></td>
+          <td>权限粒度是<b>知识库级角色</b>，不是源系统文件 ACL。同一库内的密级与场景差异无法表达</td>
+        </tr>
+        <tr>
+          <td class="nw"><b>F-10</b></td>
+          <td><code>params.KnowledgeIDs</code> 分别下推到向量路与关键词路；注释明确 <code>GetKnowledgeBaseByIDs</code> 为 tenant-agnostic，授权在别处判定</td>
+          <td class="nw"><code>knowledgebase_search.go:228-247,328,545,575</code></td>
+          <td><b>好消息</b>：已有按文档 ID 限定的过滤通道，正是权限下推的落点；但当前条件由请求方给定</td>
+        </tr>
+        <tr>
+          <td class="nw"><b>F-11</b></td>
+          <td><code>GetFileURL</code> 使用 <code>s3.WithPresignExpires(24 * time.Hour)</code></td>
+          <td class="nw"><code>internal/application/service/file/s3.go:384-403</code></td>
+          <td>撤权后旧链接仍可取原文 —— AC-03 的旁路</td>
+        </tr>
+        <tr>
+          <td class="nw"><b>F-12/14</b></td>
+          <td><code>config/config.yaml</code> 中 <code>fallback_strategy: "model"</code></td>
+          <td class="nw"><code>config/config.yaml:16</code> · <code>session_knowledge_qa.go:90-93</code></td>
+          <td>仓库默认「模型兜底」，与「证据不足应拒答」直接冲突</td>
+        </tr>
+        <tr>
+          <td class="nw"><b>F-13</b></td>
+          <td>Asynq 多 Server（core / postProcess / enrichment / maintenance / shared / wiki）+ <code>DeadLetterRepo</code> + 重试退避，但<b>无 epoch / fencing</b></td>
+          <td class="nw"><code>internal/router/task.go:25-51,73-134</code></td>
+          <td>撤权后旧任务可复活可见性 —— 必须补 fencing</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>三条结构性矛盾</h3>
+  <div class="grid g3" style="margin-top:12px">
+    <div class="card r">
+      <div class="k">矛盾 A</div><h4>加工态 = 发布态</h4>
+      <p>系统用 <code>ParseStatus</code> 一个字段同时表达「解析到哪一步」和「能不能对外」。企业场景需要两个正交状态：<code>index_status</code> 与 <code>review_state</code>。</p>
+    </div>
+    <div class="card r">
+      <div class="k">矛盾 B</div><h4>库级权限 = 文件级权限</h4>
+      <p>源系统里同一知识库的文件可以有不同密级、不同 ACL、有效期。库级 RBAC 无法表达，PDP 必须引入源 ACL 快照并做交集。</p>
+    </div>
+    <div class="card r">
+      <div class="k">矛盾 C</div><h4>入口有权限 ≠ 内容有权限</h4>
+      <p>入口（知识库、工作区）受限时，切片、向量、缓存、引用、模型上下文仍可能暴露敏感内容。授权必须下沉到判定点，而不是入口。</p>
+    </div>
+  </div>
+
+  <div class="note info">
+    <span class="tag violet">六项待核定</span>
+    <p>以下六项本轮<b>未覆盖</b>，须在源码精读中逐项勾销：① 问答 / 检索缓存的实现位置与键构成；② 会话历史引用与上下文复用是否重新查权限；③ 引用定位接口是否独立重鉴权；④ MCP / IM / Widget / Agent 工具入口是否共用同一判定链路；⑤ 派生数据（摘要 / FAQ / 图谱 / Wiki）的落库表与索引写入点；⑥ 审计日志字段是否含 query 正文。<b>核定为「已有但不符合」计入改造，「没有」计入新增</b>；未勾销则第 4、6 两件套不成立。</p>
+  </div>
+</section>
+
+<!-- ============ 04 ============ -->
+<section id="architecture" aria-labelledby="architecture-h">
+  <header class="sec-head">
+    <span class="sec-num">04</span>
+    <div>
+      <h2 id="architecture-h">总体技术架构</h2>
+      <p class="takeaway">结论：架构上新增两样东西 —— 横切全链路的 PDP，和以资产 / 版本为中心的治理层。存储职责严格分离：PostgreSQL 是唯一权威，其余皆为可重建派生。</p>
+    </div>
+  </header>
+
+  <div class="reading">
+    <p>以 WeKnora 为二开基础，使用 Go 承载知识接入、异步加工、资产治理和在线知识服务，复用文档处理、队列和检索能力。企业平台统一管理来源、资产、不可变版本和切片的关系，不同应用通过场景视图引用同一资产，保持来源、版本与权限一致。</p>
+  </div>
+
+  <figure>
+    <div class="fig-frame"><img src="plan-media/p1-target-architecture.png" alt="企业统一知识库平台目标架构图：接入层、平台层、PDP 横切、撤权链路、数据基础设施与外部平台"></div>
+    <figcaption><span class="no">图 1</span>　<b>企业统一知识库平台目标架构</b> —— 蓝色为横切全链路的统一权限判定点 PDP，紫色为撤权传播六段链路，红色虚线为首期裁剪的隔离区。</figcaption>
+  </figure>
+
+  <h3>六条设计原则</h3>
+  <div class="grid g3" style="margin-top:12px">
+    <div class="card g"><div class="k">原则 01</div><h4>内容与权限解耦</h4><p>资产 / 版本表只存内容与治理状态；权限权威状态单独存 <code>asset_authz_state</code>，撤权时只改一处。</p></div>
+    <div class="card g"><div class="k">原则 02</div><h4>单一事实源</h4><p>PostgreSQL 为权威；Qdrant、缓存、对象存储、会话均为派生，<b>只可滞后、不可领先</b>。</p></div>
+    <div class="card g"><div class="k">原则 03</div><h4>不可变版本</h4><p><code>knowledge_version</code> 一经发布不可修改，更新只能新建版本。</p></div>
+    <div class="card g"><div class="k">原则 04</div><h4>派生继承</h4><p>每个 chunk 与索引 payload 携带 <code>asset_id + version_id + authz_epoch</code>，任何读路径可离线判定陈旧。</p></div>
+    <div class="card g"><div class="k">原则 05</div><h4>场景只存引用</h4><p><code>scene_view_asset</code> 只存 asset 引用与过滤策略，不复制正文 / 切片 / 向量。</p></div>
+    <div class="card g"><div class="k">原则 06</div><h4>判定只收窄</h4><p>九项交集，源 ACL 是上界，平台补充条件只能让集合变小。</p></div>
+  </div>
+
+  <h3>职责边界</h3>
+  <dl class="kv">
+    <li><b>知识生产与发布</b><span>来源同步或人工提交触发后台处理。外部解析返回结构和位置，Go 完成清洗、去重及切片。新版本经审核和索引完整性校验后切换生效。审批未完成或索引失败期间，上一有效版本继续服务。</span></li>
+    <li><b>授权检索与生成问答</b><span>请求携带员工身份和场景，平台取源权限、知识域、场景授权、密级和有效版本的交集，约束关键词与向量召回。授权切片才可用于模型上下文。证据不足时明确拒答，规则冲突时说明冲突或转人工。原文引用在打开时重新鉴权。</span></li>
+    <li><b>权威记录与派生索引</b><span>PostgreSQL 保存资产、权限和发布状态，SeaweedFS 保存受控原件，Qdrant 提供可重建的检索索引，Redis / Asynq 驱动后台任务。资产撤回或源权限收紧时，检索、缓存和可复用会话上下文随授权变化失效。</span></li>
+    <li><b>外部平台边界</b><span>统一智能路由转发带身份的知识服务请求，业务任务的多 Agent 编排由统一智能体平台负责。知识库调用多模态解析和模型 API，负责结构化知识加工、证据筛选、引用管理与质量治理。</span></li>
+  </dl>
+</section>
+
+<!-- ============ 05 ============ -->
+<section id="stack" aria-labelledby="stack-h">
+  <header class="sec-head">
+    <span class="sec-num">05</span>
+    <div>
+      <h2 id="stack-h">技术选型与组件分工</h2>
+      <p class="takeaway">结论：选型不是「Go vs Python」一个问题，而是两个独立决策 —— 语言可以定，WeKnora 整体二开是否划算取决于治理链路的改造范围（当前评估：可控）。</p>
+    </div>
+  </header>
+
+  <h3>为什么选 Go + WeKnora</h3>
+  <div class="reading">
+    <p>在文档解析、Embedding、重排、生成模型<b>均由外部 API 提供</b>的前提下，主服务工作集中在资产治理、权限判定、任务调度、索引检索、证据组装与服务接口 —— WeKnora 已用 Go 实现这条链路的主要环节。本轮未发现必须依赖 Python 才能接入的组件。</p>
+    <p>Python 的真实差异点只有三处：模型自托管（WeMM 用 Python / PyTorch / Transformers，可独立部署为 Python 服务）、Langfuse 追踪（Python 有官方 SDK，WeKnora 的 Go 实现用 OpenTelemetry 导出器自行对齐字段约定）、以及各检索后端的 SDK 差异（PG/pgvector、Qdrant、Milvus、Weaviate、Elasticsearch、OpenSearch 六种后端均已核对到 Go 客户端或类型库的实际引用）。</p>
+  </div>
+
+  <div class="note ok">
+    <span class="tag reuse">切换条件</span>
+    <p>只有出现<b>可复现、对首期关键、且 Python SDK 已证实能解决</b>的具体差异时，才调整对应模块的语言。当前无此情形。</p>
+  </div>
+
+  <h3>拟用组件</h3>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th>组件</th><th>版本 / 依据</th><th>承担</th><th>联调重点与风险</th></tr></thead>
+      <tbody>
+        <tr><td class="nw"><b>PostgreSQL</b></td><td class="nw">GORM PG 驱动 v1.6.0</td><td>资产 / 版本 / ACL / 场景视图 / 撤权事件 / 发布记录 / 检索日志 / 引用（权威）</td><td>需明确「索引写入失败或重试时，线上有效版本由谁判定」—— 答案必须是发布事务</td></tr>
+        <tr><td class="nw"><b>Qdrant</b></td><td class="nw">Go 客户端 v1.18.1（实测 1.16.2）</td><td>向量与关键词检索索引（派生）</td><td>需验证中文制度编号 / 近义提问召回质量，以及<b>权限与版本条件在两路都生效</b>；现有关键词接口不能直接作为排序质量达标的证据</td></tr>
+        <tr><td class="nw"><b>SeaweedFS</b>（S3 网关）</td><td class="nw">AWS SDK for Go v2，实测 4.56</td><td>受控原件与版本对象（派生）</td><td>仓库未发现 SeaweedFS 专项验证；现有适配器下载预签名有效期 <b>24 小时</b>，若直链给员工需验证撤权时效</td></tr>
+        <tr><td class="nw"><b>Redis / Asynq</b></td><td class="nw">Asynq v0.26.0</td><td>六池异步任务、重试退避、死信</td><td>需核对外部 API 超时、Worker 重启、部分写入后的幂等性；撤权事件须走高优先级队列</td></tr>
+        <tr><td class="nw"><b>OpenTelemetry / Langfuse</b></td><td class="nw"><code>internal/tracing/langfuse/</code></td><td>链路追踪导出（复用）</td><td>Go 侧靠 OTLP 导出器自行对齐 Langfuse 字段约定；升级后需回归兼容性</td></tr>
+        <tr><td class="nw"><b>外部解析 / 模型</b></td><td class="nw"><code>docparser/http_parser.go</code> · <code>models/api</code></td><td>多模态解析、Embedding、Rerank、生成</td><td><b>解析 API 若只返回纯文本，后端难以可靠还原跨页表格和页码</b> —— 解析契约是 AC-06 的前置</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>存储职责分离</h3>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th>存储</th><th>存什么</th><th>权威性</th><th>撤权时的处置</th></tr></thead>
+      <tbody>
+        <tr><td class="nw"><b>PostgreSQL</b></td><td>资产、版本、ACL 快照、撤权权威状态、发布记录、检索日志、引用、反馈任务</td><td><b>唯一权威</b></td><td>事务内递增 <code>authz_epoch</code>、置 <code>tombstone</code>，立即生效</td></tr>
+        <tr><td class="nw"><b>SeaweedFS</b></td><td>原件快照、版本对象</td><td>派生（可从源重建）</td><td>隔离 / 延迟删除，网关重鉴权</td></tr>
+        <tr><td class="nw"><b>Qdrant</b></td><td>切片、向量、关键词索引与强制过滤字段</td><td>派生</td><td>异步删点；payload <b>不存用户级授权清单</b>，避免批量改写</td></tr>
+        <tr><td class="nw"><b>Redis</b></td><td>问答与检索结果缓存、队列与死信</td><td>派生</td><td>缓存键含 <code>authz_epoch</code>，旧键自然失效</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>被否决的方案</h3>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th>方案</th><th>否决理由</th></tr></thead>
+      <tbody>
+        <tr><td class="nw">Python 作为主后端</td><td>未发现必须依赖 Python 的组件；自托管推理与 Langfuse 可独立为 Python 服务</td></tr>
+        <tr><td class="nw">Milvus / Weaviate / ES / OpenSearch / PG-pgvector</td><td>WeKnora 已全部支持且有 Go 客户端；选定 Qdrant 后投入应集中在权限条件、版本过滤与中文召回调优</td></tr>
+        <tr><td class="nw">Agent 内置调度器</td><td>PRD 的多 Agent 业务编排归统一智能体平台；源码默认每组并发 3、子任务上限 32，属调度参数，不代表实测吞吐</td></tr>
+        <tr><td class="nw">模型自托管（WeMM）</td><td>按当前边界不纳入；若团队负责本地推理则独立部署为 Python 服务</td></tr>
+        <tr><td class="nw">Wiki / 知识图谱（Neo4j）</td><td>FR-019 归 P1，基础检索验收前不启用；启用后派生数据撤权覆盖面显著扩大</td></tr>
+        <tr><td class="nw">网络搜索兜底 / 跨会话长期记忆</td><td>与「证据不足应拒答」冲突；记忆交由全域用户记忆中心</td></tr>
+        <tr><td class="nw">其他 Go 同类方案</td><td>仅作选型参照，企业治理能力未经验证</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="note warn">
+    <span class="tag mod">许可证</span>
+    <p>WeKnora LICENSE 主体 MIT，第三方组件保留原协议（含 Apache-2.0 清单）。闭源交付前须逐项法务核验。</p>
+  </div>
+</section>
+
+<!-- ============ 06 ============ -->
+<section id="boundary" aria-labelledby="boundary-h">
+  <header class="sec-head">
+    <span class="sec-num">06</span>
+    <div>
+      <h2 id="boundary-h">二开边界矩阵</h2>
+      <p class="takeaway">结论：这是「深度二开」而非「配置化接入」。复用检索 / 任务 / 追踪骨架，改造版本与权限语义，新增治理与撤权层，裁剪非权威能力。</p>
+    </div>
+  </header>
+
+  <h3>改造（Modify）—— 风险与工时的主来源</h3>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th>ID</th><th>位置</th><th>改动</th><th>对应</th></tr></thead>
+      <tbody>
+        <tr><td class="nw"><span class="tag mod">R-01</span></td><td class="nw"><code>internal/types/knowledge.go</code></td><td>单体 <code>Knowledge</code> 拆为「资产 + 版本」引用；<code>Metadata.Version(int)</code> 退役，改由 <code>knowledge_version</code> 表管理</td><td class="nw">FR-007 / AC-04</td></tr>
+        <tr><td class="nw"><span class="tag mod">R-02</span></td><td class="nw"><code>knowledge_process.go:165,296,506</code></td><td>取消「索引收尾即 enabled」；改为写 <code>index_status=complete</code> 后由发布编排器判定，只有 publish 事务才切换 <code>current_version_id</code></td><td class="nw">FR-012 / AC-04 / AC-09</td></tr>
+        <tr><td class="nw"><span class="tag mod">R-03</span></td><td class="nw"><code>knowledge_datasource_replace.go</code></td><td>数据源替换由「软删旧 + 插新 + 清理」改为「新建 V(n+1) 待审 + V(n) 保持 current，直至发布原子切换」</td><td class="nw">FR-007 / AC-04 / AC-09</td></tr>
+        <tr><td class="nw"><span class="tag mod">R-04</span></td><td class="nw"><code>session_knowledge_qa.go:70-146</code></td><td><code>resolveKnowledgeBases</code> 之后插入统一 PDP，强制生成 <code>allowed_asset_ids</code>；<code>FallbackStrategy</code> 在权威场景锁为 <code>reject</code>，禁止 model 兜底</td><td class="nw">FR-013 / FR-017 / AC-02 / AC-07</td></tr>
+        <tr><td class="nw"><span class="tag mod">R-05</span></td><td class="nw"><code>knowledgebase_search.go:545,575</code></td><td>两路 <code>KnowledgeIDs</code> 由「请求方入参」改为「PDP 输出的服务端强制条件」；召回后增加二次复核</td><td class="nw">FR-013 / AC-02</td></tr>
+        <tr><td class="nw"><span class="tag mod">R-06</span></td><td class="nw"><code>internal/handler/knowledge.go:145-217</code></td><td><code>validateKnowledgeBaseAccess</code> 保留库级 RBAC 作第一道，之后叠加文档级源 ACL + 密级 + 场景授权交集</td><td class="nw">FR-009 / AC-02</td></tr>
+        <tr><td class="nw"><span class="tag mod">R-07</span></td><td class="nw"><code>internal/application/service/file/s3.go:384-403</code></td><td>预签名由 <code>24 * time.Hour</code> 改为短时效（目标 ≤ 60s，<b>待 PoC 定值</b>）或改为业务网关代理取流、每次重鉴权</td><td class="nw">FR-016 / AC-03</td></tr>
+        <tr><td class="nw"><span class="tag mod">R-08</span></td><td class="nw"><code>internal/router/task.go</code> 及任务 handler</td><td>任务载荷携带 <code>base_authz_epoch</code>，写入 / 启用前比对权威 epoch，落后即丢弃并补偿</td><td class="nw">AC-05</td></tr>
+        <tr><td class="nw"><span class="tag mod">R-09</span></td><td class="nw"><code>config/config.yaml:16</code></td><td><code>fallback_strategy</code> 默认值改为 <code>reject</code>；按场景白名单显式开启其他策略</td><td class="nw">FR-017</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>新增（Add）</h3>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th>ID</th><th>内容</th><th>落点</th><th>对应</th></tr></thead>
+      <tbody>
+        <tr><td class="nw"><span class="tag add">A-01</span></td><td>资产 / 版本 / ACL / 场景视图 / 撤权事件 / 索引记录 / 检索日志 / 引用 / 反馈任务等表</td><td class="nw"><code>migrations/</code> + <code>internal/types/</code> + <code>repository/</code></td><td class="nw">第 07 节</td></tr>
+        <tr><td class="nw"><span class="tag add">A-02</span></td><td><b>统一权限判定点 PDP</b>：<code>Authorize</code> / <code>Reverify</code> / <code>ReverifyOne</code></td><td class="nw"><code>internal/application/service/authz/</code></td><td class="nw">第 08 节</td></tr>
+        <tr><td class="nw"><span class="tag add">A-03</span></td><td>发布编排器：构建 → 校验 → 原子切换 → 回滚</td><td class="nw"><code>internal/application/service/publish/</code></td><td class="nw">第 07 节</td></tr>
+        <tr><td class="nw"><span class="tag add">A-04</span></td><td>撤权分发器：事件 → 逻辑失效 → 派生清理 → 补偿</td><td class="nw"><code>internal/application/service/revocation/</code></td><td class="nw">第 09 节</td></tr>
+        <tr><td class="nw"><span class="tag add">A-05</span></td><td>撤权权威状态与 <code>authz_epoch</code> 单调计数器</td><td class="nw"><code>asset_authz_state</code> 表 + PG 序列</td><td class="nw">第 09 节</td></tr>
+        <tr><td class="nw"><span class="tag add">A-06</span></td><td>对账 / 巡检 Worker：扫 Qdrant、缓存、PG 孤立点</td><td class="nw">挂 <code>maintenance</code> 队列</td><td class="nw">第 09 节</td></tr>
+        <tr><td class="nw"><span class="tag add">A-07</span></td><td>Owner 审核工作流、有效期 / 冲突治理、评测门禁、反馈闭环</td><td class="nw"><code>internal/application/service/governance/</code></td><td class="nw">FR-008 / 010 / 021 / 022</td></tr>
+        <tr><td class="nw"><span class="tag add">A-08</span></td><td>六类标准服务接口与统一错误码</td><td class="nw"><code>internal/handler/</code> + <code>internal/router/</code></td><td class="nw">第 10 节</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>复用（Reuse）与裁剪（Cut）</h3>
+  <div class="grid g2" style="margin-top:12px">
+    <div class="card">
+      <h4>复用（Reuse）</h4>
+      <ul style="margin-top:8px;font-size:.87rem;color:var(--muted)">
+        <li>Qdrant / 关键词 / 多后端检索适配 —— <code>repository/retriever/</code></li>
+        <li>S3 对象读写删 —— <code>service/file/s3.go</code>（仅改 <code>GetFileURL</code>）</li>
+        <li>外部解析 HTTP 协议 —— <code>docparser/http_parser.go</code></li>
+        <li>模型 API 适配 —— <code>internal/models/api</code></li>
+        <li>异步任务框架 —— Asynq 队列、Worker、重试退避、DLQ（需加 fencing）</li>
+        <li>处理阶段日志 —— <code>types/knowledge_span.go</code> 五类阶段</li>
+        <li>可观测导出 —— OTLP → Langfuse</li>
+        <li>前端管理页骨架 —— <code>frontend/src</code> console 框架与角色路由</li>
+      </ul>
+    </div>
+    <div class="card r">
+      <h4>裁剪（Cut）· 首期隔离</h4>
+      <ul style="margin-top:8px;font-size:.87rem;color:var(--muted)">
+        <li>Agent 多步 / 工具 / 技能 / 沙箱 / 浏览器</li>
+        <li>Wiki / 知识图谱（FR-019 归 P1）</li>
+        <li>跨会话长期记忆</li>
+        <li>网站 / 网络搜索兜底</li>
+        <li>IM 频道 / Widget 直接问答（若保留必须接同一 PDP）</li>
+        <li>模型兜底（<code>fallback_strategy</code> → <code>reject</code>）</li>
+      </ul>
+      <p style="margin-top:10px;color:var(--rose);font-weight:600">裁剪理由统一为：防止非权威来源进入正式答案。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 07 ============ -->
+<section id="model-asset" aria-labelledby="model-asset-h">
+  <header class="sec-head">
+    <span class="sec-num">07</span>
+    <div>
+      <h2 id="model-asset-h">核心模型 A · 资产与版本</h2>
+      <p class="takeaway">结论：把「加工状态」与「发布状态」拆成两个正交字段，发布改为单事务指针切换。这两条改动是后续所有权限语义的地基。</p>
+    </div>
+  </header>
+
+  <figure>
+    <div class="fig-frame"><img src="plan-media/p2-asset-version-state.png" alt="版本状态机与发布原子切换图"></div>
+    <figcaption><span class="no">图 2</span>　<b>版本状态机与发布原子切换</b> —— 下半部分对比 As-is 与目标的差距；「加工态 ≠ 发布态」是全部改造的起点。</figcaption>
+  </figure>
+
+  <h3>五个概念</h3>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th>概念</th><th>定义</th><th>载体</th></tr></thead>
+      <tbody>
+        <tr><td class="nw"><b>资产 Asset</b></td><td>全局唯一知识资产，跨场景引用同一 ID。含来源标识、Owner、密级、权威等级、<code>current_version_id</code> 指针</td><td class="nw"><code>knowledge_asset</code></td></tr>
+        <tr><td class="nw"><b>版本 Version</b></td><td>不可变版本，<code>version_no</code> 递增，一经发布不可修改。含内容快照哈希、解析器版本、切片策略版本、审核状态、索引状态、生效期</td><td class="nw"><code>knowledge_version</code></td></tr>
+        <tr><td class="nw"><b>切片 Chunk</b></td><td>版本下的切片段，通过 Qdrant payload 携带强制过滤字段</td><td class="nw">Qdrant points</td></tr>
+        <tr><td class="nw"><b>权限 Permission</b></td><td>源系统 ACL 快照（只收窄不放大）+ 权限权威状态（单调 <code>authz_epoch</code> + tombstone）</td><td class="nw"><code>asset_acl</code> / <code>asset_authz_state</code></td></tr>
+        <tr><td class="nw"><b>场景视图 Scene View</b></td><td>只存资产引用与过滤策略，<b>不复制正文 / 切片 / 向量</b></td><td class="nw"><code>scene_view</code> + <code>scene_view_asset</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>从现有 <code>Knowledge</code> 的迁移映射</h3>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th>现有字段</th><th>目标</th><th>处置</th></tr></thead>
+      <tbody>
+        <tr><td class="nw"><code>ID / TenantID / KnowledgeBaseID</code></td><td class="nw"><code>asset_id / tenant_id / domain_id</code></td><td>KB 归并为知识域，保留映射表</td></tr>
+        <tr><td class="nw"><code>Source / FileHash / FilePath</code></td><td class="nw"><code>source_system + source_object_id</code> / <code>content_hash</code> / <code>content_uri</code></td><td>拆分并规范化</td></tr>
+        <tr><td class="nw"><code>Metadata.Version(int)</code></td><td class="nw"><code>knowledge_version.version_no</code></td><td>退役</td></tr>
+        <tr><td class="nw"><code>ParseStatus</code></td><td class="nw"><code>knowledge_version.index_status</code></td><td>语义收窄为「加工状态」</td></tr>
+        <tr><td class="nw"><code>EnableStatus</code></td><td class="nw"><code>knowledge_asset.state</code> + <code>current_version_id</code></td><td>由发布事务统一切换</td></tr>
+        <tr><td class="nw"><code>DeletedAt</code></td><td class="nw"><code>asset_authz_state.tombstone</code> + <code>state=revoked</code></td><td>逻辑失效优先，物理清理异步</td></tr>
+        <tr><td class="nw"><code>Tags / CustomMetadata</code></td><td>受控元数据字段</td><td>缺必填项阻止发布（FR-005）</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="note info">
+    <span class="tag add">迁移策略</span>
+    <p>双写过渡 → 存量一次性回填 → 校验切片 / 向量数一致 → 切读 → 停写旧模型。<b>回滚点为切读开关。</b>影响月可用性、容量与恢复能力须单列验证，不靠小样本推断。</p>
+  </div>
+
+  <h3>发布事务与校验清单</h3>
+  <div class="flow">
+    <span class="step">BEGIN</span><span class="arrow">→</span>
+    <span class="step">校验 V(n+1) 索引完整性</span><span class="arrow">→</span>
+    <span class="step">校验审核状态与有效期</span><span class="arrow">→</span>
+    <span class="step">current_version_id ← V(n+1)</span><span class="arrow">→</span>
+    <span class="step">V(n) → superseded</span><span class="arrow">→</span>
+    <span class="step">COMMIT</span>
+  </div>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th>切换前校验</th><th>失败处理</th></tr></thead>
+      <tbody>
+        <tr><td>切片数 == 预期数、向量写入数一致、无重复 chunk</td><td>整体回滚，<code>current_version_id</code> 仍指向 V(n)</td></tr>
+        <tr><td><code>authz_epoch</code> 一致</td><td>回滚并提示权限已变更，需重新构建</td></tr>
+        <tr><td>抽样黄金问题通过</td><td>回滚，保留 V(n) 在服</td></tr>
+        <tr><td>审核状态 = approved 且有效期合法</td><td>回滚，停留在 building</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="note ok">
+    <span class="tag reuse">关键不变量</span>
+    <p>数据库层用<b>部分唯一索引</b>保证同一资产最多一个「已发布且有效」版本：<code>uq_one_published_version ON knowledge_version(asset_id) WHERE review_state='approved' AND index_status='complete' AND published_at IS NOT NULL AND effective_to IS NULL</code>。旧引用携带旧 <code>version_id</code>，点击时经 PDP 判为 <code>VERSION_UNAVAILABLE</code> 或 <code>PERMISSION_DENIED</code>。</p>
+  </div>
+
+  <h3>幂等键</h3>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th>操作</th><th>幂等键</th></tr></thead>
+      <tbody>
+        <tr><td>来源同步事件</td><td class="nw"><code>(tenant_id, source_system, source_object_id, src_epoch)</code></td></tr>
+        <tr><td>版本创建</td><td class="nw"><code>(asset_id, version_no)</code> 唯一约束</td></tr>
+        <tr><td>切片 / 向量写入</td><td class="nw"><code>(version_id, chunk_id, index_type, model_id)</code></td></tr>
+        <tr><td>发布切换</td><td class="nw"><code>(asset_id, version_no)</code> + 事务锁</td></tr>
+        <tr><td>撤权事件</td><td class="nw"><code>(event_type, asset_id, principal_id, src_epoch)</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============ 08 ============ -->
+<section id="model-authz" aria-labelledby="model-authz-h">
+  <header class="sec-head">
+    <span class="sec-num">08</span>
+    <div>
+      <h2 id="model-authz-h">核心模型 B · 统一权限判定点 PDP</h2>
+      <p class="takeaway">结论：授权不是入口的一道 RBAC，而是 12 条读路径共同经过的一个判定函数。判定是九项交集，只能收窄，不能放大。</p>
+    </div>
+  </header>
+
+  <figure>
+    <div class="fig-frame"><img src="plan-media/p3-pdp-authorization.png" alt="PDP 统一权限判定点：12 条读路径收口、判定公式、在飞请求复核点"></div>
+    <figcaption><span class="no">图 3</span>　<b>PDP 收口与判定链路</b> —— 左侧 12 条读路径（蓝色已定位待改造、琥珀色待核定），中间三个判定方法，右侧九项交集公式与在飞请求的四处复核点。</figcaption>
+  </figure>
+
+  <h3>判定公式</h3>
+  <div class="formula">Allow(u, s, c) =
+    <b>SourceACL</b>(c.asset_id, u)                        // 源系统文件权限
+  AND <b>SceneGrant</b>(s, c.asset_id)                    // 场景授权视图（只能收窄）
+  AND <b>Clearance</b>(u) ≥ c.classification              // 密级
+  AND <b>DomainScope</b>(s, c.domain_id)                  // 知识域
+  AND c.version.review_state = 'approved'
+  AND c.version.index_status = 'complete'
+  AND c.asset.current_version_id = c.version_id           // 有效版本
+  AND c.effective_from ≤ now() &lt; c.effective_to        // 有效期
+  AND c.authz_epoch = current_authz_epoch(c.asset_id)    // 未撤权
+  AND NOT tombstone(c.asset_id)</div>
+
+  <div class="note bad">
+    <span class="tag cut">核心约束</span>
+    <p>源 ACL 是<b>上界</b>，平台补充的场景授权 / 密级 / 版本 / epoch 只能让集合变小。<b>任何「OR」或「兜底放开」都是缺陷。</b>已明确废弃「库内文件统一继承知识库权限」的错误设计。</p>
+  </div>
+
+  <h3>PDP 接口</h3>
+  <div class="formula">// internal/application/service/authz/pdp.go
+type Decision struct {
+    Allowed         bool
+    AllowedAssetIDs []string   // 供两路检索下推的服务端强制集合
+    EpochSnapshot   int64      // 本次请求采用的 authz epoch 快照
+    ReasonCode      string     // 对齐 PRD 9.5
+}
+func (p *PDP) Authorize(ctx, u User, s Scene, q Query) (Decision, error)   // 请求入口一次
+func (p *PDP) Reverify(ctx, d Decision, chunks []Chunk) ([]Chunk, error)  // 召回后二次复核
+func (p *PDP) ReverifyOne(ctx, u User, s Scene, ref Ref) (Decision, error) // 引用 / 原文 / 每轮</div>
+
+  <h3>12 条读路径判定点</h3>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th>P#</th><th>读路径</th><th>落点</th><th>调用</th><th>状态</th></tr></thead>
+      <tbody>
+        <tr><td class="nw"><b>P1</b></td><td>检索 / 混合召回</td><td class="nw"><code>knowledgebase_search.go:545,575</code></td><td><code>Authorize</code> 下推 + <code>Reverify</code> 二次复核</td><td class="nw"><span class="dot wait"></span>待改造 R-05</td></tr>
+        <tr><td class="nw"><b>P2</b></td><td>RAG 问答流水线</td><td class="nw"><code>session_knowledge_qa.go:70-146</code></td><td><code>Authorize</code> + 拒答策略锁定</td><td class="nw"><span class="dot wait"></span>待改造 R-04</td></tr>
+        <tr><td class="nw"><b>P3</b></td><td>搜索资产 / 摘要</td><td class="nw"><code>POST /v1/knowledge/search</code></td><td><code>Authorize</code></td><td class="nw"><span class="dot info"></span>Day 3</td></tr>
+        <tr><td class="nw"><b>P4</b></td><td>智能体检索接口</td><td class="nw"><code>POST /v1/knowledge/retrieve</code></td><td><code>Authorize</code> + <code>Reverify</code></td><td class="nw"><span class="dot info"></span>Day 3</td></tr>
+        <tr><td class="nw"><b>P5</b></td><td>资产详情</td><td class="nw"><code>GET /v1/knowledge/assets/{id}</code></td><td><code>ReverifyOne</code> + 按权限裁剪字段</td><td class="nw"><span class="dot info"></span>Day 3</td></tr>
+        <tr><td class="nw"><b>P6</b></td><td>原文 / 对象下载</td><td class="nw"><code>s3.go GetFileURL</code></td><td><code>ReverifyOne</code>，短时效链接</td><td class="nw"><span class="dot wait"></span>待改造 R-07</td></tr>
+        <tr><td class="nw"><b>P7</b></td><td>引用定位</td><td class="nw"><code>GET /v1/knowledge/citations/{id}</code></td><td><code>ReverifyOne</code>（点击重鉴权）</td><td class="nw"><span class="dot risk"></span>待核定</td></tr>
+        <tr><td class="nw"><b>P8</b></td><td>Agent 工具 / MCP</td><td class="nw"><code>internal/agent</code> · <code>cli/internal/mcp</code></td><td>必须接同一 PDP</td><td class="nw"><span class="dot risk"></span>待核定</td></tr>
+        <tr><td class="nw"><b>P9</b></td><td>IM 频道</td><td class="nw">channel 适配</td><td>同上</td><td class="nw"><span class="dot risk"></span>待核定</td></tr>
+        <tr><td class="nw"><b>P10</b></td><td>Widget / 发布集成</td><td class="nw">embed channel</td><td>同上</td><td class="nw"><span class="dot risk"></span>待核定</td></tr>
+        <tr><td class="nw"><b>P11</b></td><td>全局搜索 / @ 提及</td><td class="nw">全局检索入口</td><td><code>Authorize</code></td><td class="nw"><span class="dot risk"></span>待核定</td></tr>
+        <tr><td class="nw"><b>P12</b></td><td>多轮会话每轮</td><td class="nw"><code>agent_history.go</code> / chat_pipeline</td><td><code>ReverifyOne</code> 逐条</td><td class="nw"><span class="dot risk"></span>待核定</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="note bad">
+    <span class="tag cut">最高优先级</span>
+    <p>P7~P12 是否在现有代码中已有独立鉴权，是待核定项中的最高优先级。<b>任何一处未收口到 PDP，撤权链路就不完整</b> —— 用户可以通过该旁路继续读取已撤权资产。Day 1 结束前必须逐项勾销（判定点落为具体文件 + 行号），否则不满足「每个环节细节实现」的 8 件套第 4 件。</p>
+  </div>
+
+  <h3>五类输入与陈旧处理</h3>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th>输入</th><th>来源</th><th>同步方式</th><th>陈旧处理</th></tr></thead>
+      <tbody>
+        <tr><td>源系统 ACL</td><td>权威来源系统</td><td>事件推送优先 + 定时全量对账</td><td><code>src_epoch</code> 落后即拒绝服务该资产</td></tr>
+        <tr><td>用户身份 / 组织 / 岗位</td><td>企业 IAM</td><td>请求上下文透传（不落库明文）</td><td>令牌失效即拒</td></tr>
+        <tr><td>场景授权</td><td><code>scene_view</code></td><td>配置变更走撤权事件</td><td>epoch 递增</td></tr>
+        <tr><td>密级 / 权威等级</td><td>受控元数据</td><td>随版本冻结</td><td>缺字段阻止发布</td></tr>
+        <tr><td>有效期 / 版本状态</td><td><code>knowledge_version</code></td><td>PG 事务</td><td>实时读权威状态</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>侧信道防护</h3>
+  <div class="grid g3" style="margin-top:12px">
+    <div class="card b"><div class="k">响应同构</div><h4>无权 = 不存在</h4><p>两种情况统一返回 <code>PERMISSION_DENIED</code>，不区分「资产存在但无权」与「不存在」。</p></div>
+    <div class="card b"><div class="k">不留痕迹</div><h4>五处不得泄露</h4><p>错误文案、耗时差异、搜索建议、标题与切片数、调试接口 —— 任一处泄露资产存在性即视为缺陷。</p></div>
+    <div class="card b"><div class="k">日志脱敏</div><h4>不存明文</h4><p><code>retrieval_log</code> 存 <code>user_hash</code> / <code>query_hash</code>，正文按密级控制留存（PRD 10.3）。</p></div>
+  </div>
+</section>
+
+<!-- ============ 09 ============ -->
+<section id="model-revoke" aria-labelledby="model-revoke-h">
+  <header class="sec-head">
+    <span class="sec-num">09</span>
+    <div>
+      <h2 id="model-revoke-h">核心模型 C · 撤权传播</h2>
+      <p class="takeaway">结论：撤权的第一步是改权威状态，不是删数据。T1 提交后 PDP 立即拒绝；物理清理允许滞后，但只要 PDP 在，滞后不产生泄露。</p>
+    </div>
+  </header>
+
+  <figure>
+    <div class="fig-frame"><img src="plan-media/p4-revocation-sequence.png" alt="撤权传播时序图：T0/T1/T2 口径、fencing、缓存键规范、60 秒验收口径"></div>
+    <figcaption><span class="no">图 4</span>　<b>撤权传播时序</b> —— 上半部为五泳道时序（T0 接收 / T1 权威生效 / T2 清理完成），下半部为 fencing 代码、缓存键规范与 60 秒验收口径。</figcaption>
+  </figure>
+
+  <h3>六段链路</h3>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th>段</th><th>内容</th><th>落地</th></tr></thead>
+      <tbody>
+        <tr><td class="nw"><b>S1</b></td><td>事件源与权威状态：单一事实源 PG，<code>authz_epoch</code> 单调递增</td><td class="nw">§3.2 / §6.3</td></tr>
+        <tr><td class="nw"><b>S2</b></td><td>派生数据失效：逻辑失效优先、物理清理异步</td><td class="nw">§6.3 / §6.7</td></tr>
+        <tr><td class="nw"><b>S3</b></td><td>读路径统一收口：P1~P12 全过 PDP</td><td class="nw">§5.4</td></tr>
+        <tr><td class="nw"><b>S4</b></td><td>缓存与会话：缓存键含权限摘要，逐轮复核</td><td class="nw">§6.5</td></tr>
+        <tr><td class="nw"><b>S5</b></td><td>in-flight 请求：epoch 快照复核，中止或降级</td><td class="nw">§6.6</td></tr>
+        <tr><td class="nw"><b>S6</b></td><td>对账与验收：巡检 Worker + 60s 口径 + 侧信道</td><td class="nw">§6.8 / §6.9</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>事件类型与时序</h3>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th>时刻</th><th>动作</th><th>责任</th><th>可观测</th></tr></thead>
+      <tbody>
+        <tr><td class="nw"><b>T0</b></td><td>接收事件，写 <code>revocation_event</code></td><td>撤权分发器</td><td><code>event_id</code> · <code>accepted_at</code></td></tr>
+        <tr><td class="nw"><b>T0+</b></td><td>事务内递增 epoch / 置 tombstone / 场景失效</td><td>PG</td><td><code>applied_at</code> = T1 · <code>authz_epoch</code></td></tr>
+        <tr><td class="nw"><b>T1</b></td><td>PDP 立即拒绝（无需等清理）</td><td>所有读路径</td><td><code>decision=deny</code> · <code>reason_code</code></td></tr>
+        <tr><td class="nw"><b>T1+</b></td><td>异步：删向量 / 清缓存 / 隔离对象 / 清派生</td><td>Worker</td><td>各步耗时 · 失败进 DLQ</td></tr>
+        <tr><td class="nw"><b>T1+</b></td><td>in-flight 请求中止 / 流式关断</td><td>请求链路</td><td><code>audit=epoch_changed</code></td></tr>
+        <tr><td class="nw"><b>T2</b></td><td>对账收敛，事件置 propagated</td><td>巡检 Worker</td><td><code>propagated_at</code> = T2</td></tr>
+        <tr><td class="nw"><b>—</b></td><td>输出 60s 报告与侧信道检查</td><td>Day 5 评测</td><td>AC-03 证据</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>缓存键规范</h3>
+  <div class="formula">ans:{tenant}:{user_hash}:{scene_code}:{view_ver}:{asset_set_hash}:
+     {current_version_hash}:{authz_epoch}:{model_policy_ver}:{query_hash}</div>
+  <div class="grid g3" style="margin-top:12px">
+    <div class="card g"><div class="k">规则 1</div><h4>不依赖 TTL</h4><p><code>authz_epoch</code> 或 <code>current_version_hash</code> 任一变化，旧键自然失效。</p></div>
+    <div class="card r"><div class="k">禁止</div><h4>仅按 query 缓存</h4><p>那是撤权后旧答案继续返回的最常见原因，必须禁用该快捷路径。</p></div>
+    <div class="card"><div class="k">规则 3</div><h4>原文不走直链</h4><p>24h 预签名改为短时效（目标 ≤ 60s）或网关代理取流，每次 <code>ReverifyOne</code>。</p></div>
+  </div>
+
+  <h3>tombstone + fencing —— 防止异步任务复活资产</h3>
+  <div class="formula">func commitIndex(ctx context.Context, task IndexTask) error {
+    cur, err := repo.CurrentAuthzEpoch(ctx, task.AssetID)
+    if err != nil { return err }
+    if task.BaseEpoch &lt; cur || task.Tombstoned {
+        log.Audit("index_drop_stale", task.RequestID, task.BaseEpoch, cur)
+        return nil   // 丢弃写入，不补偿重试
+    }
+    return repo.WithTx(ctx, func(tx) error {   // 双检：写入事务内再次比对，防 TOCTOU
+        cur2 := tx.CurrentAuthzEpoch(task.AssetID)
+        if task.BaseEpoch &lt; cur2 { return ErrStaleEpoch }
+        return tx.UpsertChunksAndVectors(task)
+    })
+}</div>
+
+  <h3>派生数据失效清单</h3>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th>派生数据</th><th>失效方式</th><th>需物理清理</th></tr></thead>
+      <tbody>
+        <tr><td>切片 / 向量 / 关键词索引</td><td>PDP 拒绝 + 异步删点</td><td class="c"><span class="dot ok"></span>是</td></tr>
+        <tr><td>摘要 / 自动生成问题 / FAQ chunk</td><td>随版本失效</td><td class="c"><span class="dot ok"></span>是</td></tr>
+        <tr><td>知识图谱 / Wiki 页面</td><td>首期裁剪；启用时按 asset 级联</td><td class="c"><span class="dot wait"></span>启用后需要</td></tr>
+        <tr><td>问答缓存 / 检索结果缓存 / 场景缓存</td><td>缓存键含 epoch 自然失效</td><td class="c"><span class="dot info"></span>可懒清理</td></tr>
+        <tr><td>会话历史引用</td><td>逐轮 <code>ReverifyOne</code>，不进上下文</td><td class="c"><span class="dot info"></span>否（保留可追溯）</td></tr>
+        <tr><td>引用记录 / 反馈任务</td><td>保留审计，点击重鉴权</td><td class="c"><span class="dot info"></span>否</td></tr>
+        <tr><td>评测集 / 黄金问题关联</td><td>标记失效，不参与门禁</td><td class="c"><span class="dot info"></span>否</td></tr>
+        <tr><td>对象存储原文</td><td>隔离 / 延迟删除，网关重鉴权</td><td class="c"><span class="dot wait"></span>按合规策略</td></tr>
+        <tr><td>日志 / 追踪</td><td>脱敏，不因撤权删除审计</td><td class="c"><span class="dot info"></span>否</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="note warn">
+    <span class="tag mod">完整性提示</span>
+    <p>表中「摘要 / 问题生成 / 图谱 / Wiki 落库表」一行须待第 03 节六项待核定之第 ⑤ 项勾销后补全，<b>否则本表不完整</b>，不满足 8 件套第 6 件。</p>
+  </div>
+</section>
+
+<!-- ============ 10 ============ -->
+<section id="flow" aria-labelledby="flow-h">
+  <header class="sec-head">
+    <span class="sec-num">10</span>
+    <div>
+      <h2 id="flow-h">关键流程时序与接口契约</h2>
+      <p class="takeaway">结论：一次问答的完整链路有九步，每一步都携带贯穿字段。授权空集时直接拒答，不退化为整库查询或纯对话。</p>
+    </div>
+  </header>
+
+  <figure>
+    <div class="fig-frame"><img src="plan-media/p5-retrieval-qa-sequence.png" alt="授权检索与问答时序图"></div>
+    <figcaption><span class="no">图 5</span>　<b>授权检索与问答时序</b> —— 从提问到引用点击的五泳道流程，含空授权集分支、多轮会话只存引用、拒答与冲突处理。</figcaption>
+  </figure>
+
+  <h3>主链路伪代码</h3>
+  <div class="formula">pdp.Authorize(ctx, u, scene, q)          // P1 / P2 入口
+  → 若 !Allowed 或 AllowedAssetIDs 为空 → Reject(ReasonCode)，不发起检索，杜绝侧信道
+params.KnowledgeIDs = d.AllowedAssetIDs   // 服务端强制注入，覆盖请求入参
+candidates := hybridSearch(ctx, params)   // 向量 + 关键词两路下推
+safe := pdp.Reverify(ctx, d, candidates)  // 召回后二次复核
+  → 若为空 → Reject("NO_RELEVANT_KNOWLEDGE")   // FR-017，禁用 model 兜底
+ctx2 := assemble(safe)
+  → 若 curEpoch(ctx2.AssetIDs) != d.EpochSnapshot → Reject("PERMISSION_DENIED")
+answer := llm.Generate(ctx2)              // 逐项关联证据
+return WithCitations(answer, safe)        // 引用带 asset / version / chunk / 生效时间</div>
+
+  <h3>在飞请求的四处复核点</h3>
+  <div class="flow">
+    <span class="step">① 召回后</span><span class="arrow">→</span>
+    <span class="step">② 上下文组装后</span><span class="arrow">→</span>
+    <span class="step">③ 生成前</span><span class="arrow">→</span>
+    <span class="step">④ 流式写出前</span>
+  </div>
+  <p class="reading" style="font-size:.9rem;color:var(--muted);margin-top:9px">流式回答已吐出的 token 无法收回，只能保证「事件后不再新增」：在 SSE 每个 chunk 写出前检查 epoch，变化即关闭流并写审计。</p>
+
+  <h3>统一错误码</h3>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th>错误码</th><th>语义</th><th>典型触发</th></tr></thead>
+      <tbody>
+        <tr><td class="nw"><code>PERMISSION_DENIED</code></td><td>无权访问（与「不存在」同构）</td><td>交集为空、epoch 不一致、tombstone</td></tr>
+        <tr><td class="nw"><code>NO_RELEVANT_KNOWLEDGE</code></td><td>授权内无有效证据</td><td>召回为空、候选被 Reverify 全部剔除</td></tr>
+        <tr><td class="nw"><code>LOW_CONFIDENCE</code></td><td>证据不足以支撑结论</td><td>重排分低于阈值</td></tr>
+        <tr><td class="nw"><code>KNOWLEDGE_CONFLICT</code></td><td>多来源规则冲突</td><td>不同 <code>authority_level</code> 的条款并存</td></tr>
+        <tr><td class="nw"><code>VERSION_UNAVAILABLE</code></td><td>引用指向的版本已非生效版本</td><td>旧引用点击、版本被取代或过期</td></tr>
+        <tr><td class="nw"><code>REVIEW_REQUIRED</code></td><td>版本待审核，未获准对外</td><td>访问未 approved 的版本</td></tr>
+        <tr><td class="nw"><code>INDEX_NOT_READY</code></td><td>索引未完成或已失败</td><td><code>index_status != complete</code></td></tr>
+        <tr><td class="nw"><code>SOURCE_SYNC_FAILED</code></td><td>源系统同步失败</td><td>ACL 拉取失败、<code>src_epoch</code> 落后</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>六类标准服务接口</h3>
+  <div class="grid g3" style="margin-top:12px">
+    <div class="card"><div class="k">接口</div><h4><code>search</code></h4><p>按场景与查询检索候选切片，走 <code>Authorize</code> + <code>Reverify</code>。</p></div>
+    <div class="card"><div class="k">接口</div><h4><code>retrieve</code></h4><p>面向智能体的授权召回，返回证据与溯源标识。</p></div>
+    <div class="card"><div class="k">接口</div><h4><code>answer</code></h4><p>带证据的生成答案，证据不足即拒答。</p></div>
+    <div class="card"><div class="k">接口</div><h4><code>assets</code></h4><p>资产与版本元信息，按权限裁剪字段。</p></div>
+    <div class="card"><div class="k">接口</div><h4><code>citations</code></h4><p>点击时重新鉴权，打开引用版本的原件并定位依据。见<a href="#citation-preview">原文定位验收</a>。</p></div>
+    <div class="card"><div class="k">接口</div><h4><code>feedback</code></h4><p>纠错回流，生成 <code>feedback_task</code> 进入治理闭环。</p></div>
+  </div>
+  <div class="note bad">
+    <span class="tag cut">两条硬约束</span>
+    <p>六类接口的完整 request / response schema 在 Day 3 定义，但以下两条 Day 1 即锁定：<b>① 必须先过 PDP；② <code>knowledge_ids</code> 类参数不得作为授权依据。</b></p>
+  </div>
+
+  <h3 id="citation-preview">点击答案引用，定位原文（MVP 必须支持）</h3>
+  <p class="reading">员工点击答案中某条结论的引用标记，系统按当前身份和场景重新鉴权。通过后，在原文预览中打开<b>作答时实际引用的文档版本</b>，显示文件名和版本，并跳到支持该结论的位置。沿用本方案的版本有效性规则。原版本失效时提示不可用，撤权时拒绝读取；两种情况都不得转到同名文件或最新版。</p>
+  <p class="reading">入库时保留切片与原件的映射。每条引用通过 <code>asset_id</code>、<code>version_id</code>、<code>chunk_id</code> 找回该版原件、证据摘录及定位信息。例如 PDF 可记录页码和区域坐标，Word 可记录段落或表格块。审核员在审核页点击草稿切片，可用同一映射核对本次提交的原文。</p>
+  <ul>
+    <li><b>精确定位。</b> 用带可靠文本锚点或区域坐标的样本验收。点击引用应自动跳到正确位置，并高亮相应句子、条款或表格区域。</li>
+    <li><b>部分定位。</b> 只有可靠页码时，跳到该页并提示“已定位到第 N 页”。无法可靠定位时，仍打开有权查看的对应原件，并提示“未能精确定位引用内容，已为你打开原文”。仅打开文件不能计作精确定位通过。</li>
+    <li><b>版本与权限。</b> 用同名的 V1、V2 和一条保存的旧引用复测。V1 被替换后，旧引用按版本规则提示不可用。员工被撤权后，再点旧引用不能获得原件、预览或摘录。</li>
+  </ul>
+
+  <h3>贯穿字段字典</h3>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th>字段</th><th>生成点</th><th>必须出现的环节</th></tr></thead>
+      <tbody>
+        <tr><td class="nw"><code>request_id</code></td><td>接口入口</td><td>检索日志、引用、撤权对账、链路追踪、审计</td></tr>
+        <tr><td class="nw"><code>asset_id</code></td><td>资产注册</td><td>版本、切片、索引、引用、日志、缓存键</td></tr>
+        <tr><td class="nw"><code>version_id</code></td><td>版本创建</td><td>切片、索引、答案、引用、缓存键</td></tr>
+        <tr><td class="nw"><code>chunk_id</code></td><td>切片</td><td>索引、召回、上下文、引用</td></tr>
+        <tr><td class="nw"><code>authz_epoch</code></td><td><code>asset_authz_state</code> 单调递增</td><td>索引 payload、任务载荷、缓存键、in-flight 快照、对账</td></tr>
+        <tr><td class="nw"><code>view_id / scene_code</code></td><td>场景授权</td><td>PDP 判定、缓存键、检索日志</td></tr>
+        <tr><td class="nw"><code>src_epoch</code></td><td>源系统</td><td>ACL 同步幂等、乱序事件丢弃</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============ 11 ============ -->
+<section id="nfr" aria-labelledby="nfr-h">
+  <header class="sec-head">
+    <span class="sec-num">11</span>
+    <div>
+      <h2 id="nfr-h">非功能需求</h2>
+      <p class="takeaway">结论：以下目标值来自 PRD 与选型报告，本轮<b>均无实测结果</b>，在规模 / 流量 / 部署拓扑评审后单列验证。标注「待 PoC」者不作达标承诺。</p>
+    </div>
+  </header>
+
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th>指标</th><th>目标</th><th>出处</th><th>状态</th></tr></thead>
+      <tbody>
+        <tr><td>月可用性</td><td class="nw"><b>99.9%</b></td><td>PRD 10 / 11</td><td class="nw"><span class="dot risk"></span>无目标环境测量结果</td></tr>
+        <tr><td>解析与审核后上线时延</td><td class="nw"><b>5 分钟内</b></td><td>PRD 10 / 11</td><td class="nw"><span class="dot wait"></span>待 PoC</td></tr>
+        <tr><td>高风险撤权阻断时延</td><td class="nw"><b>60 秒内</b>阻止新检索与缓存命中</td><td>Day 1 §6.9</td><td class="nw"><span class="dot wait"></span>口径已定，不承诺实测达标</td></tr>
+        <tr><td>标准检索延迟</td><td class="nw"><b>P95 ≤ 800 ms</b>（含权限过滤、混合召回与重排，<b>不含生成耗时</b>）</td><td>PRD 建议基线</td><td class="nw"><span class="dot wait"></span>须写明样本数、切片量、并发、模型端点与冷热缓存条件</td></tr>
+        <tr><td>压测口径</td><td>按<b>两倍预期数据量</b>与峰值请求进行</td><td>PRD</td><td class="nw"><span class="dot risk"></span>当前无测量结果</td></tr>
+        <tr><td>首期权限用例泄露数</td><td class="nw"><b>0</b></td><td>正式验收指标</td><td class="nw"><span class="dot ok"></span>硬指标</td></tr>
+        <tr><td>正式知识治理必填字段完整率</td><td class="nw"><b>100%</b></td><td>正式验收指标</td><td class="nw"><span class="dot ok"></span>硬指标</td></tr>
+        <tr><td>迁移影响</td><td>月可用性、容量与恢复能力<b>须单列验证</b></td><td>选型报告 §4.2</td><td class="nw"><span class="dot risk"></span>不靠小样本推断</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>可观测性与安全合规</h3>
+  <div class="grid g2" style="margin-top:12px">
+    <div class="card">
+      <h4>可观测性（复用）</h4>
+      <ul style="margin-top:8px;font-size:.87rem;color:var(--muted)">
+        <li>OTLP → Langfuse 导出，升级后回归兼容性</li>
+        <li><code>retrieval_log</code>：request_id / user_hash / scene_code / query_hash / asset / version / chunk / authz_epoch / decision / reason_code / latency_ms</li>
+        <li><code>index_record</code>：构建 — 切换 — 回滚可追踪</li>
+        <li><code>revocation_event</code>：accepted_at / applied_at / propagated_at 三个时间戳</li>
+        <li>对账 Worker 输出：孤立点数、清理耗时、未收敛事件数</li>
+      </ul>
+    </div>
+    <div class="card r">
+      <h4>安全合规</h4>
+      <ul style="margin-top:8px;font-size:.87rem;color:var(--muted)">
+        <li><code>retrieval_log</code> 不存明文身份与明文正文</li>
+        <li>无权与不存在同构响应，五处不得泄露资产存在性</li>
+        <li>预签名链接 24h → ≤ 60s 或网关代理</li>
+        <li>SSE 逐 chunk epoch 检查，变化即关流</li>
+        <li>撤权事件走高优先级队列，优先于普通更新与缓存刷新</li>
+        <li>补偿只补「清理未完成」，<b>不重建内容</b>；失败进 DLQ 并告警</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 12 ============ -->
+<section id="roadmap" aria-labelledby="roadmap-h">
+  <header class="sec-head">
+    <span class="sec-num">12</span>
+    <div>
+      <h2 id="roadmap-h">实施路线与验收</h2>
+      <p class="takeaway">结论：5 个工作日出完整技术方案，撤权全链路贯穿 Day 1 / 3 / 4 / 5。8 件套是每个模型的完成标准，缺一不算完成。</p>
+    </div>
+  </header>
+
+  <h3>五日 WBS</h3>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th>Day</th><th>主题</th><th>依赖 Day 1 输出</th><th>需回填给 Day 1</th></tr></thead>
+      <tbody>
+        <tr><td class="nw"><b>Day 1</b></td><td>边界与三大模型（本文第 03 / 06 / 07 / 08 / 09 节）</td><td>—</td><td>—</td></tr>
+        <tr><td class="nw"><b>Day 2</b></td><td>接入与加工</td><td>资产 / 版本 / ACL DDL、幂等键、解析器版本字段</td><td>解析契约能否提供页码 / 表格结构；索引 schema 实测</td></tr>
+        <tr><td class="nw"><b>Day 3</b></td><td>治理、检索与生成接口</td><td>PDP 接口、状态机、错误码、六类接口授权前置</td><td>冲突裁决、拒答阈值、引用 schema</td></tr>
+        <tr><td class="nw"><b>Day 4</b></td><td>横切运营</td><td>缓存键规范、派生数据清单、审计字段</td><td>缓存实现位置、部署拓扑、迁移双写</td></tr>
+        <tr><td class="nw"><b>Day 5</b></td><td>回填与评审</td><td>60s 口径、对账报告、AC 映射</td><td>实测数据、人日、侧信道检查结论</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="note info">
+    <span class="tag violet">工期档位</span>
+    <p>纯详细方案 <b>5 个工作日</b>；含 PoC 实测校准 <b>8 个工作日</b>（3 天验证 + 5 天设计）。当前按 5 天档执行，PoC 数据后置校准。撤权全链路贯穿 Day 1 / 3 / 4 / 5。</p>
+  </div>
+
+  <h3>8 件套 —— 每个模型的完成标准</h3>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th>#</th><th>件</th><th>本文对应章节</th></tr></thead>
+      <tbody>
+        <tr><td class="nw">1</td><td>数据模型（表 / 字段 / 唯一键 / 索引）</td><td>第 07 节 · Day1 §3</td></tr>
+        <tr><td class="nw">2</td><td>状态机（状态、迁移条件、失败回退）</td><td>第 07 节 · Day1 §4</td></tr>
+        <tr><td class="nw">3</td><td>接口契约（请求 / 响应 / 错误码）</td><td>第 10 节 · Day1 §7</td></tr>
+        <tr><td class="nw">4</td><td>权限与版本判定点（落到具体层与文件）</td><td>第 08 节 · Day1 §5.4 / §5.5</td></tr>
+        <tr><td class="nw">5</td><td>源码改动点（复用 / 改造 / 新增 / 裁剪，标到包与文件）</td><td>第 06 节 · Day1 §2</td></tr>
+        <tr><td class="nw">6</td><td>幂等、重试、补偿、死信</td><td>第 07 / 09 节 · Day1 §6.4 / §8</td></tr>
+        <tr><td class="nw">7</td><td>贯穿字段</td><td>第 10 节 · Day1 §3.5</td></tr>
+        <tr><td class="nw">8</td><td>验收用例（映射到 AC-01~12）</td><td>本节 · Day1 §9</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>验收用例映射</h3>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th>AC</th><th>场景</th><th>本方案提供的模型保证</th><th>待补</th></tr></thead>
+      <tbody>
+        <tr><td class="nw"><b>AC-01</b></td><td>三场景复用同一资产</td><td><code>scene_view_asset</code> 只存引用、全局 <code>asset_id</code></td><td>接入前后索引条数实测</td></tr>
+        <tr><td class="nw"><b>AC-02</b></td><td>无权限查询</td><td>九项交集公式 + 侧信道防护 + P1 / P2 下推</td><td>P3~P12 收口核定</td></tr>
+        <tr><td class="nw"><b>AC-03</b></td><td>撤权后重查</td><td>逻辑失效优先 + 缓存键含 epoch + R-07 短链</td><td><b>60s 实测</b></td></tr>
+        <tr><td class="nw"><b>AC-04</b></td><td>新版原子切换</td><td>单事务指针切换 + 部分唯一索引</td><td>抽样黄金问题</td></tr>
+        <tr><td class="nw"><b>AC-05</b></td><td>撤回与任务重试并发</td><td>tombstone + fencing 事务内双检</td><td>故障注入</td></tr>
+        <tr><td class="nw"><b>AC-06</b></td><td>扫描件跨页表格与引用定位</td><td>引用绑定原件版本及切片位置，点击时重新鉴权；按<a href="#citation-preview">原文定位验收</a>核对跳转与高亮</td><td>用跨页表格、仅有页码及无可靠位置的样本分别实测，另测换版与撤权</td></tr>
+        <tr><td class="nw"><b>AC-07</b></td><td>无答案拒答</td><td>禁用 model 兜底 + R-09</td><td>阈值配置</td></tr>
+        <tr><td class="nw"><b>AC-08</b></td><td>规则冲突</td><td><code>authority_level</code> 裁决字段</td><td>Day 3 冲突策略</td></tr>
+        <tr><td class="nw"><b>AC-09</b></td><td>部分同步 / 索引失败</td><td>V1 保持 current，失败回退</td><td>失败样例</td></tr>
+        <tr><td class="nw"><b>AC-10</b></td><td>多轮期间权限 / 版本变化</td><td>逐轮复核 + 会话只存引用</td><td>会话链路核定</td></tr>
+        <tr><td class="nw"><b>AC-11</b></td><td>Embedding 升级</td><td><code>index_record</code> 双索引状态</td><td>Day 4 迁移</td></tr>
+        <tr><td class="nw"><b>AC-12</b></td><td>纠错闭环</td><td><code>feedback_task</code> 关联 request / version</td><td>Day 3 工作流</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>当前进度 —— 已落地的运行验收证据</h3>
+  <p class="reading" style="font-size:.9rem;color:var(--muted)">下表为<b>文档级权限最小二开</b>工作线（独立于本方案主线）的实际执行结果，作为平台能力的先验证据，<b>不作为本方案三个核心模型的验收结论</b>。</p>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th>步骤</th><th>内容</th><th>状态</th><th>关键证据</th></tr></thead>
+      <tbody>
+        <tr><td class="nw">步骤 0</td><td>隔离环境与原版基线</td><td class="nw"><span class="dot ok"></span>通过</td><td>上传到 <code>pending→processing→completed</code> 首次轮询约 4.9 秒（单份小样本）；Viewer 预览 200 / 下载 403，Owner 下载 200</td></tr>
+        <tr><td class="nw">步骤 1</td><td>权限字段持久化与判定</td><td class="nw"><span class="dot ok"></span>通过</td><td>PG 迁移 000139 / SQLite 000054 已验证迁移、回滚、再迁入；<code>TestDocumentACLMatrix</code> 6 类身份 × 8 种范围 = 48 组组合通过（读 / 上传 / 维护三态）</td></tr>
+        <tr><td class="nw">步骤 2</td><td>测试账号登录与身份隔离</td><td class="nw"><span class="dot ok"></span>通过</td><td>开关 <code>WEKNORA_DOCUMENT_ACL_POC_ENABLED</code> 关闭时路由返回 404，先前签发的会话不可刷新</td></tr>
+        <tr><td class="nw">步骤 3</td><td>上传入库与列表过滤</td><td class="nw"><span class="dot ok"></span>通过</td><td>7 份有范围文件全部处理为 <code>completed</code>；缺失 / 非法范围与 51 MB 超限返回 400，跨部门上传、普通用户上传、非试点库与业务账号覆盖处理参数返回 403；<b>拒绝前后文档数、对象清单、待处理任务数一致</b>；重复上传返回 409 且不可见文档只给通用冲突信息；分页总数按身份区分（系统管理员 8 / 董事部 7 / 销售与编辑 3），D06 仅系统管理员可见</td></tr>
+        <tr><td class="nw">步骤 4</td><td>单文档编辑 / 删除 / 重处理</td><td class="nw"><span class="dot wait"></span>未开始</td><td>—</td></tr>
+        <tr><td class="nw">步骤 5</td><td>问答与两路检索执行相同过滤</td><td class="nw"><span class="dot wait"></span>未开始</td><td>—</td></tr>
+        <tr><td class="nw">步骤 6</td><td>引用、文件访问与其他入口回归</td><td class="nw"><span class="dot wait"></span>未开始</td><td>—</td></tr>
+        <tr><td class="nw">步骤 7</td><td>接入界面与角色端到端验收</td><td class="nw"><span class="dot wait"></span>未开始</td><td>—</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="note ok">
+    <span class="tag reuse">SeaweedFS 实测</span>
+    <p>HeadBucket 签名 200 / 匿名 403；上传对象 153 字节一致；删除后约 <b>0.66 秒</b> WeKnora 详情与 S3 对象 HEAD 均 404；<b>受控下载撤权</b>：移除工作区成员资格后同会话同 URL 首次复查返回 401，<b>拒绝发生在 60 秒内</b>；本轮未发放 24h 预签名链接。组件版本：PostgreSQL 17.11、Redis 7.0.15、Qdrant 1.16.2、SeaweedFS 4.56。</p>
+  </div>
+</section>
+
+<!-- ============ 13 ============ -->
+<section id="risk" aria-labelledby="risk-h">
+  <header class="sec-head">
+    <span class="sec-num">13</span>
+    <div>
+      <h2 id="risk-h">风险登记与待拍板决策</h2>
+      <p class="takeaway">结论：三个 P0 风险全部集中在「权限判定点是否收口完整」这一个问题上。它不是技术难点，是核查工作量问题 —— 但不核查就无法保证撤权链路成立。</p>
+    </div>
+  </header>
+
+  <h3>风险登记</h3>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th>级别</th><th>风险</th><th>影响</th><th>缓解</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="nw"><span class="tag cut">P0</span></td>
+          <td>P7~P12 未收口到 PDP（引用、MCP、IM、Widget、全局搜索、多轮会话）</td>
+          <td>撤权链路不完整，用户可经旁路继续读取已撤权资产；AC-02 / AC-03 无法验收</td>
+          <td>Day 1 内逐项勾销，判定点落为文件 + 行号；未收口者首期一律裁剪</td>
+        </tr>
+        <tr>
+          <td class="nw"><span class="tag cut">P0</span></td>
+          <td>八处核心文件的语义改造超预期</td>
+          <td>「深度二开」退化为「重写」，工期与工时不可控</td>
+          <td>Day 2 先做 R-02 / R-03 的最小可行改造验证切换语义，其余按依赖顺序推进</td>
+        </tr>
+        <tr>
+          <td class="nw"><span class="tag cut">P0</span></td>
+          <td>外部解析契约只返回纯文本</td>
+          <td>无法还原跨页表格与页码，AC-06 不可达，结构化检索价值丧失</td>
+          <td>Day 2 首要核对解析契约；契约不满足则提前上报，不靠后处理补救</td>
+        </tr>
+        <tr>
+          <td class="nw"><span class="tag mod">P1</span></td>
+          <td>缓存实现位置与键构成未查清</td>
+          <td>撤权后旧答案继续返回（最常见的泄露路径）</td>
+          <td>Day 1 待核定第 ① 项；无论现状如何，缓存键规范按第 09 节重建</td>
+        </tr>
+        <tr>
+          <td class="nw"><span class="tag mod">P1</span></td>
+          <td>派生数据落库表不完整</td>
+          <td>撤权覆盖面出现缺口，8 件套第 6 件不成立</td>
+          <td>Day 1 待核定第 ⑤ 项；启用 Wiki / 图谱前须补全</td>
+        </tr>
+        <tr>
+          <td class="nw"><span class="tag mod">P1</span></td>
+          <td>审计日志含 query 正文</td>
+          <td>侧信道泄露与合规风险</td>
+          <td>Day 1 待核定第 ⑥ 项；日志字段一律脱敏</td>
+        </tr>
+        <tr>
+          <td class="nw"><span class="tag mod">P1</span></td>
+          <td>迁移期双写与切读切换失败</td>
+          <td>线上有效版本判定混乱</td>
+          <td>回滚点为切读开关；迁移影响单列验证，不靠小样本推断</td>
+        </tr>
+        <tr>
+          <td class="nw"><span class="tag violet">P2</span></td>
+          <td>第三方组件许可证未逐项核验</td><td>闭源交付受阻</td><td>闭源交付前逐项法务核验</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>待拍板决策</h3>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th>#</th><th>决策</th><th>影响</th><th>状态</th></tr></thead>
+      <tbody>
+        <tr><td class="nw">D-1</td><td>是否批准「深度二开 WeKnora」路线</td><td>决定全部工时归属</td><td class="nw"><span class="dot wait"></span>待拍板</td></tr>
+        <tr><td class="nw">D-2</td><td>撤权 60s 口径是否为硬验收指标</td><td>决定 Day 5 是否延期</td><td class="nw"><span class="dot wait"></span>待拍板</td></tr>
+        <tr><td class="nw">D-3</td><td>首期是否保留 IM / Widget / Agent 入口</td><td>取决于 P8~P11 勾销结果</td><td class="nw"><span class="dot wait"></span>待拍板</td></tr>
+        <tr><td class="nw">D-4</td><td>PoC 数据是否后置校准</td><td>影响全部「待 PoC」数值</td><td class="nw"><span class="dot wait"></span>待拍板</td></tr>
+        <tr><td class="nw">D-5</td><td>试点知识域、源 ACL 样例、撤权事件推送或拉取</td><td>影响五类输入的同步设计与 §6.1 事件 schema</td><td class="nw"><span class="dot wait"></span>待拍板</td></tr>
+        <tr><td class="nw">D-6</td><td>外部解析 / Embedding / Rerank / 路由接口契约，及组件版本锁定</td><td>影响复用确认与短时效定值</td><td class="nw"><span class="dot wait"></span>待拍板</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============ 14 ============ -->
+<section id="glossary" aria-labelledby="glossary-h">
+  <header class="sec-head">
+    <span class="sec-num">14</span>
+    <div>
+      <h2 id="glossary-h">术语表</h2>
+      <p class="takeaway">结论：本方案内所有缩写与专有名词在此统一，后续文档不再重复解释。</p>
+    </div>
+  </header>
+
+  <div class="tbl-wrap">
+    <table class="tbl glossary">
+      <thead><tr><th>术语</th><th>含义</th></tr></thead>
+      <tbody>
+        <tr><td>资产 Asset</td><td>全局唯一知识资产，跨场景引用同一 ID，含来源标识、Owner、密级、权威等级与 <code>current_version_id</code> 指针</td></tr>
+        <tr><td>版本 Version</td><td>不可变版本，<code>version_no</code> 递增，一经发布不可修改</td></tr>
+        <tr><td>PDP</td><td>Policy Decision Point，统一权限判定点。本文特指 <code>internal/application/service/authz/</code> 中的实现</td></tr>
+        <tr><td><code>authz_epoch</code></td><td>权限权威状态的单调递增计数器，撤权时 +1；是缓存键、任务载荷与 in-flight 快照的判据</td></tr>
+        <tr><td><code>tombstone</code></td><td>撤回 / 删除标记。为真时任何重建、重试、补偿任务都不得把状态改回 active</td></tr>
+        <tr><td>fencing</td><td>用 <code>base_authz_epoch</code> 阻断过期异步任务写入的机制，含事务内二次比对以防 TOCTOU</td></tr>
+        <tr><td>逻辑失效优先</td><td>撤权先改权威状态并让 PDP 立即拒绝，物理清理异步进行；只要 PDP 在，清理滞后不产生泄露</td></tr>
+        <tr><td>场景视图 Scene View</td><td>只存资产引用与过滤策略的授权配置，不复制正文、切片与向量</td></tr>
+        <tr><td>知识域 Domain</td><td>资产的归属范围，对应 WeKnora 现有知识库概念的归并</td></tr>
+        <tr><td>密级 Classification</td><td>数值越大越受限，与用户 clearance 比较</td></tr>
+        <tr><td>权威等级 authority_level</td><td>来源权威度，用于多来源冲突裁决</td></tr>
+        <tr><td>侧信道</td><td>通过响应差异（文案、耗时、建议、标题、切片数、调试接口）间接泄露无权资产存在性的通道</td></tr>
+        <tr><td>在飞请求 in-flight</td><td>已进入检索或生成阶段、尚未返回完成的请求；需按 epoch 快照复核</td></tr>
+        <tr><td>DLQ</td><td>Dead Letter Queue，死信队列。补偿失败与重试耗尽的最终归宿</td></tr>
+        <tr><td>8 件套</td><td>本方案的交付标准：数据模型、状态机、接口契约、权限与版本判定点、源码改动点、幂等重试补偿死信、贯穿字段、验收用例</td></tr>
+        <tr><td>AC-xx</td><td>验收用例编号 AC-01 ~ AC-12</td></tr>
+        <tr><td>F-xx / R-xx / A-xx / P-xx / S-xx</td><td>分别指源码事实、改造项、新增项、判定点、撤权链路段</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============ 附录 ============ -->
+<section id="appendix" aria-labelledby="appendix-h">
+  <header class="sec-head">
+    <span class="sec-num">A</span>
+    <div>
+      <h2 id="appendix-h">附录 · 源码核查证据索引</h2>
+      <p class="takeaway">结论：本文所有「现状事实」均可按下表位置复核。核查基线为 WeKnora 0.9.1，Git 提交 <code>2936e4404</code>，工作区无源码改动。</p>
+    </div>
+  </header>
+
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th>#</th><th>证据位置</th><th>可复核内容</th></tr></thead>
+      <tbody>
+        <tr><td class="nw">F-01</td><td class="nw"><code>internal/types/knowledge.go:168-251</code></td><td>单体 <code>Knowledge</code> 实体字段构成</td></tr>
+        <tr><td class="nw">F-02</td><td class="nw"><code>internal/types/knowledge.go:46-72</code></td><td><code>ParseStatus</code> 常量集合</td></tr>
+        <tr><td class="nw">F-03</td><td class="nw"><code>internal/types/knowledge.go:324,357,374</code></td><td><code>Metadata.Version(int)</code> 仅用于手工 Markdown 版本</td></tr>
+        <tr><td class="nw">F-04</td><td class="nw"><code>internal/types/knowledge.go:204</code></td><td><code>EnableStatus</code> 单一开关</td></tr>
+        <tr><td class="nw">F-05</td><td class="nw"><code>internal/application/service/knowledge_process.go:165,296,506,419</code></td><td>索引收尾即 enabled；已处理判定条件</td></tr>
+        <tr><td class="nw">F-06</td><td class="nw"><code>internal/application/service/knowledge_process.go:649</code></td><td>处理中有「删除旧的索引数据」步骤（就地替换）</td></tr>
+        <tr><td class="nw">F-07</td><td class="nw"><code>internal/application/service/knowledge_datasource_replace.go:44-50,69-126</code></td><td>替换语义：软删旧 + 插新 + 提交后清理</td></tr>
+        <tr><td class="nw">F-08</td><td class="nw"><code>internal/application/service/session_knowledge_qa.go:70-146,278-305</code></td><td>范围组装与库级权限检查</td></tr>
+        <tr><td class="nw">F-09</td><td class="nw"><code>internal/handler/knowledge.go:121-217,362-372</code></td><td>库级 RBAC 与资源归属校验</td></tr>
+        <tr><td class="nw">F-10</td><td class="nw"><code>internal/application/service/knowledgebase_search.go:228-247,328,545,575,586</code></td><td>两路 <code>KnowledgeIDs</code> 下推；tenant-agnostic 注释</td></tr>
+        <tr><td class="nw">F-11</td><td class="nw"><code>internal/application/service/file/s3.go:384-403</code></td><td><code>GetFileURL</code> 预签名有效期 24 小时</td></tr>
+        <tr><td class="nw">F-12</td><td class="nw"><code>config/config.yaml:16</code></td><td><code>fallback_strategy: "model"</code></td></tr>
+        <tr><td class="nw">F-13</td><td class="nw"><code>internal/router/task.go:25-51,73-134</code></td><td>Asynq 多 Server、DLQ、重试退避；无 epoch / fencing</td></tr>
+        <tr><td class="nw">F-14</td><td class="nw"><code>internal/application/service/session_knowledge_qa.go:90-93</code></td><td><code>FallbackStrategy</code> 读取与默认行为</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>配套文档</h3>
+  <ul class="reading" style="font-size:.9rem">
+    <li><a href="../企业统一知识库平台-技术方案-Day1-模型与边界定稿.md">Day 1 定稿稿 · 模型与边界</a> —— 详细设计稿（DDL、伪代码、判定点行号、幂等键、AC 映射）</li>
+    <li><a href="../企业统一知识库平台-Go语言选型调研报告.md">Go 语言选型调研报告</a> —— 选型依据、FR 差异矩阵、三天 PoC 计划</li>
+    <li><a href="../WeKnora-SPEC-文档级权限最小二开.md">文档级权限最小二开 SPEC</a> —— 已落地工作线的实施与验收规范</li>
+    <li><a href="../WeKnora-步骤0原版基线验收.md">步骤 0 原版基线验收</a> · <a href="../WeKnora-步骤1文档权限验收.md">步骤 1 文档权限验收</a> · <a href="../WeKnora-步骤2测试登录验收.md">步骤 2 测试登录验收</a> · <a href="../WeKnora-步骤3上传和列表验收.md">步骤 3 上传与列表验收</a> · <a href="../WeKnora-SeaweedFS接入测试记录.md">SeaweedFS 接入测试记录</a></li>
+  </ul>
+</section>
+
+</main>
+</div>
+
+<footer>
+  <div class="wrap">
+    <p><b>方案依据</b>：《企业统一知识库平台产品需求说明书》V1.0 评审稿（2026-11-26）第 2–11 章；WeKnora 0.9.1 源码核查（提交 <code>2936e4404</code>）；《企业统一知识库平台-技术方案-Day1-模型与边界定稿.md》；《企业统一知识库平台-Go语言选型调研报告.md》。</p>
+    <p><b>口径</b>：本文为决策与评审文档。标注「待核定」「待 PoC」「Day 2~5」的条目为显式未决，不作已验收结论。配图由 <code>artifacts/gen-plan-diagrams.js</code> 生成 SVG 后渲染为 PNG，源文件位于 <code>artifacts/plan-media/</code>。</p>
+  </div>
+</footer>
+
+</body>
+</html>

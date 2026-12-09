@@ -1,0 +1,43 @@
+name: mini-demo
+
+# 只起基础设施:PostgreSQL(pgvector 承载稠密/稀疏索引)与 Redis(Asynq 队列)。
+# 应用本体用宿主机 Go 运行(本机 Docker 无法访问 registry-1.docker.io,拉不到 golang 镜像)。
+# 部署到有镜像仓库的环境时,可用 Dockerfile 构建 app 镜像并加入本 compose。
+services:
+  postgres:
+    image: paradedb/paradedb:v0.25.11-pg17
+    container_name: mini-demo-postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres123!@#
+      POSTGRES_DB: mini_demo
+    ports:
+      - "127.0.0.1:15432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d mini_demo"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  qdrant:
+    image: qdrant/qdrant:v1.12.5
+    container_name: mini-demo-qdrant
+    ports:
+      - "127.0.0.1:16333:6333"
+    volumes:
+      - qdrantdata:/qdrant/storage
+
+  redis:
+    image: redis:7.0-alpine
+    container_name: mini-demo-redis
+    ports:
+      - "127.0.0.1:16379:6379"
+    volumes:
+      - redisdata:/data
+
+volumes:
+  pgdata:
+  qdrantdata:
+  redisdata:
